@@ -1,0 +1,357 @@
+---
+/**
+ * ScanConcept: the Purchase order AI idea in one picture. A purchase order
+ * (grey bars for ordinary words, key details written out) is read top to
+ * bottom by the AI; each detail lights up as the scan line passes it, and
+ * lands as a row in the database beside it.
+ *
+ * Rests on its finished state. Plays once when it first scrolls into view,
+ * and again on hover or tap. Reduced motion: the finished picture only.
+ * Decorative apart from one summary label. All data invented.
+ */
+
+/** One line of the sketched page: bars (width %) and written-out details. `row` = which database row it feeds. */
+type Part = number | { t: string; row?: number };
+const page: Part[][] = [
+  [{ t: 'PURCHASE ORDER' }, 20],
+  [{ t: 'Northwind Ceramica', row: -1 }, 18],
+  [30, 22],
+  [],
+  [{ t: 'Stone Grey 60×60', row: 0 }, 14, { t: '24 CT', row: 0 }],
+  [{ t: 'Ivory Gloss 30×60', row: 1 }, 12, { t: '12 CT', row: 1 }],
+  [{ t: 'Charcoal Hex', row: 2 }, 22, { t: '6 CT', row: 2 }],
+  [],
+  [26, { t: 'Road groupage', row: -1 }],
+];
+const N = page.length;
+const rows = [
+  ['Stone Grey 60×60', '24 CT', 'Road'],
+  ['Ivory Gloss 30×60', '12 CT', 'Road'],
+  ['Charcoal Hex', '6 CT', 'Road'],
+];
+/** Each database row appears once the scan has passed its line. */
+const rowAt = rows.map((_, r) => page.findIndex((l) => l.some((p) => typeof p !== 'number' && p.row === r)));
+---
+
+<figure
+  class="scan-concept"
+  data-scan-concept
+  role="img"
+  aria-label="An AI reads a purchase order from top to bottom, picks out the supplier, each tile and its quantity, and adds them as rows to a database."
+>
+  <div class="stage" aria-hidden="true">
+    <div class="node">
+      <div class="page" style={`--n:${N}`}>
+        {
+          page.map((line, li) => (
+            <div class="line" style={`--at:${(li + 0.5) / N}`}>
+              {line.map((p) =>
+                typeof p === 'number' ? (
+                  <i style={`width:${p}%`} />
+                ) : (
+                  <mark class:list={{ key: p.row !== undefined, title: li === 0 }}>{p.t}</mark>
+                ),
+              )}
+            </div>
+          ))
+        }
+        <span class="beam"><span class="beam-tag mono">AI</span></span>
+      </div>
+      <p class="label"><strong>Purchase order</strong> <span>A PDF arrives by email</span></p>
+    </div>
+
+    <div class="arrow"><span class="pulse"></span></div>
+
+    <div class="node">
+      <div class="db">
+        <p class="db-title mono">Loading Planner</p>
+        <div class="db-row db-head mono">
+          <span>Product</span><span>Qty</span><span>Haulier</span>
+        </div>
+        {
+          rows.map((r, i) => (
+            <div class="db-row" style={`--at:${(rowAt[i]! + 0.5) / N}`}>
+              {r.map((c) => (
+                <span>{c}</span>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+      <p class="label"><strong>Database</strong> <span>One row per tile, ready to track</span></p>
+    </div>
+  </div>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-scan-concept]')) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    const play = () => {
+      if (fig.classList.contains('play')) return;
+      fig.classList.add('play');
+      window.setTimeout(() => fig.classList.remove('play'), 4200);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          play();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(fig);
+    fig.addEventListener('pointerenter', play);
+    fig.addEventListener('click', play);
+  }
+</script>
+
+<style>
+  .scan-concept {
+    --scan: 2.6s;
+    margin: 0 0 var(--s-3);
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1.15fr);
+    align-items: start;
+    gap: var(--s-2);
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  @media (min-width: 760px) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1.15fr);
+      gap: var(--s-4);
+    }
+  }
+  .node {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-3);
+    text-align: center;
+  }
+  .label {
+    display: grid;
+    gap: 2px;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .label strong {
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  /* The page, sketched */
+  .page {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(var(--n), 1fr);
+    align-items: center;
+    width: 100%;
+    max-width: 280px;
+    height: 220px;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    text-align: left;
+    overflow: hidden;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .line i {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 6px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--line);
+  }
+  mark {
+    flex: none;
+    background: none;
+    color: var(--muted);
+    font-size: 0.7rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  mark.title {
+    font-family: var(--f-mono);
+    font-size: 0.62rem;
+    letter-spacing: var(--tracking-label);
+  }
+  /* Key details: picked out with a box */
+  mark.key {
+    padding: 0 3px;
+    color: var(--fg);
+    outline: 1px solid var(--muted);
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
+
+  /* The scan line, labelled AI */
+  .beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--fg);
+    box-shadow: 0 0 14px var(--fg);
+    opacity: 0;
+  }
+  .beam-tag {
+    position: absolute;
+    right: 6px;
+    top: -9px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+    line-height: 16px;
+  }
+
+  /* The database */
+  .db {
+    display: grid;
+    align-content: start;
+    width: 100%;
+    max-width: 340px;
+    height: 220px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-align: left;
+    overflow: hidden;
+  }
+  .db-title {
+    padding: var(--s-2) var(--s-3);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.66rem;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .db-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.6em 4.4em;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-xs);
+  }
+  .db-row span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .db-head {
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .arrow {
+    position: relative;
+    width: 100%;
+    height: 1px;
+    margin-top: 110px;
+    background: var(--muted);
+  }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -3px;
+    border: 3.5px solid transparent;
+    border-left-color: var(--muted);
+    border-right: 0;
+  }
+  .pulse {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--fg);
+    opacity: 0;
+  }
+
+  /* Playing: the beam sweeps down; each detail lights as it passes, its row lands */
+  .play .beam {
+    animation: sweep var(--scan) linear both;
+  }
+  .play mark.key {
+    animation: pick 0.4s var(--ease-out) calc(var(--scan) * var(--at)) both;
+  }
+  .play .db-row:not(.db-head) {
+    animation: wipe var(--dur-slow) var(--ease-out) calc(var(--scan) * var(--at) + 0.35s) both;
+  }
+  .play .pulse {
+    animation: travel 0.5s var(--ease-out) 0.6s both;
+  }
+  @keyframes sweep {
+    0% { top: 0; opacity: 1; }
+    95% { top: 100%; opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+  /* Before the beam reaches it, a detail is plain grey with no box */
+  @keyframes pick {
+    from {
+      color: var(--muted);
+      outline-color: transparent;
+    }
+  }
+  @keyframes wipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes travel {
+    0% { left: 0; opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+
+  /* Phones: the same picture, smaller */
+  @media (max-width: 759px) {
+    .page,
+    .db {
+      height: 170px;
+    }
+    .page {
+      padding: var(--s-2);
+    }
+    mark {
+      font-size: 0.56rem;
+    }
+    mark.title {
+      font-size: 0.5rem;
+    }
+    .db-row {
+      grid-template-columns: minmax(0, 1fr) 2.8em;
+      padding: 6px var(--s-2);
+      font-size: 0.6rem;
+    }
+    .db-row span:nth-child(3) {
+      display: none;
+    }
+    .db-title {
+      padding: 6px var(--s-2);
+      font-size: 0.55rem;
+    }
+    .arrow {
+      margin-top: 85px;
+    }
+    .label span {
+      display: none;
+    }
+  }
+</style>

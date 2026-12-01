@@ -1,0 +1,884 @@
+---
+/**
+ * PlannerApp: a clickable copy of the Loading Planner app Ben built for
+ * Collinson Ceramics (a Power Apps canvas app that staff use inside Microsoft
+ * Teams), filled with invented data.
+ *
+ * Drawn in the app's own light style inside a window, so it reads as "the
+ * actual tool" rather than part of the site. Three small tasks guide the
+ * visitor through what the real system does:
+ *  1. Manual Review: fix the quantity the AI wasn't sure of;
+ *  2. Instruction Dates: send the loading instruction, and the arrival and
+ *     delivery dates are worked out from the haulage rules (working days,
+ *     weekends skipped) and the customer is emailed;
+ *  3. Weekly Deliveries: book next week's arrivals in.
+ *
+ * Everything runs in the browser; nothing is saved. Nothing moves unless the
+ * visitor clicks. Data: src/data/collinson/sample.ts (all invented).
+ */
+import { APP_TODAY, HAULAGE, PLANNER_ROWS, SAMPLE_PO } from '@data/collinson/sample';
+
+const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_ROWS, email: SAMPLE_PO.customerEmail.value });
+
+const screens = [
+  { id: 'overview', label: 'Planner Overview', icon: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z' },
+  { id: 'review', label: 'Manual Review', icon: 'M12 3 2 21h20zM12 10v5M12 18v.5' },
+  { id: 'instructions', label: 'Instruction Dates', icon: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5' },
+  { id: 'weekly', label: 'Weekly Deliveries', icon: 'M2 4h3l3 11h11l2-8H6M9 20h.5M17 20h.5' },
+  { id: 'haulage', label: 'Haulage Rules', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2' },
+];
+---
+
+<div class="planner" data-planner data-seed={seed}>
+  <ol class="tasks" aria-label="Things to try">
+    <li data-task="review"><button type="button" data-go-task="review"><span class="tick" aria-hidden="true"></span> Fix the order the AI flagged</button></li>
+    <li data-task="instructions"><button type="button" data-go-task="instructions"><span class="tick" aria-hidden="true"></span> Send its loading instruction</button></li>
+    <li data-task="weekly"><button type="button" data-go-task="weekly"><span class="tick" aria-hidden="true"></span> Book in next week's deliveries</button></li>
+  </ol>
+
+  <div class="window">
+    <div class="titlebar" aria-hidden="true">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span>Loading Planner</span>
+      <span class="today" data-today></span>
+    </div>
+    <div class="app">
+      <nav class="nav" aria-label="App screens">
+        {
+          screens.map((s, i) => (
+            <button type="button" class="nav-btn" data-nav={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={s.icon} />
+              </svg>
+              <span class="nav-label">{s.label}</span>
+              {s.id === 'review' && <span class="badge" data-badge />}
+            </button>
+          ))
+        }
+      </nav>
+      <div class="screen" data-screen aria-live="polite">
+        <noscript>
+          <p class="noscript">This demo needs JavaScript.</p>
+        </noscript>
+      </div>
+    </div>
+    <div class="toast" data-toast role="status"><span class="toast-k mono">System</span><span data-toast-text>What the system does in the background shows up here.</span></div>
+  </div>
+  <p class="foot">Invented data. Nothing you do here is saved.</p>
+</div>
+
+<script>
+  type Rule = { name: string; arrivalDays: number; customerDays: number };
+  type Row = {
+    id: string;
+    po: string;
+    product: string;
+    qty: string;
+    supplier: string;
+    haulier: string;
+    instruction?: string;
+    check?: { field: string; read: string; options: string[]; correct: string };
+    booked?: boolean;
+  };
+  type Seed = { today: string; haulage: Rule[]; rows: Row[]; email: string };
+
+  /* ---- Dates (all in UTC, so time zones never shift a day) ---- */
+  const DAY = 86_400_000;
+  const parse = (iso: string) => new Date(`${iso}T00:00:00Z`);
+  const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
+  /** Count forward n working days, skipping Saturdays and Sundays. */
+  const addWorkDays = (d: Date, n: number) => {
+    let out = d;
+    while (n > 0) {
+      out = addDays(out, 1);
+      const wd = out.getUTCDay();
+      if (wd !== 0 && wd !== 6) n--;
+    }
+    return out;
+  };
+  const monday = (d: Date) => addDays(d, -((d.getUTCDay() + 6) % 7));
+  const fmt = (d: Date, weekday = true) =>
+    d.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', ...(weekday ? { weekday: 'short' } : {}) });
+  const wc = (d: Date) => `w/c ${fmt(monday(d), false)}`;
+
+  /* ---- Tiny DOM helper: text is always set as text, never as HTML ---- */
+  type Child = Node | string | null | undefined | false;
+  const h = (tag: string, attrs: Record<string, string> = {}, ...kids: Child[]) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    for (const k of kids) if (k) el.append(k);
+    return el;
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-planner]')) {
+    const seed = JSON.parse(root.dataset['seed']!) as Seed;
+    const today = parse(seed.today);
+    const rules = new Map(seed.haulage.map((r) => [r.name, r]));
+    const rows: Row[] = structuredClone(seed.rows);
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    const toast = root.querySelector<HTMLElement>('[data-toast-text]')!;
+    const badge = root.querySelector<HTMLElement>('[data-badge]')!;
+    const done = new Set<string>();
+    let current = 'overview';
+    let query = '';
+    let fixing: string | null = null;
+
+    root.querySelector('[data-today]')!.textContent = `Today: ${fmt(today)}`;
+
+    const arrival = (r: Row) => (r.instruction ? addWorkDays(parse(r.instruction), rules.get(r.haulier)!.arrivalDays) : null);
+    const delivery = (r: Row) => {
+      const a = arrival(r);
+      return a ? addDays(a, rules.get(r.haulier)!.customerDays) : null;
+    };
+    const status = (r: Row) => {
+      if (r.check) return 'Needs review';
+      const a = arrival(r);
+      if (!a) return 'Awaiting instruction';
+      if (a <= today) return 'Arrived';
+      return `Arrives ${wc(a)}`;
+    };
+    const nextWeek = addDays(monday(today), 7);
+    const inNextWeek = (r: Row) => {
+      const a = arrival(r);
+      return !!a && monday(a).getTime() === nextWeek.getTime();
+    };
+
+    const say = (title: string, body?: string) => {
+      toast.replaceChildren(h('strong', {}, title), ...(body ? [' ', h('span', {}, body)] : []));
+      toast.classList.remove('fresh');
+      void toast.offsetWidth;
+      toast.classList.add('fresh');
+    };
+    const complete = (task: string) => {
+      done.add(task);
+      root.querySelector(`[data-task="${task}"]`)?.classList.add('done');
+    };
+
+    const head = (title: string, sub: string) => h('div', { class: 'scr-head' }, h('h3', {}, title), h('p', {}, sub));
+    const table = (cols: { t: string; opt?: boolean; cls?: string }[], body: HTMLElement[], empty: string) =>
+      h(
+        'div',
+        { class: 'tbl-wrap' },
+        h(
+          'table',
+          { class: 'tbl' },
+          h('thead', {}, h('tr', {}, ...cols.map((c) => h('th', { scope: 'col', class: [c.opt ? 'opt' : '', c.cls ?? ''].join(' ').trim() }, c.t)))),
+          h('tbody', {}, ...(body.length ? body : [h('tr', {}, h('td', { colspan: String(cols.length), class: 'empty' }, empty))])),
+        ),
+      );
+
+    /* ---- Screens ---- */
+    const views: Record<string, () => HTMLElement[]> = {
+      overview() {
+        const search = h('input', {
+          type: 'search',
+          class: 'search',
+          placeholder: 'Search by PO, supplier or product…',
+          'aria-label': 'Search the planner',
+        }) as HTMLInputElement;
+        search.value = query;
+        const q = query.toLowerCase();
+        const list = rows.filter((r) => !q || `${r.po} ${r.supplier} ${r.product}`.toLowerCase().includes(q));
+        const body = list.map((r) =>
+          h(
+            'tr',
+            { class: r.check ? 'warn' : '' },
+            h('td', {}, r.product, h('small', {}, `PO ${r.po}`)),
+            h('td', { class: 'nowrap' }, r.qty),
+            h('td', { class: 'opt' }, r.supplier),
+            h('td', { class: 'opt' }, r.haulier),
+            h('td', {}, status(r)),
+          ),
+        );
+        const t = table([{ t: 'Product' }, { t: 'Qty' }, { t: 'Supplier', opt: true }, { t: 'Haulier', opt: true }, { t: 'Status' }], body, 'Nothing matches that search.');
+        search.addEventListener('input', () => {
+          query = search.value;
+          render();
+          const again = screen.querySelector<HTMLInputElement>('.search');
+          again?.focus();
+          again?.setSelectionRange(query.length, query.length);
+        });
+        return [head('Loading Planner Overview', 'Every tile line on order, one row each.'), h('div', { class: 'toolbar' }, search), t];
+      },
+
+      review() {
+        const flagged = rows.filter((r) => r.check);
+        const out: HTMLElement[] = [head('Manual Review Required', 'The AI was less than 90% sure of these. Please check them.')];
+        if (fixing) {
+          const r = rows.find((x) => x.id === fixing)!;
+          const c = r.check!;
+          const opts = c.options.map((o) =>
+            h('button', { type: 'button', class: 'opt-btn', 'data-pick': o, 'aria-pressed': 'false' }, o),
+          );
+          const save = h('button', { type: 'button', class: 'btn primary', disabled: '' }, 'Save') as HTMLButtonElement;
+          const hint = h('p', { class: 'hint', 'aria-live': 'polite' });
+          let pick = '';
+          opts.forEach((b) =>
+            b.addEventListener('click', () => {
+              pick = b.dataset['pick']!;
+              opts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+              save.disabled = false;
+              hint.textContent = '';
+            }),
+          );
+          save.addEventListener('click', () => {
+            if (pick !== c.correct) {
+              hint.textContent = `Look at the order again: it says ${c.correct}.`;
+              return;
+            }
+            r.qty = c.correct;
+            delete r.check;
+            fixing = null;
+            complete('review');
+            say('Saved', `${r.product}: quantity set to ${r.qty}. The row is back in the planner.`);
+            render();
+          });
+          const cancel = h('button', { type: 'button', class: 'btn' }, 'Cancel');
+          cancel.addEventListener('click', () => {
+            fixing = null;
+            render();
+          });
+          out.push(
+            h(
+              'div',
+              { class: 'fix' },
+              h('p', { class: 'fix-title' }, `PO ${r.po} · ${r.product}`),
+              h('div', { class: 'fix-grid' },
+                h('div', {},
+                  h('p', { class: 'k' }, 'On the order (scan)'),
+                  h('p', { class: 'scan' }, h('span', { class: 'smudge' }, c.correct)),
+                ),
+                h('div', {},
+                  h('p', { class: 'k' }, 'The AI read'),
+                  h('p', { class: 'read' }, c.read, h('small', {}, ' 64% sure')),
+                ),
+              ),
+              h('p', { class: 'k' }, `What is the right ${c.field.toLowerCase()}?`),
+              h('div', { class: 'opts' }, ...opts),
+              hint,
+              h('div', { class: 'actions' }, cancel, save),
+            ),
+          );
+          return out;
+        }
+        const body = flagged.map((r) => {
+          const btn = h('button', { type: 'button', class: 'btn primary small' }, 'Check');
+          btn.addEventListener('click', () => {
+            fixing = r.id;
+            render();
+          });
+          return h('tr', {}, h('td', { class: 'opt' }, r.po), h('td', {}, r.product, h('small', {}, r.supplier)), h('td', {}, r.check!.field), h('td', { class: 'right' }, btn));
+        });
+        out.push(table([{ t: 'PO', opt: true }, { t: 'Product' }, { t: 'Field to check' }, { t: '', cls: 'right' }], body, 'All clear. Nothing needs checking.'));
+        return out;
+      },
+
+      instructions() {
+        const pos = [...new Set(rows.map((r) => r.po))];
+        const body = pos.map((po) => {
+          const lines = rows.filter((r) => r.po === po);
+          const first = lines[0]!;
+          const blocked = lines.some((r) => r.check);
+          let action: HTMLElement;
+          if (first.instruction) {
+            action = h('span', { class: 'sent' }, `Sent ${fmt(parse(first.instruction))}`);
+          } else if (blocked) {
+            action = h('span', { class: 'muted' }, 'Waiting on Manual Review');
+          } else {
+            action = h('button', { type: 'button', class: 'btn primary small' }, 'Send today');
+            action.addEventListener('click', () => {
+              for (const r of lines) r.instruction = seed.today;
+              const a = arrival(first)!;
+              const d = delivery(first)!;
+              complete('instructions');
+              say(`Dates worked out: arrives ${wc(a)}`, `Customer emailed (${seed.email}): “Your tiles are on their way. Expected delivery: ${fmt(d)}.”`);
+              render();
+            });
+          }
+          const a = arrival(first);
+          return h(
+            'tr',
+            {},
+            h('td', {}, `PO ${po}`, h('small', {}, `${first.supplier} · ${lines.length} ${lines.length === 1 ? 'line' : 'lines'}`)),
+            h('td', { class: 'opt' }, first.haulier),
+            h('td', { class: 'nowrap' }, a ? wc(a) : '—'),
+            h('td', { class: 'right' }, action),
+          );
+        });
+        return [
+          head('Instruction Dates', 'Send the loading instruction and the dates work themselves out.'),
+          table([{ t: 'Order' }, { t: 'Haulier', opt: true }, { t: 'Arrives' }, { t: '', cls: 'right' }], body, ''),
+        ];
+      },
+
+      weekly() {
+        const list = rows.filter(inNextWeek);
+        const body = list.map((r) => {
+          const sw = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(!!r.booked), 'aria-label': `Delivery booked in: ${r.product}` }, h('span', { class: 'knob' }));
+          const lbl = h('span', { class: 'sw-label' }, r.booked ? 'Yes' : 'No');
+          sw.addEventListener('click', () => {
+            r.booked = !r.booked;
+            sw.setAttribute('aria-checked', String(r.booked));
+            lbl.textContent = r.booked ? 'Yes' : 'No';
+            if (list.every((x) => x.booked)) {
+              complete('weekly');
+              say('All booked in', `Every delivery for ${wc(nextWeek)} is confirmed.`);
+            }
+          });
+          return h('tr', {}, h('td', {}, r.product, h('small', {}, `PO ${r.po}`)), h('td', { class: 'nowrap' }, r.qty), h('td', { class: 'opt' }, r.haulier), h('td', {}, h('span', { class: 'sw' }, sw, lbl)));
+        });
+        return [
+          head(`Confirm Next Week's Deliveries`, `Everything arriving ${wc(nextWeek)}. Confirm each one is booked in.`),
+          table([{ t: 'Product' }, { t: 'Qty' }, { t: 'Haulier', opt: true }, { t: 'Booked in' }], body, 'Nothing arriving next week yet.'),
+        ];
+      },
+
+      haulage() {
+        const body = seed.haulage.map((r) =>
+          h('tr', {}, h('td', {}, r.name), h('td', {}, `${r.arrivalDays} working days`), h('td', {}, `${r.customerDays} days`)),
+        );
+        return [
+          head('Haulage Rules', 'How long each service takes. The dates in the planner come from here.'),
+          table([{ t: 'Service' }, { t: 'To our warehouse' }, { t: 'On to the customer' }], body, ''),
+        ];
+      },
+    };
+
+    const render = () => {
+      const n = rows.filter((r) => r.check).length;
+      badge.textContent = n ? String(n) : '';
+      badge.hidden = !n;
+      for (const b of root.querySelectorAll<HTMLButtonElement>('[data-nav]')) b.setAttribute('aria-pressed', String(b.dataset['nav'] === current));
+      screen.replaceChildren(...views[current]!());
+    };
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-nav]'))
+      b.addEventListener('click', () => {
+        current = b.dataset['nav']!;
+        fixing = null;
+        render();
+      });
+    for (const t of root.querySelectorAll<HTMLElement>('[data-go-task]')) {
+      t.addEventListener('click', () => {
+        current = t.dataset['goTask']!;
+        fixing = null;
+        render();
+      });
+    }
+    render();
+  }
+</script>
+
+<style>
+  /*
+   * The app's own palette: Microsoft's light Fluent look with the navy table
+   * headers of the real app. These colours belong to the app being shown, not
+   * to the site, so they live here rather than in tokens.css.
+   */
+  .planner {
+    --app-bg: #f3f2f1;
+    --app-panel: #ffffff;
+    --app-nav: #faf9f8;
+    --app-nav-on: #e6e4e2;
+    --app-ink: #201f1e;
+    --app-muted: #5c5a58;
+    --app-line: #e1dfdd;
+    --app-navy: #0b2e59;
+    --app-warn: #fff4ce;
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  /* Guide: three things to try, ticked as they're done */
+  .tasks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: task;
+  }
+  .tasks button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 var(--s-4) 0 var(--s-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-size: var(--t-sm);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--t-sm);
+    cursor: pointer;
+  }
+  .tasks li {
+    counter-increment: task;
+  }
+  .tasks button:hover {
+    color: var(--fg);
+    border-color: var(--dim);
+  }
+  .tick {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+    font-family: var(--f-mono);
+    font-size: 0.66rem;
+  }
+  .tick::before {
+    content: counter(task);
+  }
+  .tasks li.done button {
+    color: var(--fg);
+    border-color: var(--muted);
+  }
+  .tasks li.done .tick {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+  .tasks li.done .tick::before {
+    content: '✓';
+  }
+
+  /* The window */
+  .window {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--app-bg);
+    color: var(--app-ink);
+    font-family: 'Segoe UI', var(--f-body);
+  }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-4);
+    background: var(--app-panel);
+    border-bottom: 1px solid var(--app-line);
+    font-size: var(--t-xs);
+    color: var(--app-muted);
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--app-line);
+  }
+  .today {
+    margin-left: auto;
+  }
+  .app {
+    display: grid;
+    min-height: 460px;
+  }
+  @media (min-width: 760px) {
+    .app {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+
+  /* Side navigation (a row of icons on phones) */
+  .nav {
+    display: flex;
+    background: var(--app-nav);
+    border-bottom: 1px solid var(--app-line);
+  }
+  @media (min-width: 760px) {
+    .nav {
+      flex-direction: column;
+      padding: var(--s-3) 0;
+      border-bottom: 0;
+      border-right: 1px solid var(--app-line);
+    }
+  }
+  .nav-btn {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    min-height: 48px;
+    padding: 0 var(--s-3);
+    border: 0;
+    border-left: 3px solid transparent;
+    background: transparent;
+    color: var(--app-ink);
+    font: inherit;
+    font-size: var(--t-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+  @media (min-width: 760px) {
+    .nav-btn {
+      flex: none;
+      justify-content: flex-start;
+    }
+  }
+  .nav-btn:hover {
+    background: var(--app-nav-on);
+  }
+  .nav-btn[aria-pressed='true'] {
+    background: var(--app-nav-on);
+    border-left-color: var(--app-navy);
+  }
+  .nav-btn svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (min-width: 760px) {
+    .nav-label {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
+  .badge {
+    position: absolute;
+    top: 8px;
+    right: calc(50% - 22px);
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background: #a4262c;
+    color: #fff;
+    font-size: 0.68rem;
+    line-height: 18px;
+    text-align: center;
+  }
+  @media (min-width: 760px) {
+    .badge {
+      position: static;
+      margin-left: auto;
+    }
+  }
+  .badge[hidden] {
+    display: none;
+  }
+
+  /* Screens */
+  .screen {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    min-width: 0;
+    padding: var(--s-3);
+  }
+  @media (min-width: 760px) {
+    .screen {
+      padding: var(--s-4);
+    }
+  }
+  .screen :global(.scr-head) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--radius-sm);
+    background: var(--app-panel);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  .screen :global(h3) {
+    font-size: var(--t-lg);
+    font-weight: 600;
+    color: var(--app-ink);
+  }
+  .screen :global(.scr-head p) {
+    font-size: var(--t-xs);
+    color: var(--app-muted);
+  }
+  .screen :global(.toolbar) {
+    padding: var(--s-2);
+    border-radius: var(--radius-sm);
+    background: var(--app-panel);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  .screen :global(.search) {
+    width: 100%;
+    max-width: 360px;
+    min-height: 36px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--app-line);
+    border-radius: var(--radius-sm);
+    background: var(--app-panel);
+    color: var(--app-ink);
+    font: inherit;
+    font-size: var(--t-sm);
+  }
+  .screen :global(.search::placeholder) {
+    color: var(--app-muted);
+  }
+  .screen :global(.tbl-wrap) {
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--app-panel);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  .screen :global(.tbl) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t-sm);
+  }
+  .screen :global(.tbl th) {
+    padding: var(--s-2) var(--s-3);
+    background: var(--app-navy);
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .screen :global(.tbl td) {
+    padding: var(--s-2) var(--s-3);
+    border-top: 1px solid var(--app-line);
+    vertical-align: middle;
+  }
+  .screen :global(.tbl small) {
+    display: block;
+    font-size: var(--t-xs);
+    color: var(--app-muted);
+  }
+  .screen :global(.tbl tr.warn td) {
+    background: var(--app-warn);
+  }
+  .screen :global(.nowrap) {
+    white-space: nowrap;
+  }
+  .screen :global(.right) {
+    text-align: right;
+  }
+  .screen :global(.empty),
+  .screen :global(.muted) {
+    color: var(--app-muted);
+  }
+  .screen :global(.sent) {
+    font-size: var(--t-xs);
+    color: #0e6b2f;
+    white-space: nowrap;
+  }
+  @media (max-width: 599px) {
+    .screen :global(.opt) {
+      display: none;
+    }
+    .screen :global(.tbl th),
+    .screen :global(.tbl td) {
+      padding: var(--s-2);
+    }
+  }
+
+  /* Buttons in the app's style */
+  .screen :global(.btn) {
+    min-height: 36px;
+    padding: 0 var(--s-4);
+    border: 1px solid #8a8886;
+    border-radius: 2px;
+    background: var(--app-panel);
+    color: var(--app-ink);
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .screen :global(.btn.primary) {
+    border-color: var(--app-navy);
+    background: var(--app-navy);
+    color: #fff;
+  }
+  .screen :global(.btn.primary:hover) {
+    background: #123f78;
+  }
+  .screen :global(.btn:disabled) {
+    border-color: var(--app-line);
+    background: var(--app-line);
+    color: var(--app-muted);
+    cursor: default;
+  }
+  .screen :global(.btn.small) {
+    min-height: 32px;
+    padding: 0 var(--s-3);
+  }
+
+  /* Manual Review: the fix panel */
+  .screen :global(.fix) {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 520px;
+    padding: var(--s-4);
+    border-radius: var(--radius-sm);
+    background: var(--app-panel);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  .screen :global(.fix-title) {
+    font-weight: 600;
+  }
+  .screen :global(.fix-grid) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+  }
+  .screen :global(.k) {
+    font-size: var(--t-xs);
+    color: var(--app-muted);
+  }
+  .screen :global(.scan) {
+    display: inline-block;
+    margin-top: var(--s-1);
+    padding: var(--s-2) var(--s-3);
+    border: 1px dashed #8a8886;
+    font-family: var(--f-mono);
+    font-size: var(--t-xl);
+  }
+  .screen :global(.smudge) {
+    filter: blur(1px);
+  }
+  .screen :global(.read) {
+    margin-top: var(--s-1);
+    font-family: var(--f-mono);
+    font-size: var(--t-xl);
+  }
+  .screen :global(.read small) {
+    font-family: var(--f-body);
+    font-size: var(--t-xs);
+    color: #a4262c;
+  }
+  .screen :global(.opts) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .screen :global(.opt-btn) {
+    min-width: 72px;
+    min-height: 44px;
+    border: 1px solid #8a8886;
+    border-radius: 2px;
+    background: var(--app-panel);
+    color: var(--app-ink);
+    font-family: var(--f-mono);
+    font-size: var(--t-base);
+    cursor: pointer;
+  }
+  .screen :global(.opt-btn[aria-pressed='true']) {
+    border: 2px solid var(--app-navy);
+    background: #e8eef7;
+  }
+  .screen :global(.hint) {
+    min-height: 1.4em;
+    font-size: var(--t-sm);
+    color: #a4262c;
+  }
+  .screen :global(.actions) {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s-2);
+  }
+
+  /* Weekly Deliveries: on/off switches */
+  .screen :global(.sw) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .screen :global(.switch) {
+    position: relative;
+    width: 44px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid #605e5c;
+    border-radius: var(--radius-pill);
+    background: var(--app-panel);
+    cursor: pointer;
+  }
+  .screen :global(.switch::after) {
+    content: '';
+    position: absolute;
+    inset: -11px 0;
+  }
+  .screen :global(.knob) {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #605e5c;
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .screen :global(.switch[aria-checked='true']) {
+    border-color: var(--app-navy);
+    background: var(--app-navy);
+  }
+  .screen :global(.switch[aria-checked='true'] .knob) {
+    background: #fff;
+    transform: translateX(22px);
+  }
+
+  /* System bar: what the system did in the background (emails, dates). Always
+     there, so a message never covers the table or changes the window's size. */
+  .toast {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    min-height: 4.2em;
+    padding: var(--s-3) var(--s-4);
+    background: var(--app-ink);
+    color: #fff;
+    font-size: var(--t-sm);
+  }
+  [data-toast-text] {
+    display: block;
+    min-width: 0;
+  }
+  .toast-k {
+    flex: none;
+    font-size: var(--t-xs);
+    color: #c8c6c4;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .toast .fresh {
+      animation: wipe var(--dur-slow) var(--ease-out);
+    }
+  }
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  .foot,
+  .noscript {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+</style>

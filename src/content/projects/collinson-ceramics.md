@@ -16,8 +16,8 @@ facts:
   - { label: "For", value: "Collinson Ceramics, a tile business in Edinburgh" }
   - { label: "Role", value: "Contract AI consultant, working solo" }
 demo:
-  kind: follow-order
+  kind: po-ai
   title: See it work
-  caption: "Pick an order and press play to follow it from the supplier's PDF to the customer's inbox."
+  caption: "A sample purchase order. Press Extract to watch the AI read it."
 note: "The orders, supplier, tiles and dates in the demo are invented. No real customer data is shown."
 ---

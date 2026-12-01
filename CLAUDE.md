@@ -61,9 +61,11 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   `DEMOS` in `[slug].astro`). A demo opens with a concept picture of the idea (it plays once when
   scrolled into view, and on hover/tap), then the input alone with a play button; the run plays only
   on a click. `AgentReplay` replays the Order Planner's real recorded runs
-  (`src/data/order-planner/*.json`, copied from the public order-planner repo). `FollowOrder`
-  follows one invented order through the Collinson system (`src/data/collinson/orders.ts`; never
-  real data). Concept pictures share `ConceptFlow` (input -> AI step -> result).
+  (`src/data/order-planner/*.json`, copied from the public order-planner repo). The Collinson page
+  (`demos/collinson/`) has its own design, as Ben asked: a page-scanned-into-a-database picture, a whole
+  sample PO extracted field by field, and a clickable copy of the Loading Planner app in the app's own
+  light style (`src/data/collinson/sample.ts`; invented data only). `ConceptFlow` is the three-box
+  concept picture (Order Planner uses it).
 - `src/pages/design.astro`: `/design/` reference page showing every token and component
   (noindex, unlinked). Update it when the design system changes.
 
