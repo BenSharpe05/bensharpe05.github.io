@@ -172,6 +172,8 @@ const flagged = [...header.map((h) => h.read), ...po.lines.flatMap((l) => [l.cod
       beam.style.opacity = '0';
       out.dataset['state'] = 'done';
       label.textContent = 'Extract again';
+      // The app demo below listens for this and adds the order's rows.
+      document.dispatchEvent(new CustomEvent('po-extracted'));
     };
 
     const play = () => {

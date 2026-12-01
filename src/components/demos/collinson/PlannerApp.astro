@@ -4,8 +4,9 @@
  * Collinson Ceramics (a Power Apps canvas app that staff use inside Microsoft
  * Teams), filled with invented data.
  *
- * Drawn in the app's own light style inside a window, so it reads as "the
- * actual tool" rather than part of the site. Three small tasks guide the
+ * Drawn in the site's own dark parts, keeping the real app's layout (side
+ * menu, screens, tables). It waits, dimmed, until the sample order above is
+ * extracted (PoExtract fires `po-extracted`), then that order's rows arrive. Three small tasks guide the
  * visitor through what the real system does:
  *  1. Manual Review: fix the quantity the AI wasn't sure of;
  *  2. Instruction Dates: send the loading instruction, and the arrival and
@@ -18,7 +19,7 @@
  */
 import { APP_TODAY, HAULAGE, PLANNER_ROWS, SAMPLE_PO } from '@data/collinson/sample';
 
-const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_ROWS, email: SAMPLE_PO.customerEmail.value });
+const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_ROWS, email: SAMPLE_PO.customerEmail.value, po: SAMPLE_PO.number.value });
 
 const screens = [
   { id: 'overview', label: 'Planner Overview', icon: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z' },
@@ -37,10 +38,10 @@ const screens = [
   </ol>
 
   <div class="window">
-    <div class="titlebar" aria-hidden="true">
-      <span class="dots"><i></i><i></i><i></i></span>
-      <span>Loading Planner</span>
-      <span class="today" data-today></span>
+    <div class="titlebar">
+      <span class="app-name">Loading Planner</span>
+      <span class="where mono">Power Apps, in Teams</span>
+      <span class="today mono" data-today></span>
     </div>
     <div class="app">
       <nav class="nav" aria-label="App screens">
@@ -62,6 +63,14 @@ const screens = [
         </noscript>
       </div>
     </div>
+    <div class="waiting" data-waiting>
+      <p class="waiting-title">The app is waiting for the sample order.</p>
+      <p class="waiting-sub">Extract it above and its rows land here, ready to work on.</p>
+      <div class="waiting-actions">
+        <button type="button" class="w-btn primary" data-run-extract>Extract it above <span aria-hidden="true">↑</span></button>
+        <button type="button" class="w-btn" data-add-now>Add it straight in</button>
+      </div>
+    </div>
     <div class="toast" data-toast role="status"><span class="toast-k mono">System</span><span data-toast-text>What the system does in the background shows up here.</span></div>
   </div>
   <p class="foot">Invented data. Nothing you do here is saved.</p>
@@ -80,7 +89,7 @@ const screens = [
     check?: { field: string; read: string; options: string[]; correct: string };
     booked?: boolean;
   };
-  type Seed = { today: string; haulage: Rule[]; rows: Row[]; email: string };
+  type Seed = { today: string; haulage: Rule[]; rows: Row[]; email: string; po: string };
 
   /* ---- Dates (all in UTC, so time zones never shift a day) ---- */
   const DAY = 86_400_000;
@@ -114,7 +123,10 @@ const screens = [
     const seed = JSON.parse(root.dataset['seed']!) as Seed;
     const today = parse(seed.today);
     const rules = new Map(seed.haulage.map((r) => [r.name, r]));
-    const rows: Row[] = structuredClone(seed.rows);
+    // The sample order's rows arrive only once it has been extracted (or added directly).
+    const rows: Row[] = structuredClone(seed.rows.filter((r) => r.po !== seed.po));
+    const waiting = root.querySelector<HTMLElement>('[data-waiting]')!;
+    let added = false;
     const screen = root.querySelector<HTMLElement>('[data-screen]')!;
     const toast = root.querySelector<HTMLElement>('[data-toast-text]')!;
     const badge = root.querySelector<HTMLElement>('[data-badge]')!;
@@ -250,7 +262,7 @@ const screens = [
                 ),
                 h('div', {},
                   h('p', { class: 'k' }, 'The AI read'),
-                  h('p', { class: 'read' }, c.read, h('small', {}, ' 64% sure')),
+                  h('p', { class: 'read' }, c.read, h('small', {}, ' ⚑ 64% sure')),
                 ),
               ),
               h('p', { class: 'k' }, `What is the right ${c.field.toLowerCase()}?`),
@@ -365,26 +377,32 @@ const screens = [
         render();
       });
     }
+    const addSample = () => {
+      if (added) return;
+      added = true;
+      rows.unshift(...structuredClone(seed.rows.filter((r) => r.po === seed.po)));
+      waiting.hidden = true;
+      const n = rows.filter((r) => r.po === seed.po).length;
+      const flagged = rows.filter((r) => r.check).length;
+      say(`PO ${seed.po} added`, `${n} rows from the extraction. ${flagged} needs checking in Manual Review.`);
+      current = 'overview';
+      render();
+    };
+    document.addEventListener('po-extracted', addSample);
+    root.querySelector('[data-add-now]')!.addEventListener('click', addSample);
+    root.querySelector('[data-run-extract]')!.addEventListener('click', () => {
+      const ex = document.querySelector<HTMLElement>('[data-extract]');
+      if (!ex) return addSample();
+      ex.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      ex.querySelector<HTMLButtonElement>('[data-go]')?.click();
+    });
     render();
   }
 </script>
 
 <style>
-  /*
-   * The app's own palette: Microsoft's light Fluent look with the navy table
-   * headers of the real app. These colours belong to the app being shown, not
-   * to the site, so they live here rather than in tokens.css.
-   */
+  /* Drawn in the site's own dark parts (the same box as the PO run), keeping the app's layout */
   .planner {
-    --app-bg: #f3f2f1;
-    --app-panel: #ffffff;
-    --app-nav: #faf9f8;
-    --app-nav-on: #e6e4e2;
-    --app-ink: #201f1e;
-    --app-muted: #5c5a58;
-    --app-line: #e1dfdd;
-    --app-navy: #0b2e59;
-    --app-warn: #fff4ce;
     display: grid;
     gap: var(--s-3);
   }
@@ -399,6 +417,9 @@ const screens = [
     list-style: none;
     counter-reset: task;
   }
+  .tasks li {
+    counter-increment: task;
+  }
   .tasks button {
     display: inline-flex;
     align-items: center;
@@ -407,15 +428,14 @@ const screens = [
     padding: 0 var(--s-4) 0 var(--s-3);
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
-    font-size: var(--t-sm);
     background: transparent;
     color: var(--muted);
     font: inherit;
     font-size: var(--t-sm);
     cursor: pointer;
-  }
-  .tasks li {
-    counter-increment: task;
+    transition:
+      color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out);
   }
   .tasks button:hover {
     color: var(--fg);
@@ -447,35 +467,29 @@ const screens = [
     content: '✓';
   }
 
-  /* The window */
+  /* The app's frame: the same box as the PO run */
   .window {
     position: relative;
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: var(--app-bg);
-    color: var(--app-ink);
-    font-family: 'Segoe UI', var(--f-body);
+    background: var(--surface);
   }
   .titlebar {
     display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    padding: var(--s-2) var(--s-4);
-    background: var(--app-panel);
-    border-bottom: 1px solid var(--app-line);
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .app-name {
+    font-weight: 500;
+  }
+  .where,
+  .today {
     font-size: var(--t-xs);
-    color: var(--app-muted);
-  }
-  .dots {
-    display: flex;
-    gap: 6px;
-  }
-  .dots i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--app-line);
+    color: var(--muted);
   }
   .today {
     margin-left: auto;
@@ -486,22 +500,21 @@ const screens = [
   }
   @media (min-width: 760px) {
     .app {
-      grid-template-columns: 200px minmax(0, 1fr);
+      grid-template-columns: 196px minmax(0, 1fr);
     }
   }
 
-  /* Side navigation (a row of icons on phones) */
+  /* Side menu (a row of icons on phones) */
   .nav {
     display: flex;
-    background: var(--app-nav);
-    border-bottom: 1px solid var(--app-line);
+    border-bottom: 1px solid var(--line);
   }
   @media (min-width: 760px) {
     .nav {
       flex-direction: column;
-      padding: var(--s-3) 0;
+      padding: var(--s-2) 0;
       border-bottom: 0;
-      border-right: 1px solid var(--app-line);
+      border-right: 1px solid var(--line);
     }
   }
   .nav-btn {
@@ -514,31 +527,37 @@ const screens = [
     min-height: 48px;
     padding: 0 var(--s-3);
     border: 0;
-    border-left: 3px solid transparent;
+    border-left: 2px solid transparent;
     background: transparent;
-    color: var(--app-ink);
+    color: var(--muted);
     font: inherit;
     font-size: var(--t-sm);
     text-align: left;
     cursor: pointer;
+    transition:
+      color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
   }
   @media (min-width: 760px) {
     .nav-btn {
       flex: none;
       justify-content: flex-start;
+      padding: 0 var(--s-4);
     }
   }
   .nav-btn:hover {
-    background: var(--app-nav-on);
+    color: var(--fg);
+    background: var(--raise);
   }
   .nav-btn[aria-pressed='true'] {
-    background: var(--app-nav-on);
-    border-left-color: var(--app-navy);
+    color: var(--fg);
+    background: var(--raise);
+    border-left-color: var(--fg);
   }
   .nav-btn svg {
     flex: none;
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5;
@@ -568,9 +587,10 @@ const screens = [
     min-width: 18px;
     padding: 0 5px;
     border-radius: var(--radius-pill);
-    background: #a4262c;
-    color: #fff;
-    font-size: 0.68rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--f-mono);
+    font-size: 0.66rem;
     line-height: 18px;
     text-align: center;
   }
@@ -590,59 +610,44 @@ const screens = [
     align-content: start;
     gap: var(--s-3);
     min-width: 0;
-    padding: var(--s-3);
-  }
-  @media (min-width: 760px) {
-    .screen {
-      padding: var(--s-4);
-    }
+    padding: var(--s-4);
   }
   .screen :global(.scr-head) {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--s-1) var(--s-4);
-    padding: var(--s-3) var(--s-4);
-    border-radius: var(--radius-sm);
-    background: var(--app-panel);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+    display: grid;
+    gap: 2px;
   }
   .screen :global(h3) {
     font-size: var(--t-lg);
-    font-weight: 600;
-    color: var(--app-ink);
+    font-weight: 500;
   }
   .screen :global(.scr-head p) {
-    font-size: var(--t-xs);
-    color: var(--app-muted);
-  }
-  .screen :global(.toolbar) {
-    padding: var(--s-2);
-    border-radius: var(--radius-sm);
-    background: var(--app-panel);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+    font-size: var(--t-sm);
+    color: var(--muted);
   }
   .screen :global(.search) {
     width: 100%;
     max-width: 360px;
-    min-height: 36px;
+    min-height: 40px;
     padding: 0 var(--s-3);
-    border: 1px solid var(--app-line);
-    border-radius: var(--radius-sm);
-    background: var(--app-panel);
-    color: var(--app-ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--fg);
     font: inherit;
     font-size: var(--t-sm);
   }
   .screen :global(.search::placeholder) {
-    color: var(--app-muted);
+    color: var(--muted);
+  }
+  .screen :global(.search:focus) {
+    outline: none;
+    border-color: var(--muted);
   }
   .screen :global(.tbl-wrap) {
     overflow: hidden;
-    border-radius: var(--radius-sm);
-    background: var(--app-panel);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
   }
   .screen :global(.tbl) {
     width: 100%;
@@ -651,24 +656,34 @@ const screens = [
   }
   .screen :global(.tbl th) {
     padding: var(--s-2) var(--s-3);
-    background: var(--app-navy);
-    color: #fff;
-    font-weight: 600;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--muted);
     text-align: left;
     white-space: nowrap;
   }
   .screen :global(.tbl td) {
     padding: var(--s-2) var(--s-3);
-    border-top: 1px solid var(--app-line);
+    border-top: 1px solid var(--line);
     vertical-align: middle;
+  }
+  .screen :global(.tbl tbody tr:first-child td) {
+    border-top: 0;
   }
   .screen :global(.tbl small) {
     display: block;
     font-size: var(--t-xs);
-    color: var(--app-muted);
+    color: var(--muted);
   }
+  /* A row waiting on review: marked with a flag and a dashed edge */
   .screen :global(.tbl tr.warn td) {
-    background: var(--app-warn);
+    background: var(--raise);
+  }
+  .screen :global(.tbl tr.warn td:first-child) {
+    box-shadow: inset 2px 0 0 var(--fg);
   }
   .screen :global(.nowrap) {
     white-space: nowrap;
@@ -678,14 +693,21 @@ const screens = [
   }
   .screen :global(.empty),
   .screen :global(.muted) {
-    color: var(--app-muted);
+    color: var(--muted);
   }
   .screen :global(.sent) {
     font-size: var(--t-xs);
-    color: #0e6b2f;
+    color: var(--muted);
     white-space: nowrap;
   }
+  .screen :global(.sent::before) {
+    content: '✓ ';
+    color: var(--fg);
+  }
   @media (max-width: 599px) {
+    .screen {
+      padding: var(--s-3);
+    }
     .screen :global(.opt) {
       display: none;
     }
@@ -695,36 +717,48 @@ const screens = [
     }
   }
 
-  /* Buttons in the app's style */
-  .screen :global(.btn) {
-    min-height: 36px;
+  /* Buttons: the site's own */
+  .screen :global(.btn),
+  .w-btn {
+    min-height: 40px;
     padding: 0 var(--s-4);
-    border: 1px solid #8a8886;
-    border-radius: 2px;
-    background: var(--app-panel);
-    color: var(--app-ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--fg);
     font: inherit;
     font-size: var(--t-sm);
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
+    transition:
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out);
   }
-  .screen :global(.btn.primary) {
-    border-color: var(--app-navy);
-    background: var(--app-navy);
-    color: #fff;
+  .screen :global(.btn:hover),
+  .w-btn:hover {
+    border-color: var(--muted);
   }
-  .screen :global(.btn.primary:hover) {
-    background: #123f78;
+  .screen :global(.btn.primary),
+  .w-btn.primary {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .screen :global(.btn.primary:hover),
+  .w-btn.primary:hover {
+    background: transparent;
+    color: var(--fg);
   }
   .screen :global(.btn:disabled) {
-    border-color: var(--app-line);
-    background: var(--app-line);
-    color: var(--app-muted);
+    border-color: var(--line);
+    background: transparent;
+    color: var(--muted);
     cursor: default;
   }
   .screen :global(.btn.small) {
-    min-height: 32px;
+    min-height: 36px;
     padding: 0 var(--s-3);
   }
 
@@ -734,12 +768,12 @@ const screens = [
     gap: var(--s-3);
     max-width: 520px;
     padding: var(--s-4);
-    border-radius: var(--radius-sm);
-    background: var(--app-panel);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
   }
   .screen :global(.fix-title) {
-    font-weight: 600;
+    font-weight: 500;
   }
   .screen :global(.fix-grid) {
     display: grid;
@@ -748,13 +782,14 @@ const screens = [
   }
   .screen :global(.k) {
     font-size: var(--t-xs);
-    color: var(--app-muted);
+    color: var(--muted);
   }
   .screen :global(.scan) {
     display: inline-block;
     margin-top: var(--s-1);
     padding: var(--s-2) var(--s-3);
-    border: 1px dashed #8a8886;
+    border: 1px dashed var(--muted);
+    border-radius: var(--radius-sm);
     font-family: var(--f-mono);
     font-size: var(--t-xl);
   }
@@ -769,7 +804,7 @@ const screens = [
   .screen :global(.read small) {
     font-family: var(--f-body);
     font-size: var(--t-xs);
-    color: #a4262c;
+    color: var(--muted);
   }
   .screen :global(.opts) {
     display: flex;
@@ -779,22 +814,24 @@ const screens = [
   .screen :global(.opt-btn) {
     min-width: 72px;
     min-height: 44px;
-    border: 1px solid #8a8886;
-    border-radius: 2px;
-    background: var(--app-panel);
-    color: var(--app-ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--fg);
     font-family: var(--f-mono);
     font-size: var(--t-base);
     cursor: pointer;
   }
+  .screen :global(.opt-btn:hover) {
+    border-color: var(--muted);
+  }
   .screen :global(.opt-btn[aria-pressed='true']) {
-    border: 2px solid var(--app-navy);
-    background: #e8eef7;
+    border-color: var(--fg);
+    background: var(--raise);
   }
   .screen :global(.hint) {
     min-height: 1.4em;
     font-size: var(--t-sm);
-    color: #a4262c;
   }
   .screen :global(.actions) {
     display: flex;
@@ -811,57 +848,97 @@ const screens = [
   .screen :global(.switch) {
     position: relative;
     width: 44px;
-    height: 22px;
+    height: 24px;
     padding: 0;
-    border: 1px solid #605e5c;
+    border: 1px solid var(--muted);
     border-radius: var(--radius-pill);
-    background: var(--app-panel);
+    background: transparent;
     cursor: pointer;
   }
   .screen :global(.switch::after) {
     content: '';
     position: absolute;
-    inset: -11px 0;
+    inset: -10px 0;
   }
   .screen :global(.knob) {
     position: absolute;
     top: 4px;
     left: 4px;
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background: #605e5c;
+    background: var(--muted);
     transition: transform var(--dur) var(--ease-out);
   }
   .screen :global(.switch[aria-checked='true']) {
-    border-color: var(--app-navy);
-    background: var(--app-navy);
+    border-color: var(--fg);
+    background: var(--fg);
   }
   .screen :global(.switch[aria-checked='true'] .knob) {
-    background: #fff;
-    transform: translateX(22px);
+    background: var(--bg);
+    transform: translateX(20px);
   }
 
-  /* System bar: what the system did in the background (emails, dates). Always
-     there, so a message never covers the table or changes the window's size. */
+  /* Before the sample order arrives: the app waits, dimmed, with a way in */
+  .waiting {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    background: color-mix(in srgb, var(--surface) 93%, transparent);
+    text-align: center;
+  }
+  .waiting[hidden] {
+    display: none;
+  }
+  .waiting-title {
+    font-size: var(--t-xl);
+    font-weight: 500;
+  }
+  .waiting-sub {
+    max-width: 40ch;
+    color: var(--muted);
+  }
+  .waiting-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+  }
+  .w-btn {
+    min-height: 44px;
+  }
+
+  /* System bar: what the system does in the background (emails, dates).
+     Always there, so a message never covers the table or changes the size. */
   .toast {
     display: flex;
     align-items: baseline;
     gap: var(--s-3);
     min-height: 4.2em;
     padding: var(--s-3) var(--s-4);
-    background: var(--app-ink);
-    color: #fff;
+    border-top: 1px solid var(--line);
     font-size: var(--t-sm);
+    color: var(--muted);
   }
-  [data-toast-text] {
-    display: block;
-    min-width: 0;
+  .toast :global(strong) {
+    font-weight: 500;
+    color: var(--fg);
   }
   .toast-k {
     flex: none;
     font-size: var(--t-xs);
-    color: #c8c6c4;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  [data-toast-text] {
+    display: block;
+    min-width: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
     .toast .fresh {

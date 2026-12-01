@@ -1,20 +1,20 @@
 ---
 /**
  * The Purchase order AI (Collinson Ceramics) page's demos, in reading order:
- *  1. ScanConcept: the idea in one picture (page scanned into a database);
+ *  1. SystemOverview: the whole system as five steps (email to app);
  *  2. "See it work" (heading from the page): PoExtract, a whole sample order
  *     extracted field by field;
  *  3. "Try the app": PlannerApp, a clickable copy of the Loading Planner.
  * All data is invented (src/data/collinson/sample.ts).
  */
-import ScanConcept from './ScanConcept.astro';
+import SystemOverview from './SystemOverview.astro';
 import PoExtract from './PoExtract.astro';
 import PlannerApp from './PlannerApp.astro';
 ---
 
 <slot name="lead" />
 
-<ScanConcept />
+<SystemOverview />
 
 <slot name="head" />
 
@@ -22,7 +22,7 @@ import PlannerApp from './PlannerApp.astro';
 
 <div class="part" id="try-the-app">
   <h2>Try the app</h2>
-  <p>Staff work through each order in an app I built, which runs inside Microsoft Teams. This copy works the same way.</p>
+  <p>Staff work through each order in an app I built, which runs inside Microsoft Teams. This copy works the same way, with the order you just extracted.</p>
 </div>
 
 <PlannerApp />
