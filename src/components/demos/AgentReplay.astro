@@ -304,16 +304,14 @@ import Concept from './OrderPlannerConcept.astro';
   .run[hidden] {
     display: none;
   }
-  /* Wide screens: one fixed height for every email and every stage, so the box never resizes.
-     It fits the tallest finished run (email C's two options). */
+  /* The box is compact until play is pressed, then grows once to the run's full
+     size (steps waiting to appear already hold their space), so it never moves mid-run. */
   @media (min-width: 900px) {
     .run {
       grid-template-columns: 1fr 0.85fr 1.15fr;
-      height: 470px;
     }
     .run[data-state='ready'] {
       grid-template-columns: 1.4fr 1fr;
-      align-content: start;
       align-items: center;
     }
   }

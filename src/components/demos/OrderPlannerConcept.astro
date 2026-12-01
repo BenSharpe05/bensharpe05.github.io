@@ -4,20 +4,13 @@
  * Messy email -> AI agent (with its tools) -> actionable plan.
  *
  * It rests on its finished state. It plays once when it first scrolls into
- * view, and again when hovered or tapped: a pulse travels from the email to
- * the agent, the agent's tools light up in turn, then the plan's lines wipe in.
+ * view, and again when hovered or tapped: the facts the agent needs light up
+ * in the email, a pulse carries them to the agent, its tools light up in turn,
+ * then the plan's lines wipe in.
  * Reduced motion: no animation, the finished picture only. Decorative: the
  * words beside it say the same thing, so it is hidden from screen readers
  * except for one summary label.
  */
-const scraps = [
-  { t: 'URGENT!!', r: -6, x: 8, y: 10 },
-  { t: 'site flooded', r: 3, x: 46, y: 22 },
-  { t: '2 pumps', r: -2, x: 12, y: 42 },
-  { t: 'by 8am??', r: 5, x: 58, y: 56 },
-  { t: 'cheap mud cover', r: -4, x: 6, y: 70 },
-  { t: 'under £200', r: 2, x: 48, y: 82 },
-];
 const tools = ['Catalogue', 'Stock', 'Checker'];
 const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
 ---
@@ -25,10 +18,16 @@ const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
 <figure class="concept" data-concept role="img" aria-label="A messy customer email goes into an AI agent, which uses its tools to produce a checked plan ready to approve.">
   <div class="stage" aria-hidden="true">
     <div class="node email">
-      <div class="card messy">
-        {scraps.map((s) => (
-          <span style={`--r:${s.r}deg;left:${s.x}%;top:${s.y}%`}>{s.t}</span>
-        ))}
+      <div class="card mail">
+        <p class="mail-head">
+          <span class="k mono">From</span> <span>Site manager</span>
+          <span class="k mono">Subject</span> <strong>URGENT!!! site flooded</strong>
+        </p>
+        <p class="mail-body">
+          need <mark style="--i:0">2 heavy duty pumps</mark> asap + <mark style="--i:1">60 bags</mark> fast cement
+          + something cheap for the mud. dont go over <mark style="--i:2">£200</mark> delivery!! pumps MUST be
+          here <mark style="--i:3">by 8am</mark> tmrw
+        </p>
       </div>
       <p class="label"><strong>Messy email</strong> <span>Free text, in a hurry</span></p>
     </div>
@@ -65,7 +64,7 @@ const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
     const play = () => {
       if (fig.classList.contains('play')) return;
       fig.classList.add('play');
-      window.setTimeout(() => fig.classList.remove('play'), 3200);
+      window.setTimeout(() => fig.classList.remove('play'), 4000);
     };
     const io = new IntersectionObserver(
       (entries) => {
@@ -128,15 +127,45 @@ const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
     border-radius: var(--radius);
     background: var(--surface);
   }
-  .messy span {
-    position: absolute;
-    transform: rotate(var(--r));
-    font-size: var(--t-xs);
-    color: var(--muted);
-    white-space: nowrap;
+  /* The email: a header, then a hurried run-on message. The facts the agent
+     needs are underlined, as if picked out. */
+  .mail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-3);
+    text-align: left;
+    overflow: hidden;
   }
-  .messy span:nth-child(odd) {
+  .mail-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1px var(--s-2);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+  .mail-head .k {
+    font-size: 0.62rem;
+  }
+  .mail-head strong {
+    font-weight: 500;
     color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mail-body {
+    font-size: 0.7rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  mark {
+    background: none;
+    color: var(--fg);
+    box-shadow: inset 0 -1px 0 var(--fg);
   }
   .tidy {
     display: grid;
@@ -241,25 +270,35 @@ const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
   }
 
   /* Playing: email -> agent (0-0.6s), tools light (0.6-1.6s), agent -> plan (1.6-2.1s), plan wipes in */
+  .play mark {
+    animation: pick 0.5s var(--ease-out) calc(var(--i) * 0.18s) both;
+  }
   .play .a1 .pulse {
-    animation: travel-right 0.6s var(--ease-out) both;
+    animation: travel-right 0.6s var(--ease-out) 0.9s both;
   }
   .play .a2 .pulse {
-    animation: travel-right 0.5s var(--ease-out) 1.6s both;
+    animation: travel-right 0.5s var(--ease-out) 2.5s both;
   }
   .play .tool {
-    animation: light 0.5s var(--ease-out) calc(0.6s + var(--i) * 0.3s) both;
+    animation: light 0.5s var(--ease-out) calc(1.5s + var(--i) * 0.3s) both;
   }
   .play .core {
-    animation: think 1s var(--ease-out) 0.6s both;
+    animation: think 1s var(--ease-out) 1.5s both;
   }
   .play .row {
-    animation: wipe var(--dur-slow) var(--ease-out) calc(2.1s + var(--i) * 0.18s) both;
+    animation: wipe var(--dur-slow) var(--ease-out) calc(3s + var(--i) * 0.18s) both;
   }
   @keyframes travel-right {
     0% { left: 0; opacity: 1; }
     90% { opacity: 1; }
     100% { left: 100%; opacity: 0; }
+  }
+  /* The underline sweeps in under each fact, left to right */
+  @keyframes pick {
+    from {
+      color: var(--muted);
+      box-shadow: inset 0 0 0 var(--fg);
+    }
   }
   @keyframes light {
     40% {
@@ -294,12 +333,28 @@ const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
     .tool {
       display: none;
     }
-    .messy span {
-      font-size: 0.62rem;
+    .mail {
+      padding: var(--s-2);
+      gap: 4px;
     }
-    .messy span:nth-child(2),
-    .messy span:nth-child(5) {
+    .mail-head {
+      display: block;
+      padding-bottom: 3px;
+      font-size: 0.6rem;
+    }
+    .mail-head > :not(strong) {
       display: none;
+    }
+    .mail-head strong {
+      display: block;
+    }
+    .mail-body {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 0.56rem;
+      line-height: 1.35;
     }
     .tidy {
       padding: var(--s-2);
