@@ -14,6 +14,9 @@ import Plan from './ReplayPlan.astro';
 import Concept from './OrderPlannerConcept.astro';
 ---
 
+{/* The page's outcome line, as the heading of the concept picture */}
+<slot name="lead" />
+
 <Concept />
 
 {/* The page puts the demo's heading here, between the concept picture and the box */}
