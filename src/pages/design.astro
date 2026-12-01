@@ -1,0 +1,261 @@
+---
+/**
+ * Design reference: every token and component of the Graphite design system
+ * on one page, so changes can be reviewed visually in a preview link.
+ * Hidden from search engines and not linked from the site.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import CursorGrid from '@components/CursorGrid.astro';
+import Button from '@components/Button.astro';
+import Chip from '@components/Chip.astro';
+
+const colours = [
+  { name: '--bg', hex: '#0c0e11', use: 'Page background' },
+  { name: '--surface', hex: '#101317', use: 'Cards and panels' },
+  { name: '--raise', hex: '#151920', use: 'Raised or hovered panels' },
+  { name: '--line', hex: '#252a31', use: 'Borders and dividers' },
+  { name: '--dim', hex: '#4a515b', use: 'Decoration only, never text' },
+  { name: '--muted', hex: '#8b939e', use: 'Secondary text and labels' },
+  { name: '--fg', hex: '#eceef1', use: 'Headings, body text, buttons' },
+];
+
+// WCAG contrast ratio of each colour against the page background.
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const bgL = luminance('#0c0e11');
+const contrast = (hex: string) => {
+  const l = luminance(hex);
+  return (Math.max(l, bgL) + 0.05) / (Math.min(l, bgL) + 0.05);
+};
+
+const typeScale = [
+  { token: '--t-display', sample: 'Ben Sharpe', weight: 500, use: 'Hero name' },
+  { token: '--t-3xl', sample: 'Purchase order AI', weight: 500, use: 'Page titles' },
+  { token: '--t-2xl', sample: 'How it works', weight: 500, use: 'Section titles' },
+  { token: '--t-xl', sample: 'Order Planner agent', weight: 500, use: 'List titles' },
+  { token: '--t-lg', sample: 'I build AI systems that real businesses run on every day.', weight: 400, use: 'Lead text' },
+  { token: '--t-base', sample: 'Body text is IBM Plex Sans at 16px with a 1.6 line height.', weight: 400, use: 'Body' },
+  { token: '--t-sm', sample: 'Captions and supporting detail.', weight: 400, use: 'Captions' },
+];
+
+const spaces = ['--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7', '--s-8', '--s-9'];
+---
+
+<BaseLayout title="Design reference" noindex>
+  <section class="intro">
+    <CursorGrid />
+    <div class="container intro-text">
+      <p class="eyebrow">Graphite · design system</p>
+      <h1>Design reference</h1>
+      <p class="lead">
+        Every colour, typeface, size and component the site is built from. Move your cursor over
+        this area to see the grid react.
+      </p>
+    </div>
+  </section>
+
+  <div class="container sections">
+    <section aria-labelledby="c">
+      <h2 id="c" class="eyebrow">Colour</h2>
+      <p class="note">
+        Dark only, no accent colour: the work supplies the colour. Text needs a contrast of at least
+        4.5 against the background (WCAG AA).
+      </p>
+      <ul class="swatches">
+        {
+          colours.map((c) => {
+            const ratio = contrast(c.hex);
+            return (
+              <li>
+                <span class="swatch" style={`background:${c.hex}`} />
+                <span class="mono">{c.name}</span>
+                <span class="mono muted">{c.hex}</span>
+                <span class="muted small">{c.use}</span>
+                <span class="mono small">
+                  {c.name === '--bg'
+                    ? 'the background'
+                    : `${ratio.toFixed(1)}:1 · ${ratio >= 4.5 ? 'text OK' : 'not for text'}`}
+                </span>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="t">
+      <h2 id="t" class="eyebrow">Type</h2>
+      <p class="note">IBM Plex Sans for text, IBM Plex Mono for labels and data. Both self-hosted.</p>
+      <ul class="type">
+        {
+          typeScale.map((t) => (
+            <li>
+              <span class="mono muted small">{t.token} · {t.use}</span>
+              <span style={`font-size:var(${t.token});font-weight:${t.weight};line-height:1.15`}>
+                {t.sample}
+              </span>
+            </li>
+          ))
+        }
+        <li>
+          <span class="mono muted small">.eyebrow · Labels</span>
+          <span class="eyebrow">3 projects · more coming</span>
+        </li>
+        <li>
+          <span class="mono muted small">.mono · Data</span>
+          <span class="mono">validate_plan: all checks pass · 97%</span>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="s">
+      <h2 id="s" class="eyebrow">Space</h2>
+      <p class="note">A 4px base. Components use these steps instead of one-off numbers.</p>
+      <ul class="spaces">
+        {
+          spaces.map((s) => (
+            <li>
+              <span class="mono muted small">{s}</span>
+              <span class="bar" style={`width:var(${s})`} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="k">
+      <h2 id="k" class="eyebrow">Components</h2>
+      <div class="row">
+        <Button href="#k">Primary button</Button>
+        <Button href="#k" variant="ghost">Ghost button</Button>
+      </div>
+      <div class="row">
+        <Chip>Python</Chip>
+        <Chip>Azure</Chip>
+        <Chip>Power Platform</Chip>
+        <Chip>PyTorch</Chip>
+      </div>
+      <div class="row panels">
+        <div class="panel"><span class="eyebrow">--surface</span><p>A card or panel.</p></div>
+        <div class="panel raise"><span class="eyebrow">--raise</span><p>A raised or hovered panel.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="m">
+      <h2 id="m" class="eyebrow">Motion rules</h2>
+      <ul class="rules">
+        <li>Every movement has a job. Nothing moves just to decorate.</li>
+        <li>Text never waits for an animation.</li>
+        <li>Effects scale down on phones and touch screens.</li>
+        <li>With reduced motion turned on, everything still works and nothing animates.</li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .intro {
+    position: relative;
+    overflow: hidden;
+  }
+  .intro-text {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: var(--s-4);
+    padding-block: var(--s-8) var(--s-7);
+  }
+  h1 {
+    font-size: var(--t-3xl);
+    letter-spacing: var(--tracking-tight);
+  }
+  .sections {
+    display: grid;
+    gap: var(--s-8);
+  }
+  section > h2 {
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+  .note {
+    margin-top: var(--s-2);
+    max-width: var(--prose-max);
+    color: var(--muted);
+  }
+  .small {
+    font-size: var(--t-xs);
+  }
+  ul {
+    margin: var(--s-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--s-5) var(--s-4);
+  }
+  .swatches li {
+    display: grid;
+    gap: 2px;
+    font-size: var(--t-sm);
+  }
+  .swatch {
+    height: 72px;
+    margin-bottom: var(--s-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .type li {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .spaces li {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    gap: var(--s-4);
+    padding-block: var(--s-1);
+  }
+  .bar {
+    height: 8px;
+    background: var(--fg);
+    border-radius: 2px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-5);
+  }
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .panel {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .panel.raise {
+    background: var(--raise);
+  }
+  .rules {
+    display: grid;
+    gap: var(--s-2);
+    padding-left: var(--s-5);
+    list-style: disc;
+    color: var(--muted);
+  }
+</style>

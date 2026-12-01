@@ -1,0 +1,50 @@
+---
+/**
+ * Button: a link styled as a button.
+ * `primary` is the solid off-white button; `ghost` is the outlined one.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  variant?: 'primary' | 'ghost';
+}
+const { href, variant = 'primary', class: className, ...rest } = Astro.props;
+---
+
+<a href={href} class:list={['btn', `btn--${variant}`, className]} {...rest}><slot /></a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px; /* comfortable tap target */
+    padding: 10px 16px;
+    border: 1px solid var(--fg);
+    border-radius: var(--radius);
+    font: 500 var(--t-sm) / 1.2 var(--f-body);
+    text-decoration: none;
+    transition:
+      background-color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .btn--primary {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .btn--primary:hover {
+    background: transparent;
+    color: var(--fg);
+  }
+  .btn--ghost {
+    background: transparent;
+    color: var(--fg);
+    border-color: var(--line);
+  }
+  .btn--ghost:hover {
+    border-color: var(--muted);
+    background: var(--surface);
+  }
+</style>

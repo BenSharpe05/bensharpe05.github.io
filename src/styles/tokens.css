@@ -1,0 +1,83 @@
+/*
+ * Graphite design tokens.
+ * Every colour, font, size, space and motion value on the site comes from here.
+ * Change a token and the whole site follows. Don't hard-code values in components.
+ *
+ * The look: dark, calm, minimal and precise, with no accent colour.
+ * The work itself supplies the colour.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Colour: surfaces, darkest to lightest */
+  --bg: #0c0e11;        /* page background */
+  --surface: #101317;   /* cards, panels */
+  --raise: #151920;     /* hovered or raised panels */
+  --line: #252a31;      /* borders and dividers */
+
+  /* Colour: text, strongest to faintest */
+  --fg: #eceef1;        /* headings, body text, primary buttons */
+  --muted: #8b939e;     /* secondary text, labels (passes WCAG AA on --bg) */
+  --dim: #4a515b;       /* decoration only, never for text */
+
+  /* Mono accent: the "accent" is simply the foreground */
+  --accent: var(--fg);
+  --focus: var(--fg);
+
+  /* Type */
+  --f-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  /* Type scale (fluid where it matters) */
+  --t-xs: 0.75rem;      /* 12px: eyebrows, labels */
+  --t-sm: 0.875rem;     /* 14px: captions, chips */
+  --t-base: 1rem;       /* 16px: body */
+  --t-lg: 1.125rem;     /* 18px: lead text */
+  --t-xl: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);   /* list titles */
+  --t-2xl: clamp(1.3rem, 1.1rem + 1vw, 1.625rem);    /* section titles */
+  --t-3xl: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);     /* page titles */
+  --t-display: clamp(2.5rem, 1.6rem + 4.4vw, 4.25rem); /* hero name */
+
+  --lh-tight: 1.05;
+  --lh-snug: 1.25;
+  --lh-body: 1.6;
+  --tracking-tight: -0.025em;
+  --tracking-label: 0.12em;
+
+  /* Space (4px base) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: 6rem;
+
+  /* Layout */
+  --content-max: 1080px;
+  --prose-max: 68ch;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Motion: every movement has a job */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --dur-slow: 400ms;
+}
+
+/* Honour reduced-motion settings everywhere */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+}

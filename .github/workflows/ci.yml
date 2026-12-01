@@ -1,0 +1,58 @@
+# Automatic checks on every pull request and every push to main.
+# A red ✗ on a pull request means something is wrong: don't merge until it's green.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, types, privacy and links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Privacy check (no secrets, phone numbers or private files)
+        run: npm run check:privacy
+      - name: Type and template check
+        run: npm run check
+      - name: Build the site
+        run: npm run build
+      - name: Broken link check
+        run: npm run check:links
+      - name: Privacy check on the built site
+        run: npm run check:privacy
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  lighthouse:
+    name: Speed and accessibility scores
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Run Lighthouse (fails below 90 speed or 95 accessibility)
+        run: npx --yes @lhci/cli@0.16.1 autorun

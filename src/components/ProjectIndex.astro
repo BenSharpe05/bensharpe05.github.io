@@ -1,0 +1,115 @@
+---
+/**
+ * ProjectIndex: the scalable list of projects (year, title, outcome, type).
+ * Reads straight from the projects collection, so adding a project file adds a row.
+ * Live hover previews arrive in milestone 2.
+ */
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects', ({ data }) => data.status !== 'draft')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const liveCount = projects.filter((p) => p.data.status === 'live').length;
+---
+
+<section class="index" aria-labelledby="work-title" id="work">
+  <div class="head">
+    <h2 id="work-title">Work</h2>
+    <span class="eyebrow">
+      {projects.length} projects{liveCount < projects.length && ' · more coming'}
+    </span>
+  </div>
+  <ul class="list">
+    {
+      projects.map((p) => {
+        const live = p.data.status === 'live';
+        const Tag = live ? 'a' : 'div';
+        return (
+          <li>
+            <Tag class:list={['item', { soon: !live }]} href={live ? `/work/${p.id}/` : undefined}>
+              <span class="yr mono">{p.data.year}</span>
+              <span class="t">
+                {p.data.title}
+                <small>{p.data.outcome}</small>
+              </span>
+              <span class="tp mono">{live ? p.data.type : 'Coming soon'}</span>
+            </Tag>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-5);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    font-size: var(--t-xl);
+  }
+  .list {
+    margin: var(--s-5) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: var(--s-4);
+    align-items: baseline;
+    padding: 18px 4px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    text-decoration: none;
+    transition:
+      color var(--dur) var(--ease-out),
+      padding var(--dur-slow) var(--ease-out);
+  }
+  a.item:hover,
+  a.item:focus-visible {
+    color: var(--fg);
+    padding-left: var(--s-3);
+  }
+  .yr {
+    font-size: var(--t-xs);
+  }
+  .t {
+    font-size: var(--t-xl);
+    font-weight: 500;
+    color: var(--fg);
+    letter-spacing: -0.01em;
+  }
+  .t small {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--t-sm);
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+  .tp {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .soon .t {
+    color: var(--muted);
+  }
+  @media (max-width: 560px) {
+    .item {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .yr {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

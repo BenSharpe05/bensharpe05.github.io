@@ -1,0 +1,74 @@
+# Ben Sharpe's portfolio site
+
+Personal portfolio for Ben Sharpe, a final-year CS (Artificial Intelligence) student at
+Heriot-Watt, positioned as an **AI Engineer**. Primary readers are graduate recruiters, often
+non-technical: everything must make sense to anyone, with depth underneath for engineers.
+
+Ben is not a web developer and relies on Claude to build and maintain this site. Deliver every
+change as a pull request, explain it in plain English, and let the Cloudflare preview link do the
+showing.
+
+## Stack
+
+- **Astro + TypeScript (strictest)**, static output. No UI framework yet; add one (e.g. Preact)
+  only inside a component that needs it, as an island.
+- **Cloudflare Pages** builds `main` to production and every PR to a preview URL.
+- Fonts are self-hosted via `@fontsource` (IBM Plex Sans / Mono, Latin subset).
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local dev server at http://localhost:4321 |
+| `npm run build` | Build the static site into `dist/` |
+| `npm run check` | Type and template check (`astro check`) |
+| `npm run check:privacy` | Fail on secrets, phone numbers, private files, forbidden names |
+| `npm run check:links` | Fail on broken internal links (run after build) |
+| `npm run verify` | All of the above, in CI order |
+
+CI (`.github/workflows/ci.yml`) runs all of these plus Lighthouse (`lighthouserc.json`:
+performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on red.
+
+## Structure
+
+- `src/styles/tokens.css`: **the Graphite design tokens**. All colours, type sizes, spacing,
+  radii and motion come from here. Never hard-code a value a token covers.
+- `src/styles/global.css`: fonts, reset, shared utility classes (`.container`, `.eyebrow`, `.mono`, `.lead`).
+- `src/layouts/BaseLayout.astro`: page shell (meta tags, header, footer, skip link).
+- `src/components/`: `CursorGrid` (hero dot grid), `Button`, `Chip`, `ProjectIndex`, header/footer.
+- `src/content/projects/*.md`: **one file per project**, schema in `src/content.config.ts`.
+  `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
+- `src/pages/design.astro`: `/design/` reference page showing every token and component
+  (noindex, unlinked). Update it when the design system changes.
+
+## Design rules (Graphite)
+
+- Dark only, mono palette, no accent colour: the work supplies the colour.
+- `--dim` is decoration only. Text uses `--fg` or `--muted` (both pass WCAG AA on `--bg`).
+- Motion throughout, but every movement has a job. Text never waits for an animation.
+  Effects scale down on touch/phones. Honour `prefers-reduced-motion` (tokens zero the durations;
+  canvas/JS effects must check it too).
+- No horizontal scroll at 360px width. Tap targets ≥ 44px.
+- Design references: plan https://claude.ai/artifact/7eNooTd3SizNwDF4S9Z2WC,
+  moodboard (draft 4) https://claude.ai/artifact/8NZmw9oa6FFtRJt6wgmV6t.
+
+## Privacy rules (the privacy check enforces most of these)
+
+- **Never commit** the Collinson Power Platform solution export or anything from it (it holds an
+  API key), the Collinson screenshots (real supplier/product/PO data), or the f20nl coursework
+  code or model checkpoints. `*.zip` is git-ignored for this reason.
+- Collinson Ceramics may be named. Never show real purchase orders, suppliers, products or PO
+  numbers; demos use invented data. Don't mention pushing back on the owner's "run it all on an
+  LLM" idea.
+- Order Planner: describe it only as "a 3-hour case exercise for an AI engineering interview".
+  Never name the company that set the exercise. Travis Perkins may be named as the anchor company,
+  with a note that data is invented and there is no affiliation.
+- f20nl translation project: publish exported results only (e.g. attention weights), never code.
+  Credit: Ben wrote all the code; the analysis was written jointly with his partner.
+- No phone number anywhere (the web CV omits it). Email is shown but obfuscated from bots.
+
+## Before launch (milestone 6)
+
+- Set `SITE` in `astro.config.mjs` to the custom domain.
+- Replace `public/robots.txt` with an allow-all version and make the Lighthouse SEO assertion an
+  `error` (it's a warning now because the site is deliberately not crawlable).

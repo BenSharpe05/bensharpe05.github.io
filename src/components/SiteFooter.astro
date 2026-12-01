@@ -1,0 +1,35 @@
+---
+/**
+ * Footer on every page. Contact links and the web CV arrive in milestone 2.
+ */
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container inner">
+    <p class="mono muted">© {year} Ben Sharpe</p>
+    <p class="mono muted">Built with Astro · <a href="https://github.com/bensharpe05/bensharpe05.github.io">Source on GitHub</a></p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--s-9);
+    border-top: 1px solid var(--line);
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding-block: var(--s-6);
+    font-size: var(--t-xs);
+  }
+  a {
+    color: var(--muted);
+    transition: color var(--dur) var(--ease-out);
+  }
+  a:hover {
+    color: var(--fg);
+  }
+</style>
