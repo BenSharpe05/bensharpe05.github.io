@@ -64,6 +64,9 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 
 ## Design rules (Graphite)
 
+- **Clarity first (Ben's rule):** every page must be understood at a glance by a skimming recruiter,
+  even at the cost of detail. One plain sentence of what it is, the result visible without a click,
+  very little text. No multi-section write-ups unless Ben asks.
 - Dark only, mono palette, no accent colour: the work supplies the colour.
 - `--dim` is decoration only. Text uses `--fg` or `--muted` (both pass WCAG AA on `--bg`).
 - Motion throughout, but every movement has a job. Text never waits for an animation.

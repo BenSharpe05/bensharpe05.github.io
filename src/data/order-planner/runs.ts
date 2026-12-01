@@ -5,9 +5,8 @@
  * prototype (its "replay mode" files), copied as-is. All products, prices,
  * stock and customers in them are invented demo data.
  *
- * This file turns each raw recording into the steps the replay shows:
- * plain-English lines for everyone, with the exact tool call and result kept
- * alongside for engineers who open "Show data".
+ * This file turns each raw recording into what the replay shows: one short
+ * plain-English line per step the agent took, and the plan it ended with.
  */
 import A from './A.json';
 import B from './B.json';
@@ -17,8 +16,8 @@ export interface Email {
   id: 'A' | 'B' | 'C';
   /** Short label for the inbox list. */
   label: string;
-  /** One line on what this run demonstrates. */
-  story: string;
+  /** The outcome in one plain line, shown above the plan. */
+  verdict: string;
   sender: string;
   subject: string;
   body: string;
@@ -29,7 +28,7 @@ export const EMAILS: Email[] = [
   {
     id: 'A',
     label: 'Flooded site',
-    story: 'Splits the order across two locations to meet a deadline and a budget.',
+    verdict: 'Split across two locations to hit the 8am deadline and stay under budget.',
     sender: 'Site manager, groundworks firm',
     subject: 'URGENT: flooded site',
     body: "Our site is flooded. Need 2 heavy-duty water pumps, 60 bags of fast-setting cement and whatever you've got cheap to cover the mud. Keep delivery under £200 total, but the pumps must be on site by 8am tomorrow or the job's ruined.",
@@ -37,7 +36,7 @@ export const EMAILS: Email[] = [
   {
     id: 'B',
     label: 'Routine order',
-    story: 'Handles a simple order in a few steps.',
+    verdict: 'One van on Thursday morning. Done in a few steps.',
     sender: 'Office manager, building firm',
     subject: 'Order for Thursday',
     body: 'Hi, could we get 30 lengths of 4x2 timber and 10 bags of fence-post concrete, delivered Thursday morning? Thanks.',
@@ -45,7 +44,7 @@ export const EMAILS: Email[] = [
   {
     id: 'C',
     label: 'Pumps first thing',
-    story: "Proves the order can't be met as asked, and offers options instead of guessing.",
+    verdict: "Only 6 pumps exist, so it can't be done as asked. It gives two options instead of guessing.",
     sender: 'Site manager, construction firm',
     subject: 'Pumps needed first thing',
     body: "Need 8 heavy-duty water pumps on site by 8am tomorrow. Delivery can't cost more than £100.",
@@ -100,174 +99,103 @@ interface Recording {
 
 /* ---------- What the replay shows ---------- */
 
+export interface Step {
+  kind: 'read' | 'tool' | 'check' | 'done';
+  text: string;
+}
 export interface Tick {
   ok: boolean;
   text: string;
 }
-
-export type Step =
-  | { kind: 'think'; text: string }
-  | { kind: 'tool'; label: string; summary: string; raw: string }
-  | { kind: 'check'; label: string; ticks: Tick[]; raw: string };
-
-export interface PlanRow {
-  item: string;
-  qty: number;
-  from: string;
-  delivery: string;
-  arrives: string;
-  cost: string;
-}
 export interface PlanSummary {
-  rows: PlanRow[];
-  goods: string;
+  rows: { item: string; qty: number; detail: string; cost: string }[];
   delivery: string;
-  limit: string | null;
   total: string;
-}
-export interface Result {
-  status: 'plan' | 'decision';
-  understanding: string;
-  assumptions: string[];
-  plan: PlanSummary | null;
-  options: { label: string; summary: string; plan: PlanSummary }[];
-  reply: string;
+  ticks: Tick[];
 }
 export interface Run {
   email: Email;
-  model: string;
-  recordedAt: string;
-  toolCalls: number;
   steps: Step[];
-  result: Result;
+  status: 'plan' | 'decision';
+  plan: PlanSummary | null;
+  options: { label: string; plan: PlanSummary }[];
 }
 
-const LOCATIONS: Record<string, string> = {
-  BRANCH: 'Local branch',
-  WAREHOUSE: 'Regional warehouse',
-};
+const LOCATIONS: Record<string, string> = { BRANCH: 'branch', WAREHOUSE: 'warehouse' };
 const SERVICES: Record<string, string> = {
-  'VAN-WED': 'Branch van',
-  'VAN-THU': 'Branch van',
-  'COURIER-OVERNIGHT': 'Overnight courier',
-  'COURIER-STANDARD': 'Standard courier',
+  'VAN-WED': 'van',
+  'VAN-THU': 'van',
+  'COURIER-OVERNIGHT': 'overnight courier',
+  'COURIER-STANDARD': 'standard courier',
 };
 
 const gbp = (n: number) =>
-  '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-/** "2026-10-28 08:00" -> "08:00"; the recordings all refer to the next day or two. */
-const clock = (s: string) => s.slice(-5);
+  '£' + n.toLocaleString('en-GB', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 /** "Wed 28 Oct 07:30" -> "Wed 07:30" */
 const shortDay = (s: string) => {
-  const parts = s.split(' ');
-  return parts.length === 4 ? `${parts[0]} ${parts[3]}` : s;
+  const p = s.split(' ');
+  return p.length === 4 ? `${p[0]} ${p[3]}` : s;
+};
+/** "Rapid-set cement, 25 kg bag" -> "Rapid-set cement"; "Tarpaulin, economy, 4 x 3 m" -> "Tarpaulin, economy" */
+const shortName = (s: string) => {
+  const p = s.split(',').map((x) => x.trim());
+  return p.length >= 3 ? `${p[0]}, ${p[1]}` : p[0]!;
 };
 
-const pretty = (call: Json, result: Json) =>
-  JSON.stringify({ call, result }, null, 2);
-
-function summariseTool(name: string, args: Json, result: Json): { label: string; summary: string } {
-  if (name === 'search_catalog') {
-    const matches = (result.matches as { name: string; unit_price: number }[]) ?? [];
-    const found = matches.length
-      ? matches.map((m) => `${m.name} (${gbp(m.unit_price)})`).join(', ')
-      : 'no matches';
-    return { label: 'Searched the catalogue', summary: `“${String(args.query)}” → ${found}` };
-  }
-  if (name === 'get_stock_and_delivery') {
-    const locs = (result.locations as { location: string; in_stock: number }[]) ?? [];
-    const stock = locs
-      .map((l) => `${l.in_stock} at the ${LOCATIONS[l.location]?.toLowerCase() ?? l.location}`)
-      .join(', ');
-    return { label: 'Checked stock and delivery', summary: `${String(result.name)}: ${stock}` };
-  }
-  return { label: name, summary: '' };
-}
-
-function ticksFor(check: PlanCheck): Tick[] {
+function summarise(check: PlanCheck, ask: Ask): PlanSummary {
   const ticks: Tick[] = [];
-  for (const line of check.lines) {
-    if (line.meets_deadline !== null && line.needed_by) {
-      ticks.push({
-        ok: line.meets_deadline,
-        text: `${line.name} arrives ${shortDay(line.arrives)}, needed by ${clock(line.needed_by)}`,
-      });
-    }
+  const customerLimit = ask.budget;
+  // Judge against the customer's own deadline, not the one the agent tried for an option.
+  const timed = check.lines.filter((l) => l.needed_by);
+  if (ask.deadline && timed.length) {
+    const late = timed.find((l) => l.arrives.slice(-5) > ask.deadline!.by);
+    ticks.push(
+      late
+        ? { ok: false, text: `Arrives ${late.arrives.slice(-5)}, after ${ask.deadline.label}` }
+        : { ok: true, text: `Arrives ${ask.deadline.label === '8am' ? 'before 8am' : ask.deadline.label}` },
+    );
   }
-  if (check.max_delivery_charge !== null) {
-    ticks.push({
-      ok: check.delivery_total <= check.max_delivery_charge,
-      text: `Delivery ${gbp(check.delivery_total)}, limit ${gbp(check.max_delivery_charge)}`,
-    });
+  if (customerLimit !== null) {
+    const ok = check.delivery_total <= customerLimit;
+    ticks.push({ ok, text: `Delivery ${gbp(check.delivery_total)}, ${ok ? 'within' : 'over'} the ${gbp(customerLimit)} budget` });
   }
-  if (check.valid) ticks.push({ ok: true, text: 'Enough stock, and every order cut-off still open' });
-  for (const p of check.problems) ticks.push({ ok: false, text: p });
-  return ticks;
-}
-
-function planSummary(check: PlanCheck): PlanSummary {
   return {
     rows: check.lines.map((l) => ({
-      item: l.name,
+      item: shortName(l.name),
       qty: l.quantity,
-      from: LOCATIONS[l.location] ?? l.location,
-      delivery: SERVICES[l.service] ?? l.service,
-      arrives: shortDay(l.arrives),
+      detail: `${LOCATIONS[l.location] ?? l.location}, ${SERVICES[l.service] ?? l.service}, ${shortDay(l.arrives)}`,
       cost: gbp(l.line_total),
     })),
-    goods: gbp(check.goods_total),
     delivery: gbp(check.delivery_total),
-    limit: check.max_delivery_charge === null ? null : gbp(check.max_delivery_charge),
     total: gbp(check.grand_total),
+    ticks,
   };
 }
 
-function toRun(rec: Recording, email: Email): Run {
-  const steps: Step[] = [];
-  let pending: { name: string; args: Json } | null = null;
+function toRun(rec: Recording, email: Email, ask: Ask): Run {
+  const steps: Step[] = [{ kind: 'read', text: 'Read the email' }];
   let final: FinalAnswer | null = null;
-  let toolCalls = 0;
-
   for (const ev of rec.events) {
-    if (ev.type === 'thought') {
-      steps.push({ kind: 'think', text: ev.text });
-    } else if (ev.type === 'tool_call') {
-      pending = { name: ev.name, args: ev.arguments };
-      toolCalls++;
-    } else if (ev.type === 'tool_result' && pending) {
-      const raw = pretty({ tool: pending.name, arguments: pending.args }, ev.result);
-      if (ev.name === 'validate_plan') {
-        steps.push({
-          kind: 'check',
-          label: 'Checked by code',
-          ticks: ticksFor(ev.result as unknown as PlanCheck),
-          raw,
-        });
-      } else {
-        steps.push({ kind: 'tool', ...summariseTool(ev.name, pending.args, ev.result), raw });
-      }
-      pending = null;
+    if (ev.type === 'tool_result') {
+      const r = ev.result;
+      if (ev.name === 'search_catalog') steps.push({ kind: 'tool', text: `Searched “${String(r.query)}”` });
+      else if (ev.name === 'get_stock_and_delivery')
+        steps.push({ kind: 'tool', text: `Checked stock: ${shortName(String(r.name)).toLowerCase()}` });
+      else if (ev.name === 'validate_plan')
+        steps.push({ kind: 'check', text: r.valid ? 'Plan checked by code ✓' : 'Plan checked by code ✕' });
     } else if (ev.type === 'final') {
       final = ev.answer;
     }
   }
   if (!final) throw new Error(`Recording ${rec.email_id} has no final answer`);
-
+  const isPlan = final.status === 'plan_proposed';
+  steps.push({ kind: 'done', text: isPlan ? 'Plan ready for approval' : 'Options ready for a colleague' });
   return {
     email,
-    model: rec.model.replace(/^.*\//, ''),
-    recordedAt: rec.recorded_at,
-    toolCalls,
     steps,
-    result: {
-      status: final.status === 'plan_proposed' ? 'plan' : 'decision',
-      understanding: final.understanding,
-      assumptions: final.assumptions,
-      plan: final.plan_check ? planSummary(final.plan_check) : null,
-      options: final.options.map((o) => ({ label: o.label, summary: o.summary, plan: planSummary(o.check) })),
-      reply: final.reply_draft,
-    },
+    status: isPlan ? 'plan' : 'decision',
+    plan: final.plan_check ? summarise(final.plan_check, ask) : null,
+    options: final.options.map((o) => ({ label: o.label, plan: summarise(o.check, ask) })),
   };
 }
 
@@ -276,5 +204,15 @@ const RECORDINGS: Record<Email['id'], Recording> = {
   B: B as unknown as Recording,
   C: C as unknown as Recording,
 };
+/** What each customer actually asked for (from the emails above). */
+interface Ask {
+  budget: number | null;
+  deadline: { by: string; label: string } | null;
+}
+const ASKS: Record<Email['id'], Ask> = {
+  A: { budget: 200, deadline: { by: '08:00', label: '8am' } },
+  B: { budget: null, deadline: { by: '12:00', label: 'Thursday morning' } },
+  C: { budget: 100, deadline: { by: '08:00', label: '8am' } },
+};
 
-export const RUNS: Run[] = EMAILS.map((e) => toRun(RECORDINGS[e.id], e));
+export const RUNS: Run[] = EMAILS.map((e) => toRun(RECORDINGS[e.id], e, ASKS[e.id]));
