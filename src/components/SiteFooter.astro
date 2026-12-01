@@ -26,16 +26,12 @@ const year = new Date().getFullYear();
 
     <ul class="links mono" aria-label="Elsewhere">
       <li><a href={person.linkedin} rel="me">LinkedIn</a></li>
-      <li><a href={person.github} rel="me">GitHub</a></li>
       <li><a href="/about/">About</a></li>
     </ul>
 
     <div class="small">
       <p class="mono muted">© {year} Ben Sharpe · {person.location}</p>
-      <p class="mono muted">
-        Built with Astro ·{' '}
-        <a href="https://github.com/bensharpe05/bensharpe05.github.io">Source on GitHub</a>
-      </p>
+      <p class="mono muted">Built with Astro</p>
     </div>
   </div>
 </footer>
@@ -117,12 +113,5 @@ const year = new Date().getFullYear();
     gap: var(--s-2) var(--s-5);
     padding-block: var(--s-4) var(--s-6);
     font-size: var(--t-xs);
-  }
-  .small a {
-    color: var(--muted);
-    transition: color var(--dur) var(--ease-out);
-  }
-  .small a:hover {
-    color: var(--fg);
   }
 </style>

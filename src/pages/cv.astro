@@ -1,150 +1,114 @@
 ---
 /**
- * Web CV: the CV as a page, without the phone number.
- * Prints cleanly on white paper ("Save as PDF" uses the browser's print dialog).
+ * Web CV: Ben's CV shown as a white A4-style sheet, laid out like his PDF CV
+ * and worded the same (no phone number). The text lives in src/data/profile.ts.
+ * "Download PDF" opens the browser's print dialog, which prints just the sheet.
  */
-import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import EmailLink from '@components/EmailLink.astro';
-import { person, experience, education, otherProjects, skills, interests } from '@data/profile';
+import {
+  person,
+  summary,
+  education,
+  experience,
+  projects,
+  skills,
+  interests,
+  type Entry,
+} from '@data/profile';
 
-const projects = (await getCollection('projects', ({ data }) => data.status !== 'draft')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const siteHost = new URL(Astro.site ?? 'https://example.com').host;
+const sections: { id: string; title: string; entries: Entry[] }[] = [
+  { id: 'cv-edu', title: 'Education', entries: education },
+  { id: 'cv-exp', title: 'Work experience', entries: experience },
+  { id: 'cv-proj', title: 'Projects', entries: projects },
+];
 ---
 
 <BaseLayout title="CV" description="CV of Ben Sharpe, AI Engineer in Edinburgh.">
-  <article class="container cv">
+  <div class="container wrap">
     <div class="toolbar no-print">
       <p class="eyebrow">Curriculum vitae</p>
-      <button type="button" class="print" data-print>Save as PDF</button>
+      <button type="button" class="print" data-print>Download PDF</button>
     </div>
 
-    <header class="top">
-      <h1>{person.name}</h1>
-      <p class="role">{person.role} · {person.location}</p>
-      <ul class="contact mono">
-        <li><EmailLink show="address">Email</EmailLink></li>
-        <li><a href={person.linkedin}>linkedin.com/in/bensharpe05</a></li>
-        <li><a href={person.github}>github.com/BenSharpe05</a></li>
-        <li><a href="/">{siteHost}</a></li>
-      </ul>
-    </header>
+    <article class="sheet" aria-label="CV">
+      <header class="top">
+        <h1>{person.name}</h1>
+        <p class="contact">
+          <span>{person.location}</span>
+          <span class="sep" aria-hidden="true">|</span>
+          <EmailLink show="address">Email</EmailLink>
+          <span class="sep" aria-hidden="true">|</span>
+          <a href={person.linkedin}>linkedin.com/in/bensharpe05</a>
+        </p>
+      </header>
 
-    <section aria-labelledby="cv-summary">
-      <h2 id="cv-summary">Summary</h2>
-      <p>
-        Final-year AI student who builds AI systems for real businesses. As the only technical person
-        on a client project, I designed and shipped a purchase order platform that frees up around 10
-        hours of the owner’s time a week and is used every day by 15+ staff.
-      </p>
-    </section>
+      <section aria-labelledby="cv-summary">
+        <h2 id="cv-summary">Summary</h2>
+        <p>{summary}</p>
+      </section>
 
-    <section aria-labelledby="cv-exp">
-      <h2 id="cv-exp">Experience</h2>
       {
-        experience.map((e) => (
-          <div class="entry">
-            <div class="line">
-              <h3>
-                {e.org} <span>· {e.title}</span>
-              </h3>
-              <p class="meta mono">
-                {e.place} · {e.when}
-              </p>
-            </div>
-            <ul>
-              {e.points.map((p) => (
-                <li>{p}</li>
+        sections.map((s) => (
+          <>
+            <section aria-labelledby={s.id}>
+              <h2 id={s.id}>{s.title}</h2>
+              {s.entries.map((e) => (
+                <div class="entry">
+                  <div class="line">
+                    <p class="what">
+                      <strong>{e.name}</strong> <span class="sep">|</span> <em>{e.detail}</em>
+                    </p>
+                    {e.when && (
+                      <p class="where">
+                        <em>{e.place}</em> <span class="sep">|</span> <strong>{e.when}</strong>
+                      </p>
+                    )}
+                  </div>
+                  <ul>
+                    {e.points.map((pt) => (
+                      <li>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
-          </div>
+            </section>
+          </>
         ))
       }
-    </section>
 
-    <section aria-labelledby="cv-proj">
-      <h2 id="cv-proj">Projects</h2>
-      {
-        projects.map((p) => (
-          <div class="entry">
-            <div class="line">
-              <h3>
-                {p.data.title} <span>· {p.data.type}</span>
-              </h3>
-              <p class="meta mono">{p.data.year}</p>
-            </div>
-            <ul>
+      <section aria-labelledby="cv-skills">
+        <h2 id="cv-skills">Skills</h2>
+        <ul class="skills">
+          {
+            skills.map((g) => (
               <li>
-                {p.data.outcome}.{p.data.tags.length > 0 && ` ${p.data.tags.join(', ')}.`}
+                <strong>{g.label}</strong> <span class="sep">|</span> {g.items.join(', ')}.
               </li>
-            </ul>
-          </div>
-        ))
-      }
-      {
-        otherProjects.map((p) => (
-          <div class="entry">
-            <div class="line">
-              <h3>
-                {p.name} <span>· {p.where}</span>
-              </h3>
-            </div>
-            <ul>
-              {p.points.map((pt) => (
-                <li>{pt}</li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-    </section>
+            ))
+          }
+        </ul>
+      </section>
 
-    <section aria-labelledby="cv-edu">
-      <h2 id="cv-edu">Education</h2>
-      {
-        education.map((e) => (
-          <div class="entry">
-            <div class="line">
-              <h3>
-                {e.org} <span>· {e.title}</span>
-              </h3>
-              <p class="meta mono">
-                {e.place} · {e.when}
-              </p>
-            </div>
-            <ul>
-              {e.points.map((p) => (
-                <li>{p}</li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-    </section>
-
-    <section aria-labelledby="cv-skills">
-      <h2 id="cv-skills">Skills</h2>
-      <dl class="skills">
+      <section aria-labelledby="cv-int">
+        <h2 id="cv-int">Clubs and interests</h2>
         {
-          skills.map((g) => (
-            <div>
-              <dt>{g.label}</dt>
-              <dd>{g.items.join(', ')}</dd>
+          interests.map((e) => (
+            <div class="entry">
+              <p class="what">
+                <strong>{e.name}</strong> <span class="sep">|</span> <em>{e.detail}</em>
+              </p>
+              <ul>
+                {e.points.map((pt) => (
+                  <li>{pt}</li>
+                ))}
+              </ul>
             </div>
           ))
         }
-      </dl>
-    </section>
-
-    <section aria-labelledby="cv-int">
-      <h2 id="cv-int">Interests</h2>
-      <ul class="plain">
-        {interests.map((i) => <li>{i}</li>)}
-      </ul>
-    </section>
-  </article>
+      </section>
+    </article>
+  </div>
 </BaseLayout>
 
 <script>
@@ -152,10 +116,10 @@ const siteHost = new URL(Astro.site ?? 'https://example.com').host;
 </script>
 
 <style>
-  .cv {
+  .wrap {
     display: grid;
-    gap: var(--s-6);
-    max-width: calc(820px + 2 * var(--gutter));
+    gap: var(--s-5);
+    max-width: calc(860px + 2 * var(--gutter));
     padding-top: var(--s-7);
   }
   .toolbar {
@@ -182,140 +146,111 @@ const siteHost = new URL(Astro.site ?? 'https://example.com').host;
     background: transparent;
     color: var(--fg);
   }
+
+  /* The sheet: a white page, laid out like the PDF CV */
+  .sheet {
+    display: grid;
+    gap: 14px;
+    padding: clamp(20px, 6vw, 56px) clamp(18px, 6vw, 60px);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    box-shadow: 0 24px 60px -20px #000;
+  }
   .top {
     display: grid;
-    gap: var(--s-2);
-    padding-bottom: var(--s-5);
-    border-bottom: 1px solid var(--line);
+    gap: 2px;
+    text-align: center;
   }
   h1 {
-    font-size: var(--t-3xl);
-    letter-spacing: var(--tracking-tight);
-  }
-  .role {
-    font-size: var(--t-lg);
-    color: var(--muted);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
   }
   .contact {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--s-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--t-sm);
+    justify-content: center;
+    align-items: center;
+    gap: 0 var(--s-2);
   }
   .contact a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--muted);
+    color: var(--ink);
     overflow-wrap: anywhere;
-    transition: color var(--dur) var(--ease-out);
-  }
-  .contact a:hover {
-    color: var(--fg);
   }
   section {
     display: grid;
-    gap: var(--s-4);
+    gap: 4px;
   }
   h2 {
-    font-family: var(--f-mono);
-    font-size: var(--t-xs);
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
+    padding-block: 3px;
+    border-block: 1px solid var(--paper-line);
+    font-size: 0.875rem;
+    font-weight: 600;
     text-transform: uppercase;
-    color: var(--muted);
-  }
-  section > p {
-    max-width: var(--prose-max);
+    letter-spacing: 0.02em;
   }
   .entry {
     display: grid;
-    gap: var(--s-2);
+    gap: 2px;
   }
   .line {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: baseline;
     gap: 0 var(--s-4);
   }
-  h3 {
-    font-size: var(--t-base);
+  strong {
     font-weight: 600;
   }
-  h3 span {
-    font-weight: 400;
-    color: var(--muted);
+  .sep {
+    color: var(--ink-muted);
   }
-  .meta {
-    font-size: var(--t-xs);
-    color: var(--muted);
-  }
-  .entry ul,
-  .plain {
-    display: grid;
-    gap: var(--s-1);
+  ul {
     margin: 0;
-    padding-left: 1.1em;
-    color: var(--muted);
-    font-size: var(--t-sm);
+    padding-left: 2.6em;
   }
   .skills {
-    display: grid;
-    gap: var(--s-2);
-    margin: 0;
-    font-size: var(--t-sm);
+    padding-left: 0;
+    list-style: none;
   }
-  .skills div {
-    display: grid;
-    grid-template-columns: 170px minmax(0, 1fr);
-    gap: 0 var(--s-4);
-  }
-  .skills dt {
-    font-weight: 500;
-  }
-  .skills dd {
-    margin: 0;
-    color: var(--muted);
-  }
+
+  /* Phones: contact details stack, bullets indent less */
   @media (max-width: 560px) {
-    .skills div {
-      grid-template-columns: minmax(0, 1fr);
+    .contact {
+      flex-direction: column;
+    }
+    .contact .sep {
+      display: none;
+    }
+    ul {
+      padding-left: 1.3em;
     }
   }
 
-  /* Paper: black on white, tighter spacing, no site chrome */
   @media print {
-    .cv {
-      gap: 14px;
-      padding-top: 0;
+    .wrap {
       max-width: none;
+      padding: 0;
     }
-    .top {
-      padding-bottom: 10px;
-    }
-    h1 {
-      font-size: 26px;
-    }
-    .role,
-    h2,
-    h3 span,
-    .meta,
-    .entry ul,
-    .plain,
-    .skills dd,
-    .contact a {
-      color: #333;
+    .sheet {
+      gap: 8px;
+      padding: 0;
+      box-shadow: none;
+      font-size: 9.5pt;
+      line-height: 1.3;
     }
     .contact a {
       min-height: 0;
     }
     section {
-      gap: 6px;
-      break-inside: avoid;
+      gap: 2px;
     }
     .entry {
       break-inside: avoid;

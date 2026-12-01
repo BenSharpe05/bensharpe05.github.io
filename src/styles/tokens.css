@@ -20,6 +20,12 @@
   --muted: #8b939e;     /* secondary text, labels (passes WCAG AA on --bg) */
   --dim: #4a515b;       /* decoration only, never for text */
 
+  /* Paper: the web CV is shown as a white sheet, like the PDF */
+  --paper: #ffffff;
+  --ink: #111316;
+  --ink-muted: #3d434b;
+  --paper-line: #1113164d;
+
   /* Mono accent: the "accent" is simply the foreground */
   --accent: var(--fg);
   --focus: var(--fg);

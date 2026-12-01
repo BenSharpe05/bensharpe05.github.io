@@ -5,11 +5,12 @@
  *
  * Reads straight from the projects collection, so adding a project file adds a row.
  * A project with a `preview` in its front matter gets an animated glimpse of the
- * work in the panel. The panel steps through the projects on its own; hovering
- * or focusing a row shows that project instead. It is decoration (the list says
- * everything in words), so it is hidden from screen readers.
+ * work in the panel. Nothing moves while the visitor is idle: the panel rests on
+ * the first project's finished preview, and hovering, focusing or tapping a row
+ * shows that project and plays its animation once. It is decoration (the list
+ * says everything in words), so it is hidden from screen readers.
  *
- * Reduced motion: no auto-advance, and each preview shows its finished state.
+ * Reduced motion: previews switch but never animate.
  */
 import { getCollection } from 'astro:content';
 import PoPreview from './previews/PoPreview.astro';
@@ -80,7 +81,6 @@ const PREVIEWS = {
               </figure>
             );
           })}
-          <span class="progress" />
         </div>
       )
     }
@@ -178,10 +178,11 @@ const PREVIEWS = {
   }
 
   /* The preview panel */
+  /* Fixed size, so switching projects never makes the page jump */
   .panel {
     position: relative;
     display: grid;
-    min-height: 300px;
+    height: 380px;
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
@@ -197,7 +198,6 @@ const PREVIEWS = {
   @media (max-width: 899px) {
     .panel {
       order: -1;
-      min-height: 280px;
     }
   }
   .pv {
@@ -226,104 +226,48 @@ const PREVIEWS = {
     color: var(--muted);
     text-align: center;
   }
-  /* A thin line along the bottom shows when the next project will appear */
-  .progress {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 2px;
-    width: 100%;
-    background: var(--dim);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  .panel[data-cycling] .progress {
-    animation: progress var(--pv-cycle, 7s) linear;
-  }
   @keyframes pv-in {
     from {
       opacity: 0;
     }
   }
-  @keyframes progress {
-    to {
-      transform: scaleX(1);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .pv.show,
-    .panel[data-cycling] .progress {
+    .pv.show {
       animation: none;
     }
   }
 </style>
 
 <script>
-  /** How long each project's preview stays before the panel moves on (ms). */
-  const CYCLE_MS = 7000;
-
   document.querySelectorAll<HTMLElement>('[data-project-index]').forEach((root) => {
     const panel = root.querySelector<HTMLElement>('.panel');
     if (!panel) return;
     const items = [...root.querySelectorAll<HTMLElement>('.item[data-pv]')];
     const previews = [...panel.querySelectorAll<HTMLElement>('.pv')];
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    panel.style.setProperty('--pv-cycle', `${CYCLE_MS}ms`);
+    let current = items.findIndex((it) => it.classList.contains('active'));
 
-    let current = 0;
-    let timer = 0;
-    let paused = false;
-    let visible = false;
-
+    /** Show a project's preview and play its animation once. */
     function show(index: number) {
-      current = index;
       const id = items[index]?.dataset['pv'];
+      const target = previews.find((pv) => pv.dataset['pv'] === id);
+      // Already showing and played: leave it be, so moving within a row doesn't restart it
+      if (index === current && target?.classList.contains('play')) return;
+      current = index;
       items.forEach((it, i) => it.classList.toggle('active', i === index));
-      previews.forEach((pv) => pv.classList.toggle('show', pv.dataset['pv'] === id));
-    }
-
-    function stop() {
-      window.clearTimeout(timer);
-      timer = 0;
-      delete panel!.dataset['cycling'];
-    }
-
-    function schedule() {
-      stop();
-      if (paused || !visible || reduce.matches || items.length < 2) return;
-      // Restart the progress line in step with the timer.
-      void panel!.offsetWidth;
-      panel!.dataset['cycling'] = '';
-      timer = window.setTimeout(() => {
-        show((current + 1) % items.length);
-        schedule();
-      }, CYCLE_MS);
+      previews.forEach((pv) => {
+        const on = pv.dataset['pv'] === id;
+        pv.classList.toggle('show', on);
+        pv.classList.remove('play');
+        if (on) {
+          void pv.offsetWidth; // restart the CSS animation
+          pv.classList.add('play');
+        }
+      });
     }
 
     items.forEach((it, i) => {
-      const pick = () => {
-        paused = true;
-        stop();
-        if (i !== current) show(i);
-      };
-      it.addEventListener('pointerenter', pick);
-      it.addEventListener('focus', pick);
+      it.addEventListener('pointerenter', () => show(i));
+      it.addEventListener('focus', () => show(i));
     });
-
-    const list = root.querySelector('.list')!;
-    const resume = () => {
-      paused = false;
-      schedule();
-    };
-    list.addEventListener('pointerleave', resume);
-    list.addEventListener('focusout', (e) => {
-      if (!list.contains((e as FocusEvent).relatedTarget as Node | null)) resume();
-    });
-
-    new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? false;
-      if (visible) schedule();
-      else stop();
-    }).observe(panel);
   });
 </script>

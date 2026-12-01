@@ -40,9 +40,15 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 - `src/components/`: `CursorGrid` (hero dot grid), `Button`, `Chip`, `ProjectIndex` (list + live
   preview panel), `Timeline`, `EmailLink` (assembles the email in the browser), header/footer.
 - `src/components/previews/`: one animated preview per project, picked by `preview.kind` in the
-  project's Markdown. CSS-only; reveal with wipes, not fades, so text keeps full contrast.
-- `src/data/profile.ts`: experience, education, skills, contact links. About, CV and footer read it.
-- Pages: `/` (home + index), `/about/`, `/cv/` (web CV, prints to PDF, no phone number).
+  project's Markdown. CSS-only; they rest on their finished state and play once when a row is
+  hovered (nothing moves while the visitor is idle). Reveal with wipes, not fades, so text keeps
+  full contrast.
+- `src/data/profile.ts`: the CV, word for word from Ben's PDF (minus phone number and the
+  "pushing back" bullet), plus contact links. The CV page and footer read it.
+- `src/content/pages/about.md`: the About page's words. Ben writes these; don't rewrite them unasked.
+- Pages: `/` (home + index), `/about/`, `/cv/` (white A4-style sheet like the PDF; "Download PDF"
+  prints it).
+- No links to Ben's GitHub anywhere on the site (his choice).
 - `src/content/projects/*.md`: **one file per project**, schema in `src/content.config.ts`.
   `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
 - `src/pages/design.astro`: `/design/` reference page showing every token and component
