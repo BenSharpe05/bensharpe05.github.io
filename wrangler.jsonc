@@ -11,5 +11,7 @@
     "html_handling": "auto-trailing-slash"
   },
   "workers_dev": true,
-  "preview_urls": true
+  "preview_urls": true,
+  // Needed by `npx wrangler preview`, which builds a preview link for each pull request.
+  "previews": {}
 }
