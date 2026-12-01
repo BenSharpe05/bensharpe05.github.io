@@ -1,0 +1,538 @@
+---
+/**
+ * FollowOrder: the Collinson Ceramics demo. A concept picture on top (PDF ->
+ * AI reader -> tracker), then one invented order followed from the supplier's
+ * PDF to the customer's inbox: pick an order, press "Follow this order", and
+ * the AI's readings tick in with their confidence scores, then the tracker
+ * steps and the emails the customer gets.
+ *
+ * At rest only the order shows, beside the play button. Without JavaScript all
+ * three columns show. Nothing moves until the visitor presses play. Reduced
+ * motion: steps arrive in order, no wipe. All data is invented
+ * (src/data/collinson/orders.ts).
+ */
+import { ORDERS, THRESHOLD } from '@data/collinson/orders';
+import Concept from './CollinsonConcept.astro';
+---
+
+{/* The page's outcome line, as the heading of the concept picture */}
+<slot name="lead" />
+
+<Concept />
+
+{/* The page puts the demo's heading here, between the concept picture and the box */}
+<slot name="head" />
+
+<section class="follow" data-follow aria-label="Collinson Ceramics demo">
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Example orders">
+      {
+        ORDERS.map((o, i) => (
+          <button
+            type="button"
+            class="tab"
+            role="tab"
+            id={`fo-tab-${o.id}`}
+            aria-controls={`fo-run-${o.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-tab={o.id}
+          >
+            {o.label}
+          </button>
+        ))
+      }
+    </div>
+    <button type="button" class="again" data-again hidden>
+      <span aria-hidden="true">↻</span> Play again
+    </button>
+  </div>
+
+  {
+    ORDERS.map((o, i) => (
+      <div
+        class="run"
+        role="tabpanel"
+        id={`fo-run-${o.id}`}
+        aria-labelledby={`fo-tab-${o.id}`}
+        data-run={o.id}
+        hidden={i !== 0}
+      >
+        <div class="col col-in">
+          <p class="eyebrow">1 · Order arrives</p>
+          <div class:list={['pdf', { blurry: o.blurry }]}>
+            <p class="pdf-head">
+              <span class="pdf-title">Purchase order</span>
+              <span class="mono">{o.number}</span>
+            </p>
+            <p class="pdf-from">{o.supplier}</p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Qty</th>
+                </tr>
+              </thead>
+              <tbody>
+                {o.lines.map((l) => (
+                  <tr>
+                    <td>{l.product}</td>
+                    <td class="qty mono">{l.qty}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="pdf-foot mono">Haulage: {o.haulier}</p>
+          </div>
+        </div>
+
+        <div class="ready">
+          <p class="ready-text">Where does this order go next?</p>
+          <button type="button" class="play" data-play>
+            <span aria-hidden="true">▶</span> Follow this order
+          </button>
+          <p class="ready-meta">An invented order, about 6 seconds.</p>
+        </div>
+
+        <div class="col col-read">
+          <p class="eyebrow">2 · AI reads it</p>
+          <ul class="fields">
+            {o.fields.map((f) => (
+              <li class:list={['field', { low: f.score < THRESHOLD }]} data-step style={`--w:${f.score}%`}>
+                <span class="f-name">{f.name}</span>
+                <span class="f-bar" aria-hidden="true">
+                  <b />
+                </span>
+                <span class="f-score mono">
+                  {f.score}%{f.score < THRESHOLD && <span class="sr-only"> (below {THRESHOLD}%, flagged)</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {o.fix && (
+            <p class="flag" data-step>
+              <span>
+                <span aria-hidden="true">⚑</span> Under {THRESHOLD}%, so it goes to a person.
+              </span>
+              <span class="fix">
+                <span aria-hidden="true">✓</span> {o.fix}
+              </span>
+            </p>
+          )}
+        </div>
+
+        <div class="col col-track">
+          <p class="eyebrow">3 · Tracked to the door</p>
+          <ol class="track">
+            {o.track.map((t) => (
+              <li data-step>
+                <span class="when mono">{t.when}</span>
+                <span class="what">{t.text}</span>
+                {t.email && (
+                  <span class="mail">
+                    <span aria-hidden="true">✉</span> <span class="sr-only">Customer emailed:</span>“{t.email}”
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+          <p class="outcome" data-step>
+            {o.outcome}
+          </p>
+        </div>
+      </div>
+    ))
+  }
+</section>
+
+<script>
+  const STEP_MS = 450;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-follow]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const again = root.querySelector<HTMLButtonElement>('[data-again]')!;
+    let timers: number[] = [];
+    let run: HTMLElement;
+
+    const stop = () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      timers = [];
+      root.querySelectorAll('.waiting, .shown').forEach((el) => el.classList.remove('waiting', 'shown'));
+    };
+
+    const play = () => {
+      stop();
+      run.dataset.state = 'playing';
+      root.dataset.state = 'playing';
+      again.hidden = true;
+      const items = [...run.querySelectorAll<HTMLElement>('[data-step]')];
+      for (const el of items) el.classList.add('waiting');
+      items.forEach((el, i) => {
+        timers.push(
+          window.setTimeout(() => {
+            el.classList.remove('waiting');
+            el.classList.add('shown');
+            if (i === items.length - 1) {
+              run.dataset.state = 'done';
+              root.dataset.state = 'done';
+              again.hidden = false;
+            }
+          }, (i + 1) * STEP_MS),
+        );
+      });
+    };
+
+    const select = (id: string, focus = false) => {
+      stop();
+      again.hidden = true;
+      root.dataset.state = 'ready';
+      for (const t of tabs) {
+        const on = t.dataset.tab === id;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      }
+      for (const r of root.querySelectorAll<HTMLElement>('[data-run]')) {
+        r.hidden = r.dataset.run !== id;
+        r.dataset.state = 'ready';
+      }
+      run = root.querySelector<HTMLElement>(`[data-run="${id}"]`)!;
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t.dataset.tab!));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        select(tabs[(i + d + tabs.length) % tabs.length]!.dataset.tab!, true);
+      });
+    });
+    root.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-play], [data-again]')) play();
+    });
+    select(tabs[0]!.dataset.tab!);
+  }
+</script>
+
+<style>
+  .follow {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  @media (min-width: 900px) {
+    .follow {
+      padding: var(--s-5);
+    }
+  }
+
+  /* Order picker and replay button (same as the Order Planner demo) */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .tab,
+  .again {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    cursor: pointer;
+    transition:
+      color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .tab:hover {
+    color: var(--fg);
+    border-color: var(--dim);
+  }
+  .tab[aria-selected='true'] {
+    color: var(--fg);
+    border-color: var(--muted);
+    background: var(--raise);
+  }
+  .again {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--fg);
+  }
+  .again:hover {
+    border-color: var(--muted);
+  }
+  .again[hidden] {
+    display: none;
+  }
+  /* While playing, the replay button keeps its space so the box doesn't grow at the end */
+  .follow[data-state='playing'] .again[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+  }
+
+  /* Ready: just the order, beside the play button */
+  .ready {
+    display: none;
+  }
+  .run[data-state='ready'] .ready {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--s-3);
+  }
+  .run[data-state='ready'] .col-read,
+  .run[data-state='ready'] .col-track,
+  .run[data-state='ready'] .col-in::after {
+    display: none;
+  }
+  .ready-text {
+    font-size: var(--t-xl);
+    font-weight: 500;
+    max-width: 20ch;
+  }
+  .ready-meta {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .play {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 48px;
+    padding: 0 var(--s-5);
+    border: 1px solid var(--fg);
+    border-radius: var(--radius);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--t-base);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .play:hover {
+    background: transparent;
+    color: var(--fg);
+  }
+
+  /* Columns: order in, AI reads it, tracked to the door */
+  .run {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .run[hidden] {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .run {
+      grid-template-columns: 1fr 0.9fr 1.2fr;
+    }
+    .run[data-state='ready'] {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: center;
+    }
+  }
+  .col {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+  .col:not(.col-track)::after {
+    content: '↓';
+    position: absolute;
+    left: 50%;
+    bottom: calc(-1 * var(--s-6));
+    width: var(--s-6);
+    margin-left: calc(-1 * var(--s-6) / 2);
+    line-height: var(--s-6);
+    text-align: center;
+    color: var(--muted);
+  }
+  @media (min-width: 900px) {
+    .col:not(.col-track)::after {
+      content: '→';
+      left: auto;
+      bottom: auto;
+      margin-left: 0;
+      right: calc(-1 * var(--s-6));
+      top: var(--s-6);
+      line-height: 1.5;
+    }
+  }
+
+  /* The supplier's PDF, drawn as a document */
+  .pdf {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: var(--t-sm);
+  }
+  .pdf-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .pdf-title {
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    font-size: var(--t-xs);
+  }
+  .pdf-head .mono,
+  .pdf-from,
+  .pdf-foot {
+    color: var(--muted);
+    font-size: var(--t-xs);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    padding-bottom: var(--s-1);
+    text-align: left;
+    font-weight: 400;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  td {
+    padding: 4px 0;
+    border-top: 1px solid var(--line);
+  }
+  th:last-child,
+  .qty {
+    text-align: right;
+    white-space: nowrap;
+  }
+  /* A poor scan: the quantities smudge (still readable) */
+  .blurry .qty {
+    filter: blur(0.9px);
+  }
+
+  /* The AI's readings, each with how sure it is */
+  .fields {
+    display: grid;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-sm);
+  }
+  .field {
+    display: grid;
+    grid-template-columns: 6.5em minmax(0, 1fr) 3.2em;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .f-name {
+    color: var(--muted);
+  }
+  .f-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .f-bar b {
+    display: block;
+    width: var(--w);
+    height: 100%;
+    background: var(--fg);
+  }
+  .f-score {
+    text-align: right;
+    font-size: var(--t-xs);
+  }
+  .low .f-name,
+  .low .f-score {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .low .f-bar b {
+    background: repeating-linear-gradient(90deg, var(--fg) 0 4px, transparent 4px 7px);
+  }
+  .flag {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-3);
+    border: 1px dashed var(--muted);
+    border-radius: var(--radius);
+    font-size: var(--t-sm);
+  }
+  .fix {
+    color: var(--muted);
+  }
+
+  /* The order's life in the tracker, with the customer's emails */
+  .track {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-sm);
+  }
+  .track li {
+    display: grid;
+    grid-template-columns: 5.6em minmax(0, 1fr);
+    column-gap: var(--s-3);
+  }
+  .when {
+    font-size: var(--t-xs);
+    line-height: 1.9;
+    color: var(--muted);
+  }
+  .mail {
+    grid-column: 2;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .outcome {
+    margin-top: var(--s-2);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    font-size: var(--t-lg);
+    line-height: var(--lh-snug);
+  }
+
+  /* Playing: hidden while waiting (space kept, so nothing jumps), then wiped in */
+  .waiting {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shown {
+      animation: wipe var(--dur-slow) var(--ease-out) both;
+    }
+  }
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+</style>

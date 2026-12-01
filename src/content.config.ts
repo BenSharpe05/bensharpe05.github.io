@@ -38,7 +38,7 @@ const projects = defineCollection({
      */
     demo: z
       .object({
-        kind: z.enum(['agent-replay']),
+        kind: z.enum(['agent-replay', 'follow-order']),
         title: z.string(),
         /** One or two plain sentences above the demo saying what to do and what it is. */
         caption: z.string(),
