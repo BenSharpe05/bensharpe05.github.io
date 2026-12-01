@@ -181,16 +181,19 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     display: grid;
     gap: var(--s-4);
   }
+  /* A rule above "See it work", matching the one under the title */
   .demo-head {
     margin-top: var(--s-5);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
     display: grid;
     gap: var(--s-2);
-    max-width: var(--prose-max);
   }
   .demo-head h2 {
     font-size: var(--t-2xl);
   }
   .demo-head p {
+    max-width: var(--prose-max);
     color: var(--muted);
   }
 

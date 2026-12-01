@@ -304,15 +304,17 @@ import Concept from './OrderPlannerConcept.astro';
   .run[hidden] {
     display: none;
   }
+  /* Wide screens: one fixed height for every email and every stage, so the box never resizes.
+     It fits the tallest finished run (email C's two options). */
   @media (min-width: 900px) {
     .run {
       grid-template-columns: 1fr 0.85fr 1.15fr;
-      min-height: 330px;
+      height: 470px;
     }
     .run[data-state='ready'] {
       grid-template-columns: 1.4fr 1fr;
+      align-content: start;
       align-items: center;
-      min-height: 0;
     }
   }
   .col {
