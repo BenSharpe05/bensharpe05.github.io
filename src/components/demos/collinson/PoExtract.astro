@@ -1,0 +1,540 @@
+---
+/**
+ * PoExtract: "See it work" for the Purchase order AI. A whole sample purchase
+ * order on the left; press Extract and a scan line runs down it. Each detail
+ * the AI picks out is boxed as the line passes, and its value lands on the
+ * right with how sure the AI is. One smudged quantity scores under 90%, so it
+ * is flagged for a person (fixed in the app demo below).
+ *
+ * At rest: the whole order, and the empty fields waiting on the right (their
+ * space is kept, so the box never changes size). Without JavaScript the
+ * values all show. Reduced motion: everything lands at once. All invented.
+ */
+import { SAMPLE_PO as po, THRESHOLD, type Read } from '@data/collinson/sample';
+
+const header: { key: string; label: string; read: Read }[] = [
+  { key: 'number', label: 'PO number', read: po.number },
+  { key: 'date', label: 'Date', read: po.date },
+  { key: 'supplier', label: 'Supplier', read: po.supplier },
+  { key: 'operator', label: 'Operator', read: po.operator },
+  { key: 'customerOrder', label: 'Customer order', read: po.customerOrder },
+  { key: 'customerEmail', label: 'Customer email', read: po.customerEmail },
+  { key: 'haulage', label: 'Haulage', read: po.haulage },
+  { key: 'load', label: 'Load now or hold', read: po.load },
+];
+const low = (r: Read) => r.score < THRESHOLD;
+const flagged = [...header.map((h) => h.read), ...po.lines.flatMap((l) => [l.code, l.description, l.qty, l.value])].filter(low).length;
+---
+
+<section class="extract" data-extract aria-label="Purchase order extraction demo">
+  <div class="doc" data-doc>
+    <span class="beam" data-beam aria-hidden="true"><span class="beam-tag mono">AI reading</span></span>
+    <div class="doc-top">
+      <div>
+        <p class="doc-title">Purchase order</p>
+        <p class="doc-sample mono">Sample · invented data</p>
+      </div>
+      <dl class="doc-meta">
+        <div><dt>PO no.</dt><dd><span class="f" data-f="number">{po.number.value}</span></dd></div>
+        <div><dt>Date</dt><dd><span class="f" data-f="date">{po.date.value}</span></dd></div>
+      </dl>
+    </div>
+
+    <div class="doc-parties">
+      <div>
+        <p class="doc-k">Supplier</p>
+        <p><span class="f" data-f="supplier">{po.supplier.value}</span></p>
+        {po.supplierAddress.map((a) => <p class="doc-addr">{a}</p>)}
+      </div>
+      <div>
+        <p class="doc-k">Deliver to</p>
+        <p>Our warehouse</p>
+        <p class="doc-addr">Edinburgh, UK</p>
+      </div>
+    </div>
+
+    <dl class="doc-refs">
+      <div><dt>Operator</dt><dd><span class="f" data-f="operator">{po.operator.value}</span></dd></div>
+      <div><dt>Customer order</dt><dd><span class="f" data-f="customerOrder">{po.customerOrder.value}</span></dd></div>
+      <div class="wide"><dt>Customer email</dt><dd><span class="f" data-f="customerEmail">{po.customerEmail.value}</span></dd></div>
+    </dl>
+
+    <table class="doc-lines">
+      <thead>
+        <tr><th scope="col">Code</th><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Value</th></tr>
+      </thead>
+      <tbody>
+        {
+          po.lines.map((l, i) => (
+            <tr>
+              <td class="mono"><span class="f" data-f={`l${i}-code`}>{l.code.value}</span></td>
+              <td><span class="f" data-f={`l${i}-description`}>{l.description.value}</span></td>
+              <td class="num">
+                {/* The smudged quantity: the paper says 6, the scan is hard to read */}
+                <span class:list={['f', { smudge: low(l.qty) }]} data-f={`l${i}-qty`}>{low(l.qty) ? '6 CT' : l.qty.value}</span>
+              </td>
+              <td class="num"><span class="f" data-f={`l${i}-value`}>{l.value.value}</span></td>
+            </tr>
+          ))
+        }
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3">Total (ex. VAT)</td><td class="num">{po.total}</td></tr>
+      </tfoot>
+    </table>
+
+    <dl class="doc-refs">
+      <div><dt>Haulage</dt><dd><span class="f" data-f="haulage">{po.haulage.value}</span></dd></div>
+      <div><dt>Loading</dt><dd><span class="f" data-f="load">{po.load.value}</span></dd></div>
+    </dl>
+    <div class="doc-small" aria-hidden="true"><i style="width:92%"></i><i style="width:76%"></i></div>
+  </div>
+
+  <div class="out" data-state="done">
+    <div class="out-bar">
+      <p class="eyebrow">What the AI pulls out</p>
+      <button type="button" class="go" data-go>
+        <span aria-hidden="true">▶</span> <span data-go-label>Extract</span>
+      </button>
+    </div>
+
+    <dl class="fields">
+      {
+        header.map((h) => (
+          <div class:list={['field', { low: low(h.read) }]} data-out={h.key}>
+            <dt>{h.label}</dt>
+            <dd>
+              <span class="val">{h.read.value}</span>
+              <span class="score mono">{h.read.score}%</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="rows">
+      <p class="rows-title mono">Tile lines → database rows</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Sure</th></tr>
+        </thead>
+        <tbody>
+          {
+            po.lines.map((l, i) => {
+              const worst = Math.min(l.code.score, l.description.score, l.qty.score, l.value.score);
+              return (
+                <tr class:list={{ low: worst < THRESHOLD }}>
+                  <td data-out={`l${i}-description`}>
+                    <span class="val">{l.description.value}</span>
+                  </td>
+                  <td class="mono" data-out={`l${i}-qty`}>
+                    <span class="val">{l.qty.value}</span>
+                  </td>
+                  <td class="mono" data-out={`l${i}-value`}>
+                    <span class="val score">
+                      {worst < THRESHOLD ? <><span aria-hidden="true">⚑ </span>{worst}%</> : `${worst}%`}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="summary" data-summary>
+      <strong>{po.lines.length} rows added to the planner.</strong>
+      {flagged} unsure {flagged === 1 ? 'field' : 'fields'} (under {THRESHOLD}%) sent to a person.
+      <a href="#try-the-app">Fix it in the app below <span aria-hidden="true">↓</span></a>
+    </p>
+  </div>
+</section>
+
+<script>
+  const SCAN_MS = 5200;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-extract]')) {
+    const doc = root.querySelector<HTMLElement>('[data-doc]')!;
+    const beam = root.querySelector<HTMLElement>('[data-beam]')!;
+    const out = root.querySelector<HTMLElement>('.out')!;
+    const label = root.querySelector<HTMLElement>('[data-go-label]')!;
+    const fields = [...doc.querySelectorAll<HTMLElement>('[data-f]')];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
+
+    const land = (f: HTMLElement) => {
+      f.classList.add('hit');
+      for (const o of root.querySelectorAll<HTMLElement>(`[data-out="${f.dataset['f']}"]`)) o.classList.add('got');
+    };
+    const finish = () => {
+      fields.forEach(land);
+      beam.style.opacity = '0';
+      out.dataset['state'] = 'done';
+      label.textContent = 'Extract again';
+      // The app demo below listens for this and adds the order's rows.
+      document.dispatchEvent(new CustomEvent('po-extracted'));
+    };
+
+    const play = () => {
+      cancelAnimationFrame(frame);
+      root.querySelectorAll('.hit, .got').forEach((el) => el.classList.remove('hit', 'got'));
+      out.dataset['state'] = 'playing';
+      if (reduced) return finish();
+      const top = doc.getBoundingClientRect().top;
+      const at = fields.map((f) => {
+        const r = f.getBoundingClientRect();
+        return r.top - top + r.height / 2;
+      });
+      const h = doc.offsetHeight;
+      const t0 = performance.now();
+      beam.style.opacity = '1';
+      const tick = (now: number) => {
+        const y = Math.min(1, (now - t0) / SCAN_MS) * h;
+        beam.style.transform = `translateY(${y}px)`;
+        fields.forEach((f, i) => {
+          if (!f.classList.contains('hit') && at[i]! <= y) land(f);
+        });
+        if (y < h) frame = requestAnimationFrame(tick);
+        else finish();
+      };
+      frame = requestAnimationFrame(tick);
+    };
+
+    out.dataset['state'] = 'ready';
+    root.querySelector('[data-go]')!.addEventListener('click', play);
+  }
+</script>
+
+<style>
+  .extract {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  @media (min-width: 900px) {
+    .extract {
+      grid-template-columns: 1.15fr 1fr;
+      gap: var(--s-6);
+      padding: var(--s-5);
+    }
+  }
+
+  /* The purchase order, drawn as a document */
+  .doc {
+    position: relative;
+    align-self: start;
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: var(--t-sm);
+    overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    .doc {
+      padding: var(--s-5);
+    }
+  }
+  .doc p,
+  .doc dl,
+  .doc dd {
+    margin: 0;
+  }
+  .doc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--s-3);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .doc-title {
+    font-size: var(--t-lg);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .doc-sample,
+  .doc-addr,
+  .doc-k,
+  .doc dt {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .doc-meta {
+    display: grid;
+    gap: 2px;
+    text-align: right;
+  }
+  .doc-meta div,
+  .doc-refs div {
+    display: flex;
+    gap: var(--s-2);
+    align-items: baseline;
+  }
+  .doc-meta div {
+    justify-content: flex-end;
+  }
+  .doc-parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+  }
+  .doc-refs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+  }
+  .doc-lines {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t-xs);
+  }
+  .doc-lines th {
+    padding: 0 var(--s-2) var(--s-1) 0;
+    text-align: left;
+    font-weight: 400;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  .doc-lines td {
+    padding: 6px var(--s-2) 6px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .doc-lines .num,
+  .doc-lines th:nth-child(n + 3) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .doc-lines tfoot td {
+    border-bottom: 0;
+    color: var(--muted);
+  }
+  .doc-small {
+    display: grid;
+    gap: 6px;
+  }
+  .doc-small i {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  /* A poor scan: the smudged quantity */
+  .smudge {
+    filter: blur(0.8px);
+  }
+  /* Phones: drop the code column so the table fits */
+  @media (max-width: 560px) {
+    .doc-lines th:first-child,
+    .doc-lines td:first-child {
+      display: none;
+    }
+  }
+
+  /* A detail the AI has picked out: boxed */
+  .f {
+    border-radius: 2px;
+    outline: 1px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color var(--dur) var(--ease-out);
+  }
+  .f.hit {
+    outline-color: var(--muted);
+  }
+  .f.smudge.hit {
+    outline: 1px dashed var(--fg);
+  }
+
+  /* The scan line */
+  .beam {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--fg);
+    box-shadow: 0 0 16px var(--fg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .beam-tag {
+    position: absolute;
+    right: var(--s-3);
+    top: -10px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.66rem;
+    line-height: 18px;
+  }
+
+  /* What the AI pulls out */
+  .out {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+  .out-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 var(--s-5);
+    border: 1px solid var(--fg);
+    border-radius: var(--radius);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--t-base);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .go:hover {
+    background: transparent;
+    color: var(--fg);
+  }
+  .out[data-state='done'] .go {
+    background: transparent;
+    color: var(--fg);
+    border-color: var(--line);
+  }
+  .fields {
+    display: grid;
+    margin: 0;
+    font-size: var(--t-sm);
+  }
+  .field {
+    display: grid;
+    grid-template-columns: 9em minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .field dt {
+    color: var(--muted);
+  }
+  .field dd {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-2);
+    margin: 0;
+    min-width: 0;
+  }
+  .val {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .score {
+    flex: none;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .rows-title {
+    margin-bottom: var(--s-2);
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .rows table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: var(--t-sm);
+  }
+  .rows th {
+    padding-bottom: var(--s-1);
+    text-align: left;
+    font-weight: 400;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .rows th:nth-child(2) {
+    width: 4.5em;
+  }
+  .rows th:nth-child(3) {
+    width: 4.5em;
+    text-align: right;
+  }
+  .rows td {
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+  }
+  .rows td:first-child {
+    padding-right: var(--s-2);
+  }
+  .rows td .val {
+    display: block;
+  }
+  .rows td:nth-child(2) {
+    font-size: var(--t-xs);
+  }
+  .rows td:nth-child(3) {
+    text-align: right;
+  }
+  .rows .low td,
+  .rows .low .score {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .summary {
+    display: grid;
+    gap: 2px;
+    padding: var(--s-3);
+    border: 1px dashed var(--muted);
+    border-radius: var(--radius);
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .summary strong {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .summary a {
+    width: fit-content;
+    color: var(--fg);
+  }
+
+  /* Values wait (their space kept) until the scan reaches them, then wipe in */
+  .out[data-state='ready'] :is(.val, .score, .summary, .field dd),
+  .out[data-state='playing'] [data-out]:not(.got) > :is(.val, .score),
+  .out[data-state='playing'] [data-out]:not(.got) > dd,
+  .out[data-state='playing'] .summary {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .got > dd,
+    .got > .val,
+    .got > td > .val {
+      animation: wipe var(--dur-slow) var(--ease-out) both;
+    }
+    .out[data-state='done'] .summary {
+      animation: wipe var(--dur-slow) var(--ease-out) both;
+    }
+  }
+  @keyframes wipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+</style>

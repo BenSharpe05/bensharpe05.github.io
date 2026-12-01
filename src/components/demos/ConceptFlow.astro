@@ -1,0 +1,428 @@
+---
+/**
+ * ConceptFlow: a project's whole idea in one picture, as three boxes:
+ * messy input -> AI step (with its tools) -> tidy result.
+ * Each project's concept component (e.g. OrderPlannerConcept) fills it in.
+ *
+ * It rests on its finished state. It plays once when it first scrolls into
+ * view, and again when hovered or tapped: the keywords light up in the input,
+ * a pulse carries them to the AI step, its tools light up in turn, then the
+ * result's lines wipe in.
+ * Reduced motion: no animation, the finished picture only. Decorative: the
+ * words beside it say the same thing, so it is hidden from screen readers
+ * except for one summary label.
+ */
+
+/** Grey bar (width in %) for an ordinary word, or a keyword written out; i = its turn to light up. */
+export type SketchPart = number | { t: string; i: number };
+
+export interface Props {
+  /** What the picture shows, for screen readers. */
+  label: string;
+  input: {
+    /** The sketched document: one array per line. */
+    lines: SketchPart[][];
+    /** Small mono tag in the card's corner, e.g. "PDF". */
+    tag?: string;
+    name: string;
+    note: string;
+  };
+  hub: { core: string; tools: string[]; name: string; note: string };
+  output: {
+    rows: { text: string; end?: string }[];
+    /** The dashed pill under the rows, e.g. "Ready to approve". */
+    footer: string;
+    name: string;
+    note: string;
+  };
+}
+
+const { label, input, hub, output } = Astro.props;
+---
+
+<figure class="concept" data-concept role="img" aria-label={label}>
+  <div class="stage" aria-hidden="true">
+    <div class="node email">
+      <div class="card mail">
+        {input.tag && <span class="tag mono">{input.tag}</span>}
+        <div class="mail-head">
+          <i style="width:30%"></i>
+          <i class="strong" style="width:62%"></i>
+        </div>
+        {input.lines.map((line) => (
+          <div class="line">
+            {line.map((part) =>
+              typeof part === 'number' ? <i style={`width:${part}%`}></i> : <mark style={`--i:${part.i}`}>{part.t}</mark>,
+            )}
+          </div>
+        ))}
+      </div>
+      <p class="label"><strong>{input.name}</strong> <span>{input.note}</span></p>
+    </div>
+
+    <div class="arrow a1"><span class="pulse"></span></div>
+
+    <div class="node agent">
+      <div class="hub">
+        <span class="core mono">{hub.core}</span>
+        {hub.tools.map((t, i) => (
+          <span class="tool mono" style={`--i:${i}`}>{t}</span>
+        ))}
+      </div>
+      <p class="label"><strong>{hub.name}</strong> <span>{hub.note}</span></p>
+    </div>
+
+    <div class="arrow a2"><span class="pulse"></span></div>
+
+    <div class="node plan">
+      <div class="card tidy">
+        {output.rows.map((r, i) => (
+          <span class="row" style={`--i:${i}`}><span>{r.text}</span><span class="ok">{r.end ?? '✓'}</span></span>
+        ))}
+        <span class="row ready mono" style={`--i:${output.rows.length}`}>{output.footer}</span>
+      </div>
+      <p class="label"><strong>{output.name}</strong> <span>{output.note}</span></p>
+    </div>
+  </div>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-concept]')) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    const play = () => {
+      if (fig.classList.contains('play')) return;
+      fig.classList.add('play');
+      window.setTimeout(() => fig.classList.remove('play'), 4000);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          play();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(fig);
+    fig.addEventListener('pointerenter', play);
+    fig.addEventListener('click', play);
+  }
+</script>
+
+<style>
+  .concept {
+    margin: 0 0 var(--s-3);
+  }
+  /* One row at every size: phones get a smaller version of the same picture */
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-1);
+  }
+  @media (min-width: 760px) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr) 56px minmax(0, 1fr);
+      gap: var(--s-2);
+    }
+  }
+  .node {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-3);
+    text-align: center;
+  }
+  .label {
+    display: grid;
+    gap: 2px;
+    max-width: 22ch;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .label strong {
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  /* Cards share one size so the row lines up */
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    height: 150px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  /* The email, sketched: bars for words, keywords written out and underlined */
+  .mail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 8px;
+    padding: var(--s-3) var(--s-4);
+    overflow: hidden;
+  }
+  .mail-head {
+    display: grid;
+    gap: 6px;
+    padding-bottom: 9px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mail i {
+    display: block;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--line);
+  }
+  .mail i.strong {
+    height: 7px;
+    background: var(--dim);
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 14px;
+  }
+  .line {
+    overflow: hidden;
+  }
+  .line i {
+    flex: 0 1 auto;
+    min-width: 6px;
+  }
+  mark {
+    flex: none;
+    background: none;
+    color: var(--fg);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: inset 0 -1px 0 var(--fg);
+  }
+  /* Corner tag on the input card, e.g. "PDF" */
+  .tag {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 0.6rem;
+    color: var(--muted);
+  }
+  .tidy {
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    padding: var(--s-3) var(--s-4);
+    text-align: left;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-xs);
+  }
+  .row.ready {
+    justify-content: center;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border: 1px dashed var(--muted);
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+  }
+  .ok {
+    color: var(--fg);
+  }
+
+  /* The agent: a ring with its three tools */
+  .hub {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 150px;
+    height: 150px;
+  }
+  .core {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--t-xs);
+    font-weight: 500;
+  }
+  .hub::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px dashed var(--line);
+    border-radius: 50%;
+  }
+  .tool {
+    position: absolute;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    font-size: 0.66rem;
+    color: var(--muted);
+  }
+  .tool:nth-of-type(2) {
+    top: 0;
+  }
+  .tool:nth-of-type(3) {
+    bottom: 14px;
+    left: -6px;
+  }
+  .tool:nth-of-type(4) {
+    bottom: 14px;
+    right: -6px;
+  }
+
+  /* Arrows, with a pulse that travels along them when playing */
+  .arrow {
+    position: relative;
+    align-self: start;
+    width: 100%;
+    height: 1px;
+    margin-top: 75px;
+    background: var(--muted);
+  }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -3px;
+    border: 3.5px solid transparent;
+    border-left-color: var(--muted);
+    border-right: 0;
+  }
+  .pulse {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--fg);
+    opacity: 0;
+  }
+
+  /* Playing: email -> agent (0-0.6s), tools light (0.6-1.6s), agent -> plan (1.6-2.1s), plan wipes in */
+  .play mark {
+    animation: pick 0.5s var(--ease-out) calc(var(--i) * 0.18s) both;
+  }
+  .play .a1 .pulse {
+    animation: travel-right 0.6s var(--ease-out) 0.9s both;
+  }
+  .play .a2 .pulse {
+    animation: travel-right 0.5s var(--ease-out) 2.5s both;
+  }
+  .play .tool {
+    animation: light 0.5s var(--ease-out) calc(1.5s + var(--i) * 0.3s) both;
+  }
+  .play .core {
+    animation: think 1s var(--ease-out) 1.5s both;
+  }
+  .play .row {
+    animation: wipe var(--dur-slow) var(--ease-out) calc(3s + var(--i) * 0.18s) both;
+  }
+  @keyframes travel-right {
+    0% { left: 0; opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+  /* The underline sweeps in under each fact, left to right */
+  @keyframes pick {
+    from {
+      color: var(--muted);
+      box-shadow: inset 0 0 0 var(--fg);
+    }
+  }
+  @keyframes light {
+    40% {
+      border-color: var(--fg);
+      color: var(--fg);
+    }
+  }
+  @keyframes think {
+    50% {
+      box-shadow: 0 0 0 8px var(--raise);
+    }
+  }
+  @keyframes wipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  /* Phones: the same picture, smaller */
+  @media (max-width: 759px) {
+    .card,
+    .hub {
+      height: 96px;
+    }
+    .hub {
+      width: 96px;
+    }
+    .core {
+      width: 56px;
+      height: 56px;
+      font-size: 0.62rem;
+    }
+    .tool {
+      display: none;
+    }
+    .mail {
+      gap: 5px;
+      padding: var(--s-2);
+    }
+    .mail-head {
+      padding-bottom: 5px;
+    }
+    .mail-head i:first-child {
+      display: none;
+    }
+    .line {
+      gap: 4px;
+      min-height: 10px;
+    }
+    .mail i {
+      height: 4px;
+    }
+    mark {
+      font-size: 0.56rem;
+    }
+    .tidy {
+      padding: var(--s-2);
+      gap: 3px;
+    }
+    .row {
+      gap: 4px;
+      font-size: 0.6rem;
+      padding-bottom: 2px;
+    }
+    .row > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .row .ok {
+      flex: none;
+    }
+    .label span,
+    .row.ready {
+      display: none;
+    }
+    .arrow {
+      align-self: start;
+      width: 100%;
+      height: 1px;
+      margin-top: 48px;
+    }
+  }
+</style>

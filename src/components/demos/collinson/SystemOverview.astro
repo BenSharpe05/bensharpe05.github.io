@@ -1,0 +1,257 @@
+---
+/**
+ * SystemOverview: the whole Collinson system at a glance, as one chain of five
+ * steps. Each step has a plain-English label (for anyone) and the tool behind
+ * it in small mono text (for engineers). A side branch under the AI step shows
+ * that unsure fields go to a person. "AI reads the PDF" and "Staff use the app"
+ * link down to the two demos, so the picture doubles as a map of the page.
+ *
+ * Rests on its finished state. Plays once when it first scrolls into view
+ * (a pulse runs down the chain, lighting each step), and again on hover.
+ * Reduced motion: no animation. A row of five on wide screens, a column on phones.
+ */
+const steps = [
+  { label: 'Order email forwarded', tool: 'Outlook', icon: 'M3 6h18v12H3zM3 6l9 7 9-7' },
+  { label: 'Flow starts', tool: 'Power Automate', icon: 'M13 2 4 14h7l-1 8 9-12h-7z' },
+  { label: 'AI reads the PDF', tool: 'Azure Document Intelligence', icon: 'M6 2h9l4 4v16H6zM9 11h7M9 15h7M9 19h4M3 8h18', href: '#demo-title', branch: true },
+  { label: 'Saved to the database', tool: 'Dataverse', icon: 'M4 6c0-2 16-2 16 0v12c0 2-16 2-16 0zM4 6c0 2 16 2 16 0M4 12c0 2 16 2 16 0' },
+  { label: 'Staff use the app', tool: 'Power Apps, in Teams', icon: 'M3 4h18v16H3zM8 4v16M11 9h7M11 13h7M11 17h4', href: '#try-the-app' },
+];
+---
+
+<figure
+  class="overview"
+  data-overview
+  aria-label="How the system works: an order email is forwarded, which starts a flow; AI reads the PDF, and anything it is unsure of goes to a person; the details are saved to a database; staff use an app to work with them."
+>
+  <ol class="chain">
+    {
+      steps.map((s, i) => {
+        const Tag = s.href ? 'a' : 'div';
+        return (
+          <li class="step" style={`--i:${i}`}>
+            <Tag class:list={['node', { link: s.href }]} href={s.href}>
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d={s.icon} />
+                </svg>
+              </span>
+              <span class="text">
+                <span class="label">
+                  {s.label}
+                  {s.href && <span class="jump" aria-hidden="true"> ↓</span>}
+                </span>
+                <span class="tool mono">{s.tool}</span>
+              </span>
+            </Tag>
+            {s.branch && (
+              <p class="branch mono">
+                <span aria-hidden="true">⚑</span> Unsure? A person checks
+              </p>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-overview]')) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    const play = () => {
+      if (fig.classList.contains('play')) return;
+      fig.classList.add('play');
+      window.setTimeout(() => fig.classList.remove('play'), 3200);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          play();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(fig);
+    fig.addEventListener('pointerenter', play);
+  }
+</script>
+
+<style>
+  .overview {
+    --step: 0.45s;
+    margin: var(--s-2) 0 var(--s-3);
+  }
+  .chain {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    gap: var(--s-2);
+  }
+  .node {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 48px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+    background: var(--surface);
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .text {
+    display: grid;
+    gap: 2px;
+  }
+  .label {
+    font-size: var(--t-base);
+    font-weight: 500;
+    line-height: var(--lh-snug);
+  }
+  .tool {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .jump {
+    color: var(--muted);
+    transition: color var(--dur) var(--ease-out);
+  }
+  .link:hover .icon,
+  .link:focus-visible .icon {
+    border-color: var(--fg);
+    background: var(--raise);
+  }
+  .link:hover .jump,
+  .link:hover .label {
+    color: var(--fg);
+  }
+  .link:hover .label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Connectors: a line from each step to the next */
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 48px;
+    bottom: calc(-1 * var(--s-4));
+    width: 1px;
+    background: var(--muted);
+    transform-origin: top;
+  }
+  .branch {
+    width: fit-content;
+    margin-left: 60px;
+    padding: 2px 10px;
+    border: 1px dashed var(--muted);
+    border-radius: var(--radius-pill);
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+
+  /* Wide screens: one row of five, labels under the icons, the branch hanging below */
+  @media (min-width: 860px) {
+    .chain {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--s-3);
+    }
+    .step {
+      align-content: start;
+      justify-items: center;
+      text-align: center;
+    }
+    .node {
+      grid-template-columns: none;
+      justify-items: center;
+      gap: var(--s-3);
+    }
+    .text {
+      max-width: 18ch;
+    }
+    .step:not(:last-child)::after {
+      left: calc(50% + 32px);
+      right: calc(-50% + 32px - var(--s-3));
+      top: 24px;
+      bottom: auto;
+      width: auto;
+      height: 1px;
+      transform-origin: left;
+    }
+    .branch {
+      position: relative;
+      margin: var(--s-4) 0 0;
+    }
+    .branch::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: calc(-1 * var(--s-4));
+      height: var(--s-4);
+      border-left: 1px dashed var(--muted);
+    }
+  }
+
+  /* Playing: a pulse runs down the chain, lighting each step in turn */
+  .play .icon {
+    animation: light 0.6s var(--ease-out) calc(var(--i) * var(--step)) both;
+  }
+  .play .step:not(:last-child)::after {
+    animation: draw var(--step) linear calc(var(--i) * var(--step) + 0.15s) both;
+  }
+  .play .branch {
+    animation: wipe var(--dur-slow) var(--ease-out) calc(2 * var(--step) + 0.4s) both;
+  }
+  @keyframes light {
+    0% {
+      border-color: var(--line);
+    }
+    40% {
+      border-color: var(--fg);
+      background: var(--raise);
+      box-shadow: 0 0 0 6px var(--raise);
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scale(0);
+    }
+  }
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+</style>
