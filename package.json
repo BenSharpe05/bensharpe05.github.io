@@ -1,0 +1,29 @@
+{
+  "name": "bensharpe-portfolio",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:privacy": "node scripts/privacy-check.mjs",
+    "check:links": "node scripts/link-check.mjs",
+    "verify": "npm run check && npm run check:privacy && npm run build && npm run check:links"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.170.0"
+  }
+}

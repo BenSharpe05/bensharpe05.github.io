@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/Button.astro';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="container wrap">
+    <p class="eyebrow">404</p>
+    <h1>This page doesn't exist.</h1>
+    <p class="lead">It may have moved, or the link has a typo.</p>
+    <Button href="/">Back to the home page</Button>
+  </section>
+</BaseLayout>
+
+<style>
+  .wrap {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+    padding-block: var(--s-9);
+  }
+  h1 {
+    font-size: var(--t-3xl);
+  }
+</style>

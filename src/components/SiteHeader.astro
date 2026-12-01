@@ -1,0 +1,64 @@
+---
+const path = Astro.url.pathname;
+// About arrives in milestone 2; add it here when its page exists.
+const links = [{ href: '/#work', label: 'Work' }];
+---
+
+<header class="site-header">
+  <div class="container inner">
+    <a href="/" class="brand mono" aria-label="Ben Sharpe, home">ben sharpe</a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 2;
+    border-bottom: 1px solid var(--line);
+  }
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 64px;
+  }
+  .brand {
+    font-size: var(--t-sm);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+  ul {
+    display: flex;
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav a {
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease-out);
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--fg);
+  }
+</style>

@@ -1,0 +1,34 @@
+/**
+ * Content collections: the site's content lives in files, separate from layout.
+ *
+ * Adding a project = adding one Markdown file to src/content/projects/.
+ * The schema below checks every file at build time, so a typo or missing
+ * field fails the build instead of shipping a broken page.
+ */
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  schema: z.object({
+    /** Short name shown in the index, e.g. "Order Planner agent". */
+    title: z.string(),
+    /** One-line outcome in plain English, shown under the title. */
+    outcome: z.string(),
+    year: z.number().int().min(2015).max(2100),
+    type: z.enum(['Client', 'Case study', 'University', 'Personal']),
+    /** Position in the index; lower comes first. */
+    order: z.number().int(),
+    /**
+     * live: has a page. coming-soon: listed but greyed out, no page.
+     * draft: not shown anywhere.
+     */
+    status: z.enum(['live', 'coming-soon', 'draft']).default('draft'),
+    /** Optional headline number, e.g. { value: "~10 hrs", label: "saved a week" }. */
+    stat: z.object({ value: z.string(), label: z.string() }).optional(),
+    tags: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { projects };

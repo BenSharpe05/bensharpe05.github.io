@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import CursorGrid from '@components/CursorGrid.astro';
+import Button from '@components/Button.astro';
+import ProjectIndex from '@components/ProjectIndex.astro';
+---
+
+<BaseLayout>
+  <section class="hero">
+    <CursorGrid />
+    <div class="container hero-text">
+      <p class="kicker mono">AI Engineer · Edinburgh</p>
+      <h1>Ben Sharpe</h1>
+      <p class="line">I build AI systems that real businesses run on every day.</p>
+      <div class="cta">
+        <Button href="#work">See my work</Button>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <ProjectIndex />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-text {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: var(--s-4);
+    padding-block: var(--s-8) var(--s-7);
+  }
+  .kicker {
+    font-size: var(--t-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: var(--t-display);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .line {
+    max-width: 40rem;
+    font-size: var(--t-lg);
+    color: var(--muted);
+  }
+  @media (min-width: 560px) {
+    .line {
+      white-space: nowrap;
+    }
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+</style>

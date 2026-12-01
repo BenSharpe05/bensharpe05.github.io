@@ -1,0 +1,28 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment variables
+.env
+.env.*
+
+# lighthouse
+.lighthouseci/
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# NEVER commit private reference material (client solution exports, screenshots with real data, coursework code)
+*.zip
+
+# wrangler local state
+.wrangler/
