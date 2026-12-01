@@ -37,7 +37,12 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   radii and motion come from here. Never hard-code a value a token covers.
 - `src/styles/global.css`: fonts, reset, shared utility classes (`.container`, `.eyebrow`, `.mono`, `.lead`).
 - `src/layouts/BaseLayout.astro`: page shell (meta tags, header, footer, skip link).
-- `src/components/`: `CursorGrid` (hero dot grid), `Button`, `Chip`, `ProjectIndex`, header/footer.
+- `src/components/`: `CursorGrid` (hero dot grid), `Button`, `Chip`, `ProjectIndex` (list + live
+  preview panel), `Timeline`, `EmailLink` (assembles the email in the browser), header/footer.
+- `src/components/previews/`: one animated preview per project, picked by `preview.kind` in the
+  project's Markdown. CSS-only; reveal with wipes, not fades, so text keeps full contrast.
+- `src/data/profile.ts`: experience, education, skills, contact links. About, CV and footer read it.
+- Pages: `/` (home + index), `/about/`, `/cv/` (web CV, prints to PDF, no phone number).
 - `src/content/projects/*.md`: **one file per project**, schema in `src/content.config.ts`.
   `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
 - `src/pages/design.astro`: `/design/` reference page showing every token and component
