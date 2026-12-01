@@ -1,0 +1,92 @@
+---
+/**
+ * ReplayPlan: a checked delivery plan from the Order Planner replay.
+ * One line per item, then the totals. Every figure here comes from the
+ * prototype's plan checker (code), not from the AI model.
+ */
+import type { PlanSummary } from '@data/order-planner/runs';
+
+interface Props {
+  plan: PlanSummary;
+}
+const { plan } = Astro.props;
+---
+
+<div class="plan">
+  <ul class="lines">
+    {
+      plan.rows.map((r) => (
+        <li>
+          <span class="item">
+            {r.qty} × {r.item}
+          </span>
+          <span class="cost mono">{r.cost}</span>
+          <span class="meta">
+            {r.from} · {r.delivery} · arrives {r.arrives}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+  <dl class="totals mono">
+    <div>
+      <dt>Goods</dt>
+      <dd>{plan.goods}</dd>
+    </div>
+    <div>
+      <dt>Delivery{plan.limit && <span> (limit {plan.limit})</span>}</dt>
+      <dd>{plan.delivery}</dd>
+    </div>
+    <div class="grand">
+      <dt>Total</dt>
+      <dd>{plan.total}</dd>
+    </div>
+  </dl>
+</div>
+
+<style>
+  .plan {
+    margin-top: var(--s-2);
+    font-size: var(--t-sm);
+  }
+  .lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lines li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--s-3);
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .meta {
+    grid-column: 1 / -1;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .cost {
+    font-size: var(--t-xs);
+    padding-top: 2px;
+  }
+  .totals {
+    display: grid;
+    gap: 2px;
+    margin: var(--s-2) 0 0;
+    font-size: var(--t-xs);
+  }
+  .totals div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    color: var(--muted);
+  }
+  .totals dd {
+    margin: 0;
+  }
+  .totals .grand {
+    color: var(--fg);
+    font-weight: 500;
+  }
+</style>

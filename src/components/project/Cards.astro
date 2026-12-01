@@ -1,0 +1,57 @@
+---
+/**
+ * Cards: short titled points in a grid (key decisions, results, lessons).
+ * Two columns on wide screens, one on phones.
+ */
+interface Props {
+  items: { title: string; text: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ul class="cards">
+  {
+    items.map((c) => (
+      <li>
+        <h3>{c.title}</h3>
+        <p>{c.text}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .cards {
+    display: grid;
+    gap: var(--s-3);
+    margin: var(--s-2) 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 700px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  li {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color var(--dur) var(--ease-out);
+  }
+  li:hover {
+    border-color: var(--dim);
+  }
+  h3 {
+    font-size: var(--t-base);
+    color: var(--fg);
+  }
+  p {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+</style>

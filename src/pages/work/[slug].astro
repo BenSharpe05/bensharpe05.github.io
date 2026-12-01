@@ -1,0 +1,246 @@
+---
+/**
+ * Project page template: one page per project with `status: live`.
+ *
+ * Order, top to bottom: header (title, outcome, intro, facts), the interactive
+ * demo, then the write-up from the project's Markdown/MDX file, a small note,
+ * and a link to the next project. Adding a project = adding a content file;
+ * adding a new kind of demo = a component in src/components/demos/ plus one
+ * line in DEMOS below.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/Button.astro';
+import Chip from '@components/Chip.astro';
+import AgentReplay from '@components/demos/AgentReplay.astro';
+
+export const getStaticPaths = (async () => {
+  const live = (await getCollection('projects', ({ data }) => data.status === 'live')).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return live.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: live.length > 1 ? live[(i + 1) % live.length] : undefined },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'> | undefined;
+}
+
+const DEMOS = {
+  'agent-replay': AgentReplay,
+} as const;
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
+---
+
+<BaseLayout title={data.title} description={`${data.title}: ${data.outcome}.`}>
+  <article class="project">
+    <header class="container head">
+      <a class="back mono" href="/#work"><span aria-hidden="true">←</span> All work</a>
+      <p class="eyebrow">{data.type} · {data.year}</p>
+      <h1>{data.title}</h1>
+      <p class="outcome">{data.outcome}</p>
+      {data.intro && <p class="intro">{data.intro}</p>}
+      {
+        data.facts.length > 0 && (
+          <dl class="facts">
+            {data.facts.map((f) => (
+              <div>
+                <dt class="eyebrow">{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+    </header>
+
+    {
+      data.demo && Demo && (
+        <section class="container demo" aria-labelledby="demo-title">
+          <div class="demo-head">
+            <h2 id="demo-title">{data.demo.title}</h2>
+            <p>{data.demo.caption}</p>
+          </div>
+          <Demo />
+        </section>
+      )
+    }
+
+    <div class="container">
+      <div class="writeup">
+        <Content />
+      </div>
+
+      {
+        data.tags.length > 0 && (
+          <ul class="tags" aria-label="Technologies">
+            {data.tags.map((t) => (
+              <li>
+                <Chip>{t}</Chip>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      {data.note && <p class="note">{data.note}</p>}
+
+      <nav class="next" aria-label="More work">
+        {
+          next ? (
+            <a class="next-link" href={`/work/${next.id}/`}>
+              <span class="eyebrow">Next project</span>
+              <span class="next-title">{next.data.title}</span>
+              <span class="muted">{next.data.outcome}</span>
+            </a>
+          ) : (
+            <Button href="/#work" variant="ghost">
+              See all work
+            </Button>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .head {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: var(--s-6);
+    padding-bottom: var(--s-6);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    width: fit-content;
+    min-height: 44px;
+    margin-bottom: var(--s-2);
+    font-size: var(--t-xs);
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .back:hover {
+    color: var(--fg);
+  }
+  h1 {
+    font-size: var(--t-display);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .outcome {
+    font-size: var(--t-2xl);
+    line-height: var(--lh-snug);
+    max-width: 30ch;
+  }
+  .intro {
+    max-width: var(--prose-max);
+    font-size: var(--t-lg);
+    color: var(--muted);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4) var(--s-7);
+    margin: var(--s-3) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .facts dd {
+    margin: var(--s-1) 0 0;
+    font-size: var(--t-sm);
+  }
+
+  .demo {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .demo-head {
+    display: grid;
+    gap: var(--s-2);
+    max-width: var(--prose-max);
+  }
+  .demo-head h2 {
+    font-size: var(--t-2xl);
+  }
+  .demo-head p {
+    color: var(--muted);
+  }
+
+  /* The write-up: readable line length, generous section breaks */
+  .writeup {
+    padding-top: var(--s-7);
+    color: var(--muted);
+    font-size: var(--t-lg);
+  }
+  .writeup :global(h2) {
+    margin: var(--s-8) 0 var(--s-4);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+    font-size: var(--t-2xl);
+    color: var(--fg);
+  }
+  .writeup :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .writeup > :global(p),
+  .writeup > :global(ul:not([class])),
+  .writeup > :global(ol:not([class])) {
+    max-width: var(--prose-max);
+    margin: 0 0 var(--s-4);
+  }
+  .writeup :global(strong) {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .writeup > :global(:is(ul, ol):not([class]) > li + li) {
+    margin-top: var(--s-2);
+  }
+  .writeup > :global(ol) {
+    padding-left: 1.4em;
+  }
+  .writeup > :global(ol > li::marker) {
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    color: var(--fg);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: var(--s-7) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .note {
+    max-width: var(--prose-max);
+    margin-top: var(--s-4);
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .next {
+    margin-top: var(--s-7);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+  .next-link {
+    display: grid;
+    gap: var(--s-1);
+    text-decoration: none;
+  }
+  .next-title {
+    font-size: var(--t-2xl);
+  }
+</style>

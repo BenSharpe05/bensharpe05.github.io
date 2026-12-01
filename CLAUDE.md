@@ -51,8 +51,14 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   PDF" serves `public/Ben-Sharpe-CV.pdf`, Ben's own CV with the phone number removed. Check any
   new copy of that PDF for a phone number by hand: the privacy check doesn't read PDFs.
 - No links to Ben's GitHub anywhere on the site (his choice).
-- `src/content/projects/*.md`: **one file per project**, schema in `src/content.config.ts`.
+- `src/content/projects/*.md|mdx`: **one file per project**, schema in `src/content.config.ts`.
   `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
+  A `live` project gets a page at `/work/<file name>/` from `src/pages/work/[slug].astro`: header
+  (title, outcome, `intro`, `facts`), the `demo`, the write-up (MDX body, which can use
+  `src/components/project/` `Flow` and `Cards`), tags, `note`, next project.
+- `src/components/demos/`: one interactive demo per project, picked by `demo.kind` (add new kinds to
+  `DEMOS` in `[slug].astro`). Demos start only on a click. `AgentReplay` replays the Order Planner's
+  real recorded runs (`src/data/order-planner/*.json`, copied from the public order-planner repo).
 - `src/pages/design.astro`: `/design/` reference page showing every token and component
   (noindex, unlinked). Update it when the design system changes.
 

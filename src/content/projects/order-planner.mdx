@@ -1,0 +1,76 @@
+---
+title: Order Planner agent
+outcome: Turns messy customer emails into checked delivery plans
+year: 2026
+type: Case study
+order: 2
+status: live
+preview:
+  kind: agent-log
+  caption: "Every step the agent takes, shown as it happens."
+tags: [Python, LLM agents, Tool calling, Streamlit]
+intro: "A 3-hour case exercise for an AI engineering interview: pick a real company and show, not pitch, what agentic AI could do for it. I chose the UK's largest builders' merchant, built a working prototype on invented data, then presented it."
+facts:
+  - { label: "Built in", value: "3 hours" }
+  - { label: "Role", value: "Solo, from brief to demo" }
+  - { label: "Stack", value: "Python, LLM tool calling, Streamlit" }
+demo:
+  kind: agent-replay
+  title: Watch it work
+  caption: "These are real recorded runs of the prototype. Pick a customer email, press play, and follow every step the agent takes. Open “Show data” on any step to see exactly what it sent and got back."
+note: "Travis Perkins is used as a realistic example. All products, prices, stock and customers are invented, and there is no affiliation."
+---
+
+import Flow from '@components/project/Flow.astro';
+import Cards from '@components/project/Cards.astro';
+
+## The problem
+
+Urgent, complicated orders still reach a merchant's trade desk as free text: an email from a site manager whose site has flooded. A colleague has to work out what is needed, check stock and delivery across locations, and balance the deadline against the budget.
+
+It's slow and inconsistent, and a mistake is expensive. A late delivery stops a building site, and a trade customer can switch merchants the next day.
+
+## How it works
+
+The AI reads the email, decides what to look up and proposes a plan. Ordinary code supplies every fact and checks every number. A colleague approves before anything is sent.
+
+<Flow
+  steps={[
+    { by: 'Input', title: 'Customer email', text: 'Free text: what they need, by when, and for how much.' },
+    { by: 'AI', title: 'Reads and decides', text: 'Works out the items, deadline and budget, picks what to look up, then proposes a plan.' },
+    { by: 'Code', title: 'Looks up the facts', text: 'Catalogue search, stock at each location, delivery options and charges.' },
+    { by: 'Code', title: 'Checks the plan', text: 'Stock, order cut-offs, deadlines and the budget, with every sum done by code.' },
+    { by: 'Person', title: 'Colleague approves', text: 'Reads the plan and the draft reply. Nothing goes to the customer before this.' },
+  ]}
+  caption="The AI makes the judgement calls. Code supplies every fact and checks every number."
+/>
+
+## Key decisions
+
+<Cards
+  items={[
+    { title: 'Code checks every number', text: 'The AI never invents a price, a stock level or a delivery time. Every figure comes from a tool, and the final plan is re-checked by code before anyone sees it.' },
+    { title: 'A person approves', text: 'The agent drafts the plan and the reply. It never contacts the customer.' },
+    { title: "Say no, don't guess", text: "When an order can't be met (email C), it proves why and offers options instead of quietly cutting corners." },
+    { title: 'Built to move', text: 'The model sits behind a standard interface with automatic fallback to other models, so switching to whichever provider a client has approved is a settings change, not a rewrite.' },
+  ]}
+/>
+
+## How I worked in 3 hours
+
+1. **Research.** Gemini for initial research, producing a strategy document and a master prompt.
+2. **Critique and design.** Claude to critique both, then a short design process: requirements, a demo storyboard, and living strategy and build-notes documents.
+3. **Build and test.** The code step by step, keeping a testing log of what broke and what it taught me.
+4. **Present.** Recorded runs, so the demo couldn't fail on the day.
+
+I made the calls; the AI tools made me fast.
+
+## What I'd test first
+
+- That urgent, non-standard orders really do still arrive as free text. Everything rests on this.
+- That nothing already in place resolves these orders end to end.
+- That stock and delivery data can be read by a system. If not, integration is the first project.
+
+## Why this project
+
+At Collinson Ceramics, AI did one step in a fixed workflow. Here I wanted the harder case: requests where the steps themselves need judgement.
