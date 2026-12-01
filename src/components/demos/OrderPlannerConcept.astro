@@ -11,6 +11,16 @@
  * words beside it say the same thing, so it is hidden from screen readers
  * except for one summary label.
  */
+/**
+ * The email, sketched: grey bars stand for ordinary words (numbers are bar
+ * widths in %), and only the facts the agent needs are written out.
+ */
+const mailLines: (number | { t: string; i: number })[][] = [
+  [18, { t: '2 pumps', i: 0 }, 30],
+  [26, 14, { t: '60 cement', i: 1 }],
+  [22, { t: '£200', i: 2 }, 34],
+  [{ t: 'by 8am', i: 3 }, 28, 16],
+];
 const tools = ['Catalogue', 'Stock', 'Checker'];
 const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
 ---
@@ -19,15 +29,17 @@ const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
   <div class="stage" aria-hidden="true">
     <div class="node email">
       <div class="card mail">
-        <p class="mail-head">
-          <span class="k mono">From</span> <span>Site manager</span>
-          <span class="k mono">Subject</span> <strong>URGENT!!! site flooded</strong>
-        </p>
-        <p class="mail-body">
-          need <mark style="--i:0">2 heavy duty pumps</mark> asap + <mark style="--i:1">60 bags</mark> fast cement
-          + something cheap for the mud. dont go over <mark style="--i:2">£200</mark> delivery!! pumps MUST be
-          here <mark style="--i:3">by 8am</mark> tmrw
-        </p>
+        <div class="mail-head">
+          <i style="width:30%"></i>
+          <i class="strong" style="width:62%"></i>
+        </div>
+        {mailLines.map((line) => (
+          <div class="line">
+            {line.map((part) =>
+              typeof part === 'number' ? <i style={`width:${part}%`}></i> : <mark style={`--i:${part.i}`}>{part.t}</mark>,
+            )}
+          </div>
+        ))}
       </div>
       <p class="label"><strong>Messy email</strong> <span>Free text, in a hurry</span></p>
     </div>
@@ -127,44 +139,52 @@ const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
     border-radius: var(--radius);
     background: var(--surface);
   }
-  /* The email: a header, then a hurried run-on message. The facts the agent
-     needs are underlined, as if picked out. */
+  /* The email, sketched: bars for words, keywords written out and underlined */
   .mail {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: var(--s-2);
-    padding: var(--s-3);
-    text-align: left;
+    align-content: center;
+    gap: 8px;
+    padding: var(--s-3) var(--s-4);
     overflow: hidden;
   }
   .mail-head {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1px var(--s-2);
-    padding-bottom: var(--s-2);
+    gap: 6px;
+    padding-bottom: 9px;
+    margin-bottom: 2px;
     border-bottom: 1px solid var(--line);
-    font-size: 0.68rem;
-    color: var(--muted);
   }
-  .mail-head .k {
-    font-size: 0.62rem;
+  .mail i {
+    display: block;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--line);
   }
-  .mail-head strong {
-    font-weight: 500;
-    color: var(--fg);
-    white-space: nowrap;
+  .mail i.strong {
+    height: 7px;
+    background: var(--dim);
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 14px;
+  }
+  .line {
     overflow: hidden;
-    text-overflow: ellipsis;
   }
-  .mail-body {
-    font-size: 0.7rem;
-    line-height: 1.45;
-    color: var(--muted);
+  .line i {
+    flex: 0 1 auto;
+    min-width: 6px;
   }
   mark {
+    flex: none;
     background: none;
     color: var(--fg);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: nowrap;
     box-shadow: inset 0 -1px 0 var(--fg);
   }
   .tidy {
@@ -334,27 +354,24 @@ const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
       display: none;
     }
     .mail {
+      gap: 5px;
       padding: var(--s-2);
-      gap: 4px;
     }
     .mail-head {
-      display: block;
-      padding-bottom: 3px;
-      font-size: 0.6rem;
+      padding-bottom: 5px;
     }
-    .mail-head > :not(strong) {
+    .mail-head i:first-child {
       display: none;
     }
-    .mail-head strong {
-      display: block;
+    .line {
+      gap: 4px;
+      min-height: 10px;
     }
-    .mail-body {
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .mail i {
+      height: 4px;
+    }
+    mark {
       font-size: 0.56rem;
-      line-height: 1.35;
     }
     .tidy {
       padding: var(--s-2);
