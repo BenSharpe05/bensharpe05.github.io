@@ -48,7 +48,23 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       <h1>{data.title}</h1>
       <p class="outcome">{data.outcome}</p>
       {data.intro && <p class="intro">{data.intro}</p>}
-      {
+    </header>
+
+    {
+      data.demo && Demo && (
+        <section class="container demo" aria-labelledby="demo-title">
+          <Demo>
+            <div class="demo-head" slot="head">
+              <h2 id="demo-title">{data.demo.title}</h2>
+              <p>{data.demo.caption}</p>
+            </div>
+          </Demo>
+        </section>
+      )
+    }
+
+    <div class="container">
+        {
         data.facts.length > 0 && (
           <dl class="facts">
             {data.facts.map((f) => (
@@ -60,24 +76,13 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
           </dl>
         )
       }
-    </header>
-
-    {
-      data.demo && Demo && (
-        <section class="container demo" aria-labelledby="demo-title">
-          <div class="demo-head">
-            <h2 id="demo-title">{data.demo.title}</h2>
-            <p>{data.demo.caption}</p>
+      {
+        project.body?.trim() && (
+          <div class="writeup">
+            <Content />
           </div>
-          <Demo />
-        </section>
-      )
-    }
-
-    <div class="container">
-      <div class="writeup">
-        <Content />
-      </div>
+        )
+      }
 
       {
         data.tags.length > 0 && (
@@ -153,9 +158,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-4) var(--s-7);
-    margin: var(--s-3) 0 0;
-    padding-top: var(--s-4);
-    border-top: 1px solid var(--line);
+    margin: var(--s-6) 0 0;
   }
   .facts dd {
     margin: var(--s-1) 0 0;
@@ -167,6 +170,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     gap: var(--s-4);
   }
   .demo-head {
+    margin-top: var(--s-5);
     display: grid;
     gap: var(--s-2);
     max-width: var(--prose-max);
@@ -220,7 +224,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
-    margin: var(--s-7) 0 0;
+    margin: var(--s-5) 0 0;
     padding: 0;
     list-style: none;
   }

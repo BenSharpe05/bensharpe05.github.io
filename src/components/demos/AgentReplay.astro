@@ -16,6 +16,9 @@ import Concept from './OrderPlannerConcept.astro';
 
 <Concept />
 
+{/* The page puts the demo's heading here, between the concept picture and the box */}
+<slot name="head" />
+
 <section class="replay" data-replay aria-label="Order Planner demo">
   <div class="bar">
     <div class="tabs" role="tablist" aria-label="Example emails">
@@ -306,6 +309,7 @@ import Concept from './OrderPlannerConcept.astro';
     .run[data-state='ready'] {
       grid-template-columns: 1.4fr 1fr;
       align-items: center;
+      min-height: 0;
     }
   }
   .col {

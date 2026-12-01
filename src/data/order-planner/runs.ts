@@ -23,27 +23,30 @@ export interface Email {
   body: string;
 }
 
-/** The three emails in the prototype's demo inbox (copied from its data.py). */
+/**
+ * The three emails in the prototype's demo inbox (copied from its data.py),
+ * listed easiest first. `id` is the recording's own letter; `label` is what visitors see.
+ */
 export const EMAILS: Email[] = [
   {
-    id: 'A',
-    label: 'Flooded site',
-    verdict: 'Split across two locations to hit the 8am deadline and stay under budget.',
-    sender: 'Site manager, groundworks firm',
-    subject: 'URGENT: flooded site',
-    body: "Our site is flooded. Need 2 heavy-duty water pumps, 60 bags of fast-setting cement and whatever you've got cheap to cover the mud. Keep delivery under £200 total, but the pumps must be on site by 8am tomorrow or the job's ruined.",
-  },
-  {
     id: 'B',
-    label: 'Routine order',
+    label: 'Email A (easy)',
     verdict: 'One van on Thursday morning. Done in a few steps.',
     sender: 'Office manager, building firm',
     subject: 'Order for Thursday',
     body: 'Hi, could we get 30 lengths of 4x2 timber and 10 bags of fence-post concrete, delivered Thursday morning? Thanks.',
   },
   {
+    id: 'A',
+    label: 'Email B (medium)',
+    verdict: 'Split across two locations to hit the 8am deadline and stay under budget.',
+    sender: 'Site manager, groundworks firm',
+    subject: 'URGENT: flooded site',
+    body: "Our site is flooded. Need 2 heavy-duty water pumps, 60 bags of fast-setting cement and whatever you've got cheap to cover the mud. Keep delivery under £200 total, but the pumps must be on site by 8am tomorrow or the job's ruined.",
+  },
+  {
     id: 'C',
-    label: 'Pumps first thing',
+    label: 'Email C (hard)',
     verdict: "Only 6 pumps exist, so it can't be done as asked. It gives two options instead of guessing.",
     sender: 'Site manager, construction firm',
     subject: 'Pumps needed first thing',
