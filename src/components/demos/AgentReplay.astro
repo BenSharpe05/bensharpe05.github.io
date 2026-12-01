@@ -136,7 +136,7 @@ const recorded = (s: string) => s.replace(/^\w+ /, '').replace(/,.*$/, '');
                             <span class="mono">Option {n + 1}</span> {o.label}
                           </p>
                           <p class="opt-sum">{o.summary}</p>
-                          <Plan plan={o.plan} />
+                          <Plan plan={o.plan} showLimit={false} />
                         </div>
                       ))}
                     </div>

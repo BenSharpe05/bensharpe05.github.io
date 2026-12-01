@@ -8,8 +8,13 @@ import type { PlanSummary } from '@data/order-planner/runs';
 
 interface Props {
   plan: PlanSummary;
+  /**
+   * Show the delivery limit beside the charge. Off for options, where the agent
+   * checks each trade-off against its own limit rather than the customer's.
+   */
+  showLimit?: boolean;
 }
-const { plan } = Astro.props;
+const { plan, showLimit = true } = Astro.props;
 ---
 
 <div class="plan">
@@ -34,7 +39,7 @@ const { plan } = Astro.props;
       <dd>{plan.goods}</dd>
     </div>
     <div>
-      <dt>Delivery{plan.limit && <span> (limit {plan.limit})</span>}</dt>
+      <dt>Delivery{showLimit && plan.limit && <span> (limit {plan.limit})</span>}</dt>
       <dd>{plan.delivery}</dd>
     </div>
     <div class="grand">
