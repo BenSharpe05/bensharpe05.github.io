@@ -1,0 +1,83 @@
+---
+/**
+ * Timeline: a list of roles or studies (when, title, organisation, points).
+ * Used on the About page; the data lives in src/data/profile.ts.
+ */
+interface Entry {
+  org: string;
+  title: string;
+  place: string;
+  when: string;
+  points: string[];
+}
+interface Props {
+  entries: Entry[];
+}
+const { entries } = Astro.props;
+---
+
+<ol class="timeline">
+  {
+    entries.map((e) => (
+      <li>
+        <p class="when mono">{e.when}</p>
+        <div class="body">
+          <h3>
+            {e.title}
+            <span class="org">
+              {e.org} · {e.place}
+            </span>
+          </h3>
+          <ul>
+            {e.points.map((pt) => (
+              <li>{pt}</li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .timeline > li {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: var(--s-2) var(--s-5);
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .when {
+    padding-top: 4px;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  h3 {
+    font-size: var(--t-lg);
+  }
+  .org {
+    display: block;
+    font-size: var(--t-sm);
+    font-weight: 400;
+    color: var(--muted);
+  }
+  ul {
+    display: grid;
+    gap: var(--s-2);
+    max-width: var(--prose-max);
+    margin: var(--s-3) 0 0;
+    padding-left: 1.1em;
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    .timeline > li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

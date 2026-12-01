@@ -8,6 +8,9 @@ status: coming-soon
 stat:
   value: 32.7 vs 28.9
   label: BLEU, Bi-LSTM vs Transformer
+preview:
+  kind: attention
+  caption: "Which English word each German word looked at."
 tags: [PyTorch, NLP, Machine translation]
 ---
 

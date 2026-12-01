@@ -134,3 +134,33 @@ button {
 .skip-link:focus {
   top: var(--s-4);
 }
+
+/* Printing (used by the web CV): black on white, no site chrome */
+@media print {
+  :root {
+    --bg: #fff;
+    --fg: #000;
+    --line: #ccc;
+    color-scheme: light;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  body {
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .no-print {
+    display: none !important;
+  }
+  a {
+    text-decoration: none;
+  }
+  @page {
+    margin: 14mm 16mm;
+  }
+}

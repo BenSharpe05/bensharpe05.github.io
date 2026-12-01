@@ -1,0 +1,203 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/Button.astro';
+import Chip from '@components/Chip.astro';
+import Timeline from '@components/Timeline.astro';
+import { experience, education, skills } from '@data/profile';
+
+const principles = [
+  {
+    title: 'Start with the work, not the model',
+    text: 'I spend time with the people doing the job before I choose a tool. AI is usually best as one step in a process, not the whole process.',
+  },
+  {
+    title: 'Make it easy to check',
+    text: 'The systems I build show their working: confidence scores, step-by-step logs, and a person approving anything the system isn’t sure about.',
+  },
+  {
+    title: 'Explain it plainly',
+    text: 'I’ve presented to a business owner every week, so I’m used to explaining trade-offs to people who don’t write code.',
+  },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="About Ben Sharpe: a final-year AI student at Heriot-Watt who builds AI systems for real businesses."
+>
+  <article class="container about">
+    <header class="intro">
+      <p class="eyebrow">About</p>
+      <h1>I build AI that fits the way a business already works.</h1>
+      <div class="prose">
+        <p class="lead">
+          I’m Ben, a final-year Computer Science (Artificial Intelligence) student at Heriot-Watt
+          University in Edinburgh.
+        </p>
+        <p>
+          The part of AI work I enjoy most happens away from the model: sitting with the people who
+          will use a system, finding the step that eats their week, and building something they can
+          rely on every day.
+        </p>
+        <p>
+          At Collinson Ceramics, a tile distributor with no technical staff, I was the only technical
+          person on the project. I scoped it with the owner, set up the Azure side from scratch,
+          trained a custom model to read purchase orders, and built the app the team now uses inside
+          Microsoft Teams. It saves around 10 hours of admin a week.
+        </p>
+        <p>
+          Next, I want a graduate role where I do more of that: close to the customer, turning AI
+          into systems that work from day one.
+        </p>
+      </div>
+    </header>
+
+    <section aria-labelledby="how">
+      <h2 id="how">How I work</h2>
+      <ol class="principles">
+        {
+          principles.map((p, i) => (
+            <li>
+              <span class="num mono">0{i + 1}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="exp">
+      <h2 id="exp">Experience</h2>
+      <Timeline entries={experience} />
+    </section>
+
+    <section aria-labelledby="edu">
+      <h2 id="edu">Education</h2>
+      <Timeline entries={education} />
+    </section>
+
+    <section aria-labelledby="tools">
+      <h2 id="tools">Toolkit</h2>
+      <dl class="skills">
+        {
+          skills.map((g) => (
+            <div>
+              <dt class="eyebrow">{g.label}</dt>
+              <dd>
+                {g.items.map((s) => (
+                  <Chip>{s}</Chip>
+                ))}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <div class="next">
+      <Button href="/cv/">View my CV</Button>
+      <Button href="/#work" variant="ghost">See my work</Button>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--s-8);
+    padding-top: var(--s-8);
+  }
+  .intro {
+    display: grid;
+    gap: var(--s-4);
+  }
+  h1 {
+    max-width: 22ch;
+    font-size: var(--t-3xl);
+    line-height: var(--lh-snug);
+    letter-spacing: var(--tracking-tight);
+  }
+  .prose {
+    display: grid;
+    gap: var(--s-4);
+    max-width: var(--prose-max);
+    margin-top: var(--s-2);
+  }
+  .prose p:not(.lead) {
+    color: var(--muted);
+  }
+  .lead {
+    color: var(--fg);
+  }
+  section {
+    display: grid;
+    gap: var(--s-5);
+  }
+  h2 {
+    font-size: var(--t-2xl);
+  }
+  .principles {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 760px) {
+    .principles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .principles li {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    transition: border-color var(--dur) var(--ease-out);
+  }
+  .principles li:hover {
+    border-color: var(--dim);
+  }
+  .num {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .principles h3 {
+    font-size: var(--t-lg);
+  }
+  .principles p {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .skills {
+    display: grid;
+    gap: var(--s-5);
+    margin: 0;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: var(--s-2) var(--s-5);
+    align-items: baseline;
+  }
+  .skills dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .skills div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+/**
+ * AttentionPreview: an attention heatmap for one translated sentence.
+ * Each row is a German output word; brighter squares show which English words
+ * the model looked at while writing it. Rows light up in turn.
+ * Illustrative weights for the index; the case study uses exported real ones.
+ */
+const en = ['A', 'man', 'feeds', 'his', 'sheep', 'and', 'cows'];
+const de = ['Ein', 'Mann', 'füttert', 'seine', 'Schafe', 'und', 'Kühe'];
+const weight = (i: number, j: number) =>
+  Math.min(1, Math.max(0.04, Math.exp(-((i - j) ** 2) / 0.6) + (i === 3 && j === 4 ? 0.25 : 0) + (i === 6 && j === 4 ? 0.2 : 0)));
+---
+
+<div class="attn mono" style={`--rows:${de.length}`}>
+  <div class="row head">
+    <span></span>
+    {en.map((w) => <span class="h">{w}</span>)}
+  </div>
+  {
+    de.map((d, i) => (
+      <div class="row" style={`--i:${i}`}>
+        <span class="r">{d}</span>
+        {en.map((_, j) => (
+          <span class="c" style={`opacity:${(0.08 + weight(i, j) * 0.92).toFixed(2)}`} />
+        ))}
+      </div>
+    ))
+  }
+  <p class="cap">rows: German output · columns: English input</p>
+</div>
+
+<style>
+  .attn {
+    --step: 1s;
+    --cycle: calc(var(--rows) * var(--step));
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    max-width: 270px;
+    font-size: 0.66rem;
+    color: var(--muted);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    align-items: center;
+  }
+  .row:not(.head) {
+    animation: row-focus var(--cycle) var(--ease-out) infinite both;
+    animation-delay: calc(var(--i) * var(--step));
+  }
+  .h {
+    justify-self: center;
+    height: 44px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .r {
+    padding-right: 6px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .c {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--fg);
+  }
+  .cap {
+    margin-top: var(--s-1);
+    font-size: 0.68rem;
+  }
+  /* One row at a time is fully bright; the rest sit back */
+  @keyframes row-focus {
+    0% { opacity: 0.35; color: var(--muted); }
+    3%, 14% { opacity: 1; color: var(--fg); }
+    17%, 100% { opacity: 0.35; color: var(--muted); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row:not(.head) { animation: none; }
+  }
+</style>

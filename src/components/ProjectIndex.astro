@@ -1,15 +1,33 @@
 ---
 /**
- * ProjectIndex: the scalable list of projects (year, title, outcome, type).
+ * ProjectIndex: the scalable list of projects (year, title, outcome, type),
+ * with a live preview panel beside it.
+ *
  * Reads straight from the projects collection, so adding a project file adds a row.
- * Live hover previews arrive in milestone 2.
+ * A project with a `preview` in its front matter gets an animated glimpse of the
+ * work in the panel. The panel steps through the projects on its own; hovering
+ * or focusing a row shows that project instead. It is decoration (the list says
+ * everything in words), so it is hidden from screen readers.
+ *
+ * Reduced motion: no auto-advance, and each preview shows its finished state.
  */
 import { getCollection } from 'astro:content';
+import PoPreview from './previews/PoPreview.astro';
+import AgentLogPreview from './previews/AgentLogPreview.astro';
+import AttentionPreview from './previews/AttentionPreview.astro';
 
 const projects = (await getCollection('projects', ({ data }) => data.status !== 'draft')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 const liveCount = projects.filter((p) => p.data.status === 'live').length;
+const withPreview = projects.filter((p) => p.data.preview);
+const firstPreview = withPreview[0]?.id;
+
+const PREVIEWS = {
+  po: PoPreview,
+  'agent-log': AgentLogPreview,
+  attention: AttentionPreview,
+} as const;
 ---
 
 <section class="index" aria-labelledby="work-title" id="work">
@@ -19,26 +37,54 @@ const liveCount = projects.filter((p) => p.data.status === 'live').length;
       {projects.length} projects{liveCount < projects.length && ' · more coming'}
     </span>
   </div>
-  <ul class="list">
+
+  <div class:list={['layout', { 'has-preview': withPreview.length > 0 }]} data-project-index>
+    <ul class="list">
+      {
+        projects.map((p) => {
+          const live = p.data.status === 'live';
+          const Tag = live ? 'a' : 'div';
+          return (
+            <li>
+              <Tag
+                class:list={['item', { soon: !live, active: p.id === firstPreview }]}
+                href={live ? `/work/${p.id}/` : undefined}
+                data-pv={p.data.preview ? p.id : undefined}
+              >
+                <span class="yr mono">{p.data.year}</span>
+                <span class="t">
+                  {p.data.title}
+                  <small>{p.data.outcome}</small>
+                </span>
+                <span class="tp mono">{live ? p.data.type : 'Coming soon'}</span>
+              </Tag>
+            </li>
+          );
+        })
+      }
+    </ul>
+
     {
-      projects.map((p) => {
-        const live = p.data.status === 'live';
-        const Tag = live ? 'a' : 'div';
-        return (
-          <li>
-            <Tag class:list={['item', { soon: !live }]} href={live ? `/work/${p.id}/` : undefined}>
-              <span class="yr mono">{p.data.year}</span>
-              <span class="t">
-                {p.data.title}
-                <small>{p.data.outcome}</small>
-              </span>
-              <span class="tp mono">{live ? p.data.type : 'Coming soon'}</span>
-            </Tag>
-          </li>
-        );
-      })
+      withPreview.length > 0 && (
+        <div class="panel" aria-hidden="true">
+          {withPreview.map((p) => {
+            const preview = p.data.preview!;
+            const Preview = PREVIEWS[preview.kind];
+            return (
+              <figure class:list={['pv', { show: p.id === firstPreview }]} data-pv={p.id}>
+                <span class="pv-label eyebrow">{p.data.title}</span>
+                <div class="pv-art">
+                  <Preview />
+                </div>
+                <figcaption>{preview.caption}</figcaption>
+              </figure>
+            );
+          })}
+          <span class="progress" />
+        </div>
+      )
     }
-  </ul>
+  </div>
 </section>
 
 <style>
@@ -54,8 +100,22 @@ const liveCount = projects.filter((p) => p.data.status === 'live').length;
   h2 {
     font-size: var(--t-xl);
   }
+  .layout {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: var(--s-5);
+  }
+  @media (min-width: 900px) {
+    .layout.has-preview {
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: var(--s-6);
+      align-items: start;
+    }
+  }
+
+  /* The list */
   .list {
-    margin: var(--s-5) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
     border-top: 1px solid var(--line);
@@ -74,7 +134,8 @@ const liveCount = projects.filter((p) => p.data.status === 'live').length;
       padding var(--dur-slow) var(--ease-out);
   }
   a.item:hover,
-  a.item:focus-visible {
+  a.item:focus-visible,
+  .item.active {
     color: var(--fg);
     padding-left: var(--s-3);
   }
@@ -104,6 +165,9 @@ const liveCount = projects.filter((p) => p.data.status === 'live').length;
   .soon .t {
     color: var(--muted);
   }
+  .soon.active .t {
+    color: var(--fg);
+  }
   @media (max-width: 560px) {
     .item {
       grid-template-columns: minmax(0, 1fr) auto;
@@ -112,4 +176,154 @@ const liveCount = projects.filter((p) => p.data.status === 'live').length;
       grid-column: 1 / -1;
     }
   }
+
+  /* The preview panel */
+  .panel {
+    position: relative;
+    display: grid;
+    min-height: 300px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+  @media (min-width: 900px) {
+    .panel {
+      position: sticky;
+      top: var(--s-5);
+    }
+  }
+  /* On narrow screens the preview sits above the list, so there's motion near the top */
+  @media (max-width: 899px) {
+    .panel {
+      order: -1;
+      min-height: 280px;
+    }
+  }
+  .pv {
+    display: none;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--s-4);
+    margin: 0;
+    padding: var(--s-5);
+  }
+  .pv.show {
+    display: grid;
+    animation: pv-in var(--dur-slow) var(--ease-out);
+  }
+  .pv-label {
+    font-size: 0.68rem;
+  }
+  .pv-art {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+  }
+  figcaption {
+    max-width: 34ch;
+    margin-inline: auto;
+    font-size: var(--t-sm);
+    color: var(--muted);
+    text-align: center;
+  }
+  /* A thin line along the bottom shows when the next project will appear */
+  .progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 100%;
+    background: var(--dim);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .panel[data-cycling] .progress {
+    animation: progress var(--pv-cycle, 7s) linear;
+  }
+  @keyframes pv-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pv.show,
+    .panel[data-cycling] .progress {
+      animation: none;
+    }
+  }
 </style>
+
+<script>
+  /** How long each project's preview stays before the panel moves on (ms). */
+  const CYCLE_MS = 7000;
+
+  document.querySelectorAll<HTMLElement>('[data-project-index]').forEach((root) => {
+    const panel = root.querySelector<HTMLElement>('.panel');
+    if (!panel) return;
+    const items = [...root.querySelectorAll<HTMLElement>('.item[data-pv]')];
+    const previews = [...panel.querySelectorAll<HTMLElement>('.pv')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    panel.style.setProperty('--pv-cycle', `${CYCLE_MS}ms`);
+
+    let current = 0;
+    let timer = 0;
+    let paused = false;
+    let visible = false;
+
+    function show(index: number) {
+      current = index;
+      const id = items[index]?.dataset['pv'];
+      items.forEach((it, i) => it.classList.toggle('active', i === index));
+      previews.forEach((pv) => pv.classList.toggle('show', pv.dataset['pv'] === id));
+    }
+
+    function stop() {
+      window.clearTimeout(timer);
+      timer = 0;
+      delete panel!.dataset['cycling'];
+    }
+
+    function schedule() {
+      stop();
+      if (paused || !visible || reduce.matches || items.length < 2) return;
+      // Restart the progress line in step with the timer.
+      void panel!.offsetWidth;
+      panel!.dataset['cycling'] = '';
+      timer = window.setTimeout(() => {
+        show((current + 1) % items.length);
+        schedule();
+      }, CYCLE_MS);
+    }
+
+    items.forEach((it, i) => {
+      const pick = () => {
+        paused = true;
+        stop();
+        if (i !== current) show(i);
+      };
+      it.addEventListener('pointerenter', pick);
+      it.addEventListener('focus', pick);
+    });
+
+    const list = root.querySelector('.list')!;
+    const resume = () => {
+      paused = false;
+      schedule();
+    };
+    list.addEventListener('pointerleave', resume);
+    list.addEventListener('focusout', (e) => {
+      if (!list.contains((e as FocusEvent).relatedTarget as Node | null)) resume();
+    });
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+      if (visible) schedule();
+      else stop();
+    }).observe(panel);
+  });
+</script>
