@@ -1,0 +1,403 @@
+---
+/**
+ * AttentionDemo: "See it work" for the translation page. Real attention
+ * weights from Ben's Bi-LSTM (src/data/translation/attention.json, exported
+ * from the model; no code or model files are published).
+ *
+ * Pick a sentence and press Translate. The German is written one word at a
+ * time: each word becomes a row of the grid, and each square in that row
+ * shows how much the model looked at that English word while writing it
+ * (brighter = more). The English word it looked at most lights up, and the
+ * line under the grid says so in words. When the run ends, that line says
+ * what to notice in this sentence, and hovering or tapping any German word
+ * shows its row again.
+ *
+ * At rest: the English words and an empty grid. Every sentence's grid sits in
+ * the same grid cell, so the box is always the size of the largest one and
+ * never jumps. Without JavaScript the finished grids show. Reduced motion:
+ * the rows appear all at once.
+ */
+import data from '@data/translation/attention.json';
+
+interface Sentence {
+  id: string;
+  /** The phrase the sentence shows off, for its picker button. */
+  label: string;
+  /** One plain line shown when the run ends: what to notice. */
+  insight: string;
+  en: string[];
+  de: string[];
+  /** w[i][j]: how much German word i looked at English word j (each row sums to 1). */
+  w: number[][];
+}
+const sentences = data.sentences as Sentence[];
+/** Brightness of a square: a gentle curve so weaker links stay visible. */
+const shade = (x: number) => (0.06 + 0.94 * Math.pow(x, 0.7)).toFixed(2);
+const top = (row: number[]) => row.indexOf(Math.max(...row));
+---
+
+<section class="attn" data-attn aria-label="Attention demo">
+  <div class="bar">
+    <div class="pick" role="radiogroup" aria-label="Sentence">
+      {
+        sentences.map((s, k) => (
+          <button type="button" role="radio" class="chip" aria-checked={k === 0 ? 'true' : 'false'} data-pick={k}>
+            {s.label}
+          </button>
+        ))
+      }
+    </div>
+    <button type="button" class="go" data-go>
+      <span aria-hidden="true">▶</span> <span data-go-label>Translate</span>
+    </button>
+  </div>
+
+  <div class="stack">
+    {
+      sentences.map((s, k) => (
+        <div class="sent" data-sent={k} data-state="done" hidden={k !== 0}>
+          <p class="io in">
+            <span class="eyebrow">English in</span>
+            <span class="en">{s.en.join(' ')}.</span>
+          </p>
+
+          <div
+            class="grid mono"
+            style={`--cols:${s.en.length}`}
+            role="img"
+            aria-label={`Attention grid. ${s.de.map((d, i) => `For “${d}” it looked most at “${s.en[top(s.w[i]!)]}”.`).join(' ')}`}
+          >
+            <span class="corner" aria-hidden="true" />
+            {s.en.map((e, j) => (
+              <span class="col" data-col={j} aria-hidden="true">
+                {e}
+              </span>
+            ))}
+            {s.de.map((d, i) => (
+              <>
+                <span class="row" data-row={i} data-top={top(s.w[i]!)} aria-hidden="true">
+                  {d}
+                </span>
+                {s.w[i]!.map((x, j) => (
+                  <span class="c" data-r={i} data-c={j} style={`--a:${shade(x)}`} data-pct={Math.round(x * 100)} aria-hidden="true" />
+                ))}
+              </>
+            ))}
+          </div>
+
+          <p class="io out">
+            <span class="eyebrow">German out</span>
+            <span class="de" lang="de">
+              {s.de.map((d, i) => (
+                <span class="dw" data-dw={i}>
+                  {d}{' '}
+                </span>
+              ))}
+            </span>
+          </p>
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="read" data-read aria-live="polite">Brighter square = the model looked at that English word more.</p>
+</section>
+
+<script>
+  import attn from '@data/translation/attention.json';
+
+  const STEP_MS = 650;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-attn]')) {
+    const sents = [...root.querySelectorAll<HTMLElement>('[data-sent]')];
+    const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const label = root.querySelector<HTMLElement>('[data-go-label]')!;
+    const read = root.querySelector<HTMLElement>('[data-read]')!;
+    const rest = read.textContent ?? '';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let timer = 0;
+
+    const data = () => attn.sentences[current]!;
+    const sent = () => sents[current]!;
+
+    /** Light row i: its squares, its German word, and the English word it looked at most. */
+    const focus = (i: number | null) => {
+      const s = sent();
+      s.querySelectorAll('.on, .hot').forEach((el) => el.classList.remove('on', 'hot'));
+      if (i === null) {
+        read.textContent = rest;
+        return;
+      }
+      const row = s.querySelector<HTMLElement>(`[data-row="${i}"]`)!;
+      const j = Number(row.dataset['top']);
+      row.classList.add('on');
+      s.querySelector(`[data-col="${j}"]`)!.classList.add('on');
+      s.querySelector(`[data-r="${i}"][data-c="${j}"]`)!.classList.add('hot');
+      const d = data();
+      read.innerHTML = '';
+      read.append('Writing ', strong(d.de[i]!), ', it looked most at ', strong(d.en[j]!), ` (${Math.round(d.w[i]![j]! * 100)}%).`);
+    };
+    const strong = (t: string) => {
+      const b = document.createElement('strong');
+      b.textContent = `“${t}”`;
+      return b;
+    };
+
+    const show = (n: number) => {
+      // Rows 0..n-1 written; the rest waiting
+      const s = sent();
+      s.querySelectorAll<HTMLElement>('[data-row], [data-r], [data-dw]').forEach((el) => {
+        const i = Number(el.dataset['row'] ?? el.dataset['r'] ?? el.dataset['dw']);
+        el.classList.toggle('written', i < n);
+      });
+    };
+
+    const finish = () => {
+      window.clearTimeout(timer);
+      show(Infinity);
+      sent().dataset['state'] = 'done';
+      focus(null);
+      read.textContent = data().insight;
+      label.textContent = 'Translate again';
+    };
+
+    const reset = () => {
+      window.clearTimeout(timer);
+      sent().dataset['state'] = 'ready';
+      show(0);
+      focus(null);
+      label.textContent = 'Translate';
+    };
+
+    const play = () => {
+      reset();
+      const s = sent();
+      s.dataset['state'] = 'playing';
+      if (reduced) return finish();
+      const rows = data().de.length;
+      let i = 0;
+      const step = () => {
+        if (i >= rows) {
+          timer = window.setTimeout(finish, STEP_MS);
+          return;
+        }
+        show(i + 1);
+        focus(i);
+        i += 1;
+        timer = window.setTimeout(step, STEP_MS);
+      };
+      step();
+    };
+
+    const pick = (k: number) => {
+      window.clearTimeout(timer);
+      focus(null);
+      current = k;
+      picks.forEach((p, n) => p.setAttribute('aria-checked', String(n === k)));
+      sents.forEach((s, n) => (s.hidden = n !== k));
+      reset();
+    };
+
+    // Explore the finished grid: hover or tap a German word or its squares
+    for (const s of sents) {
+      s.addEventListener('pointerover', (e) => {
+        if (s.dataset['state'] !== 'done') return;
+        const t = (e.target as HTMLElement).closest<HTMLElement>('[data-row], [data-r]');
+        if (t) focus(Number(t.dataset['row'] ?? t.dataset['r']));
+      });
+      s.addEventListener('pointerleave', () => {
+        if (s.dataset['state'] !== 'done') return;
+        s.querySelectorAll('.on, .hot').forEach((el) => el.classList.remove('on', 'hot'));
+        read.textContent = data().insight;
+      });
+    }
+
+    picks.forEach((p, k) => p.addEventListener('click', () => pick(k)));
+    root.querySelector('[data-go]')!.addEventListener('click', play);
+    reset();
+  }
+</script>
+
+<style>
+  .attn {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  @media (min-width: 900px) {
+    .attn {
+      padding: var(--s-5);
+    }
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .chip {
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--t-sm);
+    cursor: pointer;
+    transition:
+      color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out);
+  }
+  .chip:hover {
+    color: var(--fg);
+  }
+  .chip[aria-checked='true'] {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 var(--s-5);
+    border: 1px solid var(--fg);
+    border-radius: var(--radius);
+    background: var(--fg);
+    color: var(--bg);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .go:hover {
+    background: transparent;
+    color: var(--fg);
+  }
+
+  /* Every sentence in one cell: the box is the size of the largest */
+  .stack {
+    display: grid;
+  }
+  .sent {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+  /* Wide screens: the grid on the left, the sentences beside it */
+  @media (min-width: 900px) {
+    .sent {
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-areas:
+        'grid in'
+        'grid out';
+      grid-template-rows: auto 1fr;
+      gap: var(--s-4) var(--s-7);
+    }
+    .in {
+      grid-area: in;
+    }
+    .out {
+      grid-area: out;
+      align-self: start;
+    }
+    .grid {
+      grid-area: grid;
+      align-self: start;
+    }
+  }
+  .sent[hidden] {
+    display: grid;
+    visibility: hidden;
+  }
+  .io {
+    display: grid;
+    gap: var(--s-1);
+    margin: 0;
+  }
+  .en,
+  .de {
+    font-size: var(--t-lg);
+  }
+  .en {
+    color: var(--muted);
+  }
+
+  /* The heatmap: a label column, then one column per English word */
+  .grid {
+    display: grid;
+    grid-template-columns: max-content repeat(var(--cols), minmax(0, 40px));
+    gap: 3px;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .col {
+    justify-self: center;
+    align-self: end;
+    padding-bottom: var(--s-1);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .row {
+    padding-right: var(--s-2);
+    text-align: right;
+    white-space: nowrap;
+    cursor: default;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .col.on,
+  .row.on {
+    color: var(--fg);
+  }
+  .c {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background: var(--fg);
+    opacity: var(--a);
+    transition: opacity var(--dur) var(--ease-out);
+  }
+  .c.hot {
+    outline: 1px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  /* Before the run: rows wait empty (the space is kept) */
+  [data-state='ready'] .row,
+  [data-state='playing'] .row:not(.written) {
+    visibility: hidden;
+  }
+  [data-state='ready'] .c,
+  [data-state='playing'] .c:not(.written) {
+    opacity: 0.04;
+  }
+  [data-state='ready'] .dw,
+  [data-state='playing'] .dw:not(.written) {
+    visibility: hidden;
+  }
+  .read {
+    min-height: 1.6em;
+    margin: 0;
+    color: var(--muted);
+  }
+  .read :global(strong) {
+    font-weight: 500;
+    color: var(--fg);
+  }
+</style>

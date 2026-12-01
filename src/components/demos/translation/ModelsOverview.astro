@@ -1,0 +1,272 @@
+---
+/**
+ * ModelsOverview: the whole translation project at a glance. Two models of
+ * about the same size, trained on the same data. Each lane says, in plain words, how that model reads, with a tiny
+ * diagram of it for engineers, and ends in its test score as a bar.
+ *
+ * Diagrams: the Bi-LSTM reads every English word (both directions) before it
+ * writes, then each German word looks back at the English. The decoder-only
+ * Transformer reads and writes one stream, each word seeing only the words
+ * before it.
+ *
+ * Rests on its finished state. Plays once when it first scrolls into view
+ * (the bars grow, the diagrams light up in reading order), and again on hover.
+ * Reduced motion: no animation. Lanes stack on phones.
+ */
+import { MODELS, BLEU_MAX } from '@data/translation/results';
+---
+
+<figure
+  class="overview"
+  data-models
+  aria-label={`Two translation models of about the same size. ${MODELS.map((m) => `${m.name}: ${m.how}; test score ${m.bleu} BLEU.`).join(' ')}`}
+>
+  <ol class="lanes" aria-hidden="true">
+    {
+      MODELS.map((m, lane) => (
+        <li class:list={['lane', { win: m.win }]} style={`--lane:${lane}`}>
+          <div class="who">
+            <p class="name">
+              {m.name}
+              {m.win && <span class="badge mono">Winner</span>}
+            </p>
+            <p class="how">{m.how}</p>
+            <p class="spec mono">{m.spec}</p>
+          </div>
+
+          <svg class="diagram" viewBox="0 0 160 64" role="presentation">
+            {m.id === 'lstm' ? (
+              <>
+                {/* English row, read both ways */}
+                <path class="rail" d="M14 14H146" />
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <circle class="en" cx={14 + i * 26.4} cy="14" r="5" style={`--k:${i}`} />
+                ))}
+                <path class="arrow" d="M140 6l6 -0M146 6l-5 -3M146 6l-5 3" />
+                <path class="arrow" d="M20 22l-6 0M14 22l5 -3M14 22l5 3" />
+                {/* German row: each word looks back at the English */}
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <>
+                    <path class="look" d={`M${22 + i * 29} 50L${14 + Math.min(5, i + (i > 2 ? 1 : 0)) * 26.4} 19`} style={`--k:${6 + i}`} />
+                    <circle class="de" cx={22 + i * 29} cy="50" r="5" style={`--k:${6 + i}`} />
+                  </>
+                ))}
+              </>
+            ) : (
+              <>
+                {/* One stream: English then German, each only sees what came before */}
+                <path class="rail" d="M10 40H150" />
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+                  <circle class={i < 5 ? 'en' : 'de'} cx={10 + i * 15.5} cy="40" r="5" style={`--k:${i}`} />
+                ))}
+                {[5, 6, 7, 8, 9].map((i) => (
+                  <path class="look" d={`M${10 + i * 15.5} 34Q${10 + i * 15.5 - i * 7.75} ${12 - i} ${10} 34`} style={`--k:${i}`} />
+                ))}
+              </>
+            )}
+          </svg>
+
+          <div class="score">
+            <span class="bar"><span class="fill" style={`--w:${(m.bleu / BLEU_MAX) * 100}%`} /></span>
+            <span class="value mono">
+              <strong>{m.bleu.toFixed(1)}</strong> BLEU
+            </span>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <figcaption class="mono">
+    BLEU: how closely the German matches a human translation, out of 100. Both trained on the same 29,000 sentence pairs.
+  </figcaption>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-models]')) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    const play = () => {
+      if (fig.classList.contains('play')) return;
+      fig.classList.add('play');
+      window.setTimeout(() => fig.classList.remove('play'), 2600);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          play();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(fig);
+    fig.addEventListener('pointerenter', play);
+  }
+</script>
+
+<style>
+  .overview {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  @media (min-width: 900px) {
+    .overview {
+      padding: var(--s-5);
+    }
+  }
+  .lanes {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lane {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+  @media (min-width: 760px) {
+    .lane {
+      grid-template-columns: minmax(0, 1.3fr) 160px minmax(0, 1fr);
+      align-items: center;
+      gap: var(--s-5);
+    }
+  }
+  .lane p {
+    margin: 0;
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--t-xl);
+    font-weight: 500;
+  }
+  .badge {
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--t-xs);
+    font-weight: 400;
+  }
+  .how {
+    margin-top: var(--s-1) !important;
+    color: var(--muted);
+  }
+  .spec {
+    margin-top: var(--s-1) !important;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+
+  /* The tiny model diagrams */
+  .diagram {
+    width: 160px;
+    height: 64px;
+    overflow: visible;
+  }
+  .rail {
+    stroke: var(--line);
+    stroke-width: 1;
+    fill: none;
+  }
+  .arrow {
+    stroke: var(--dim);
+    stroke-width: 1.2;
+    fill: none;
+    stroke-linecap: round;
+  }
+  .en {
+    fill: var(--muted);
+  }
+  .de {
+    fill: var(--fg);
+  }
+  .look {
+    stroke: var(--dim);
+    stroke-width: 1.3;
+    fill: none;
+  }
+  :global(.play) .en,
+  :global(.play) .de {
+    animation: dot-on 0.5s var(--ease-out) both;
+    animation-delay: calc(var(--k) * 110ms);
+  }
+  :global(.play) .look {
+    animation: look-on 0.6s var(--ease-out) both;
+    animation-delay: calc(var(--k) * 110ms);
+  }
+  @keyframes dot-on {
+    0% { opacity: 0.15; }
+    50% { opacity: 1; r: 6.5; }
+    100% { opacity: 1; }
+  }
+  @keyframes look-on {
+    0% { opacity: 0; }
+    50% { opacity: 1; stroke: var(--fg); }
+    100% { opacity: 1; }
+  }
+
+  /* The score */
+  .score {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .bar {
+    height: 10px;
+    border-radius: var(--radius-pill);
+    background: var(--line);
+    overflow: hidden;
+  }
+  .fill {
+    display: block;
+    width: var(--w);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--muted);
+  }
+  .win .fill {
+    background: var(--fg);
+  }
+  :global(.play) .fill {
+    animation: grow 1.4s var(--ease-out) both;
+    animation-delay: calc(var(--lane) * 150ms + 300ms);
+  }
+  @keyframes grow {
+    from { width: 0; }
+  }
+  .value {
+    font-size: var(--t-sm);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .value strong {
+    font-size: var(--t-xl);
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  figcaption {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.play) :is(.en, .de, .look, .fill) {
+      animation: none;
+    }
+  }
+</style>

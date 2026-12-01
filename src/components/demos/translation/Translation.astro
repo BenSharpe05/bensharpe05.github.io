@@ -1,0 +1,46 @@
+---
+/**
+ * The translation project page's demos, in reading order:
+ *  1. ModelsOverview: the whole project at a glance (two models, one score each);
+ *  2. "See it work" (heading from the page): AttentionDemo, real attention
+ *     weights from the Bi-LSTM, written out word by word;
+ *  3. "What the score missed": ScoreMissed, one example from the error analysis.
+ * Results only: the coursework code and models stay private.
+ */
+import ModelsOverview from './ModelsOverview.astro';
+import AttentionDemo from './AttentionDemo.astro';
+import ScoreMissed from './ScoreMissed.astro';
+---
+
+<slot name="lead" />
+
+<ModelsOverview />
+
+<slot name="head" />
+
+<AttentionDemo />
+
+<div class="part">
+  <h2>What the score missed</h2>
+  <p>The score only counts words that match a human translation. It can’t tell a harmless change from a real mistake.</p>
+</div>
+
+<ScoreMissed />
+
+<style>
+  /* Same as the page's "See it work" heading: a rule, then the heading and one line */
+  .part {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-6);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    font-size: var(--t-2xl);
+  }
+  p {
+    max-width: var(--prose-max);
+    color: var(--muted);
+  }
+</style>

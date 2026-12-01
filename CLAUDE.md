@@ -66,7 +66,11 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   sample PO extracted field by field, and a clickable copy of the Loading Planner app drawn in the site's
   dark style (Ben found the light 1:1 copy jarring), which fills with the order once it is extracted
   (`src/data/collinson/sample.ts`; invented data only). `ConceptFlow` is the three-box
-  concept picture (Order Planner uses it).
+  concept picture (Order Planner uses it). The translation page (`demos/translation/`) has its own design too:
+  a two-lane overview (Bi-LSTM vs Transformer, each with its BLEU bar), "See it work" = an attention
+  heatmap written word by word from real weights (`src/data/translation/attention.json`, exported
+  from a retrain of Ben's x-large Bi-LSTM; the export holds only words and weights), and "What the
+  score missed" (one example from the error analysis; results in `src/data/translation/results.ts`).
 - `src/pages/design.astro`: `/design/` reference page showing every token and component
   (noindex, unlinked). Update it when the design system changes.
 
