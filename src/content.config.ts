@@ -10,7 +10,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
     /** Short name shown in the index, e.g. "Order Planner agent". */
     title: z.string(),
@@ -28,6 +28,24 @@ const projects = defineCollection({
     /** Optional headline number, e.g. { value: "~10 hrs", label: "saved a week" }. */
     stat: z.object({ value: z.string(), label: z.string() }).optional(),
     tags: z.array(z.string()).default([]),
+    /** Project page: a short paragraph under the title setting the scene. */
+    intro: z.string().optional(),
+    /** Project page: the facts strip under the intro, e.g. { label: "Built in", value: "3 hours" }. */
+    facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+    /**
+     * Project page: the interactive demo shown first, picked by name from
+     * src/components/demos/ (see src/pages/work/[slug].astro).
+     */
+    demo: z
+      .object({
+        kind: z.enum(['agent-replay']),
+        title: z.string(),
+        /** One or two plain sentences above the demo saying what to do and what it is. */
+        caption: z.string(),
+      })
+      .optional(),
+    /** Project page: a small note at the very end, e.g. that the data is invented. */
+    note: z.string().optional(),
     /**
      * Optional animated preview shown beside the index on hover.
      * `kind` picks one of the components in src/components/previews/.

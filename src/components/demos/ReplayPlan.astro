@@ -1,0 +1,89 @@
+---
+/**
+ * ReplayPlan: a delivery plan from the Order Planner replay, kept short:
+ * one line per item, the checks that passed, and the total. Every figure
+ * comes from the prototype's plan checker (code), not from the AI model.
+ */
+import type { PlanSummary } from '@data/order-planner/runs';
+
+interface Props {
+  plan: PlanSummary;
+  /** Hide the per-item lines (used for options, where the total is what matters). */
+  compact?: boolean;
+}
+const { plan, compact = false } = Astro.props;
+---
+
+<div class="plan">
+  {
+    !compact && (
+      <ul class="lines">
+        {plan.rows.map((r) => (
+          <li>
+            <span class="item">
+              {r.qty} × {r.item}
+              <small>{r.detail}</small>
+            </span>
+            <span class="cost mono">{r.cost}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    plan.ticks.length > 0 && (
+      <ul class="ticks">
+        {plan.ticks.map((t) => (
+          <li class:list={{ bad: !t.ok }}>
+            <span aria-hidden="true">{t.ok ? '✓' : '✕'}</span> {t.text}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p class="total mono"><span>Total</span><span>{plan.total}</span></p>
+</div>
+
+<style>
+  .plan {
+    display: grid;
+    gap: var(--s-2);
+    font-size: var(--t-sm);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-1) 0;
+  }
+  .item small {
+    display: block;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .cost {
+    font-size: var(--t-xs);
+    padding-top: 2px;
+    white-space: nowrap;
+  }
+  .ticks {
+    display: grid;
+    gap: 2px;
+  }
+  .ticks .bad {
+    color: var(--muted);
+  }
+  .total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line);
+    font-size: var(--t-xs);
+    font-weight: 500;
+  }
+</style>

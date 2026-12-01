@@ -16,6 +16,7 @@
     "verify": "npm run check && npm run check:privacy && npm run build && npm run check:links"
   },
   "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "astro": "^7.4.13"

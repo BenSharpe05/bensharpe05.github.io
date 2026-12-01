@@ -1,0 +1,118 @@
+---
+/**
+ * Flow: a simple "how it works" diagram for project pages. Boxes in order,
+ * left to right on wide screens and top to bottom on phones, each tagged with
+ * who does that step (AI, code or a person), so the split of work is visible
+ * at a glance. Plain HTML, so it reads correctly to screen readers as a list.
+ */
+interface Step {
+  title: string;
+  text: string;
+  /** Who does this step. */
+  by: 'AI' | 'Code' | 'Person' | 'Input';
+}
+interface Props {
+  steps: Step[];
+  /** One line under the diagram: the point it makes. */
+  caption?: string;
+}
+const { steps, caption } = Astro.props;
+---
+
+<figure class="flow">
+  <ol style={`--n:${steps.length}`}>
+    {
+      steps.map((s) => (
+        <li class:list={['box', s.by.toLowerCase()]}>
+          <span class="by mono">{s.by}</span>
+          <strong>{s.title}</strong>
+          <span class="tx">{s.text}</span>
+        </li>
+      ))
+    }
+  </ol>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .flow {
+    margin: var(--s-2) 0;
+  }
+  ol {
+    display: grid;
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 900px) {
+    ol {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      gap: var(--s-5);
+    }
+  }
+  .box {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-1);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: var(--t-sm);
+  }
+  .box strong {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .tx {
+    color: var(--muted);
+  }
+  .by {
+    width: fit-content;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  /* The AI's steps are the solid ones: the eye finds them first */
+  .ai .by {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .person .by {
+    border-style: dashed;
+  }
+  /* Arrows between boxes */
+  .box:not(:last-child)::after {
+    content: '↓';
+    position: absolute;
+    left: 50%;
+    bottom: calc(-1 * var(--s-5));
+    transform: translateX(-50%);
+    line-height: var(--s-5);
+    color: var(--dim);
+  }
+  @media (min-width: 900px) {
+    .box:not(:last-child)::after {
+      content: '→';
+      left: auto;
+      right: calc(-1 * var(--s-5));
+      bottom: auto;
+      top: 50%;
+      width: var(--s-5);
+      transform: translateY(-50%);
+      text-align: center;
+    }
+  }
+  figcaption {
+    margin-top: var(--s-4);
+    font-size: var(--t-base);
+    color: var(--fg);
+  }
+</style>
