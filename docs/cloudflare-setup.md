@@ -33,7 +33,9 @@ Fill in the form like this. Anything not listed, leave as it is.
 | Project name | `bensharpe` (must be exactly this; it matches `wrangler.jsonc` in the code) |
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` (usually filled in already) |
-| Non-production branch deploy command | `npx wrangler versions upload` (under **Advanced settings**; usually filled in already) |
+| Enable preview builds | ticked (under **Advanced settings**; usually already on) |
+| Preview command | `npx wrangler preview` (usually filled in already) |
+| Protect with Cloudflare Access | leave unticked, so preview links open without a login |
 | Path / root directory | leave as `/` |
 
 Also under **Advanced settings**, add one **build variable**:
@@ -51,9 +53,9 @@ Click **Deploy**.
 ## 4. Check that preview builds are on
 
 1. Open your new **bensharpe** Worker, then **Settings → Build**.
-2. Under **Branch control**, make sure **Builds for non-production branches** is ticked.
-3. Under **Domains & Routes**, make sure the **workers.dev** address and **Preview URLs** are
-   enabled.
+2. Make sure preview builds are still enabled (this setting may be labelled **Enable preview
+   builds** or **Builds for non-production branches**).
+3. Under **Domains & Routes**, make sure the **workers.dev** address is enabled.
 
 ## 5. Tell Claude the address
 
