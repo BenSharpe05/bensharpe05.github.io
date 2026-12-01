@@ -28,6 +28,17 @@ const projects = defineCollection({
     /** Optional headline number, e.g. { value: "~10 hrs", label: "saved a week" }. */
     stat: z.object({ value: z.string(), label: z.string() }).optional(),
     tags: z.array(z.string()).default([]),
+    /**
+     * Optional animated preview shown beside the index on hover.
+     * `kind` picks one of the components in src/components/previews/.
+     */
+    preview: z
+      .object({
+        kind: z.enum(['po', 'agent-log', 'attention']),
+        /** One plain sentence under the preview saying what it shows. */
+        caption: z.string(),
+      })
+      .optional(),
   }),
 });
 

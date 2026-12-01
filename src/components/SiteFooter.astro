@@ -1,14 +1,38 @@
 ---
 /**
- * Footer on every page. Contact links and the web CV arrive in milestone 2.
+ * Footer on every page: a short invitation to get in touch, the contact
+ * links (email is assembled in the browser, see EmailLink) and the small print.
  */
+import EmailLink from './EmailLink.astro';
+import Button from './Button.astro';
+import { person } from '@data/profile';
+
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-  <div class="container inner">
-    <p class="mono muted">© {year} Ben Sharpe</p>
-    <p class="mono muted">Built with Astro · <a href="https://github.com/bensharpe05/bensharpe05.github.io">Source on GitHub</a></p>
+<footer class="site-footer" id="contact">
+  <div class="container">
+    <div class="invite">
+      <div class="text">
+        <p class="eyebrow">Contact</p>
+        <h2>Hiring for a graduate AI role? Let’s talk.</h2>
+        <p class="muted">I graduate in summer 2027 and I’m based in Edinburgh.</p>
+      </div>
+      <div class="actions">
+        <EmailLink class="btn-email" show="address">Email</EmailLink>
+        <Button href="/cv/" variant="ghost">View CV</Button>
+      </div>
+    </div>
+
+    <ul class="links mono" aria-label="Elsewhere">
+      <li><a href={person.linkedin} rel="me">LinkedIn</a></li>
+      <li><a href="/about/">About</a></li>
+    </ul>
+
+    <div class="small">
+      <p class="mono muted">© {year} Ben Sharpe · {person.location}</p>
+      <p class="mono muted">Built with Astro</p>
+    </div>
   </div>
 </footer>
 
@@ -17,19 +41,77 @@ const year = new Date().getFullYear();
     margin-top: var(--s-9);
     border-top: 1px solid var(--line);
   }
-  .inner {
+  .invite {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--s-5) var(--s-6);
+    padding-block: var(--s-7) var(--s-6);
+  }
+  .text {
+    display: grid;
+    gap: var(--s-2);
+  }
+  h2 {
+    font-size: var(--t-2xl);
+    letter-spacing: -0.01em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  /* The email link looks like the primary button */
+  .actions :global(.btn-email) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--fg);
+    border-radius: var(--radius);
+    background: var(--fg);
+    color: var(--bg);
+    font: 500 var(--t-sm) / 1.2 var(--f-mono);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition:
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .actions :global(.btn-email:hover) {
+    background: transparent;
+    color: var(--fg);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin: 0;
+    padding: var(--s-3) 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .links a:hover {
+    color: var(--fg);
+  }
+  .small {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--s-2) var(--s-5);
-    padding-block: var(--s-6);
+    padding-block: var(--s-4) var(--s-6);
     font-size: var(--t-xs);
-  }
-  a {
-    color: var(--muted);
-    transition: color var(--dur) var(--ease-out);
-  }
-  a:hover {
-    color: var(--fg);
   }
 </style>

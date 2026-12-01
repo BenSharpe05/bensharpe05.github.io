@@ -1,6 +1,7 @@
 ---
 /**
- * CursorGrid: a faint dot grid that brightens around the cursor.
+ * CursorGrid: a faint dot grid that reacts to the cursor: nearby dots brighten,
+ * grow a little and are pulled towards it, like iron filings to a magnet.
  *
  * Place it as the first child of an element with `position: relative`.
  * It fills that element, sits behind its content, and reacts to the pointer
@@ -15,7 +16,7 @@ interface Props {
   /** How far the cursor's glow reaches, in CSS pixels. */
   radius?: number;
 }
-const { spacing = 28, radius = 140 } = Astro.props;
+const { spacing = 28, radius = 180 } = Astro.props;
 ---
 
 <canvas
@@ -39,9 +40,11 @@ const { spacing = 28, radius = 140 } = Astro.props;
 </style>
 
 <script>
-  const BASE_ALPHA = 0.08;
-  const GLOW_ALPHA = 0.4;
-  const DOT = 0.9;
+  const BASE_ALPHA = 0.1;
+  const GLOW_ALPHA = 0.85; // extra brightness right under the cursor
+  const DOT = 0.9;          // dot radius at rest, in CSS pixels
+  const DOT_GROW = 1.1;     // extra radius right under the cursor
+  const PULL = 0.28;        // how far dots move towards the cursor (share of the distance)
 
   function setup(canvas: HTMLCanvasElement) {
     const host = canvas.parentElement;
@@ -49,8 +52,10 @@ const { spacing = 28, radius = 140 } = Astro.props;
     if (!host || !ctx) return;
 
     const spacing = Number(canvas.dataset['spacing']) || 28;
-    const radius = Number(canvas.dataset['radius']) || 140;
-    const colour = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#8b939e';
+    const radius = Number(canvas.dataset['radius']) || 180;
+    const css = getComputedStyle(document.documentElement);
+    const colour = css.getPropertyValue('--muted').trim() || '#8b939e';
+    const glowColour = css.getPropertyValue('--fg').trim() || '#eceef1';
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
@@ -83,13 +88,26 @@ const { spacing = 28, radius = 140 } = Astro.props;
       for (let y = offset; y < h; y += spacing) {
         for (let x = offset; x < w; x += spacing) {
           let a = BASE_ALPHA;
+          let r = DOT;
+          let lit = false;
+          let dx = x;
+          let dy = y;
           if (glow > 0.001) {
             const d = Math.hypot(x - pos.x, y - pos.y);
-            if (d < radius) a += (1 - d / radius) * GLOW_ALPHA * glow;
+            if (d < radius) {
+              // Strongest at the cursor, zero at the edge of the radius
+              const f = (1 - d / radius) * glow;
+              a += f * GLOW_ALPHA;
+              lit = f > 0.2; // dots near the cursor glow white, not grey
+              r += f * DOT_GROW;
+              dx += (pos.x - x) * PULL * f * f;
+              dy += (pos.y - y) * PULL * f * f;
+            }
           }
-          ctx!.globalAlpha = a;
+          ctx!.fillStyle = lit ? glowColour : colour;
+          ctx!.globalAlpha = Math.min(1, a);
           ctx!.beginPath();
-          ctx!.arc(x, y, DOT, 0, Math.PI * 2);
+          ctx!.arc(dx, dy, r, 0, Math.PI * 2);
           ctx!.fill();
         }
       }

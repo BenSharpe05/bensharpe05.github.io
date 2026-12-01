@@ -1,0 +1,64 @@
+---
+/**
+ * AgentLogPreview: the Order Planner agent's steps appearing one by one,
+ * as in a real recorded run (tool names match the project). At rest it shows
+ * the whole log; when the panel gets the `play` class it plays through once.
+ */
+const steps = [
+  { icon: '›', text: "Reading the customer's email", kind: 'think' },
+  { icon: '⌕', text: 'search_catalog("heavy duty water pump")', kind: 'tool' },
+  { icon: '⌕', text: 'get_stock_and_delivery(PUMP-PETROL)', kind: 'tool' },
+  { icon: '⌕', text: 'get_stock_and_delivery(CEMENT-RAPID)', kind: 'tool' },
+  { icon: '›', text: 'Split across branch and warehouse to make 8am', kind: 'think' },
+  { icon: '✓', text: 'validate_plan: all checks pass', kind: 'tool' },
+  { icon: '✓', text: 'Plan ready for a colleague to approve', kind: 'done' },
+];
+---
+
+<ol class="log mono">
+  {
+    steps.map((s, i) => (
+      <li class={s.kind} style={`--i:${i}`}>
+        <span class="ic">{s.icon}</span>
+        <span class="tx">{s.text}</span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .log {
+    --step: 0.45s;
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    max-width: 400px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.75rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: var(--s-2);
+    color: var(--muted);
+  }
+  :global(.play) li {
+    animation: line-in 0.35s var(--ease-out) both;
+    animation-delay: calc(var(--i) * var(--step));
+  }
+  .tx {
+    overflow-wrap: anywhere;
+  }
+  .tool .tx,
+  .done {
+    color: var(--fg);
+  }
+  @keyframes line-in {
+    from { opacity: 0; transform: translateY(4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.play) li { animation: none; }
+  }
+</style>

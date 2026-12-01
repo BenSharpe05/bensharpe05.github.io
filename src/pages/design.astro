@@ -8,6 +8,10 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import CursorGrid from '@components/CursorGrid.astro';
 import Button from '@components/Button.astro';
 import Chip from '@components/Chip.astro';
+import Timeline from '@components/Timeline.astro';
+import PoPreview from '@components/previews/PoPreview.astro';
+import AgentLogPreview from '@components/previews/AgentLogPreview.astro';
+import AttentionPreview from '@components/previews/AttentionPreview.astro';
 
 const colours = [
   { name: '--bg', hex: '#0c0e11', use: 'Page background' },
@@ -146,6 +150,30 @@ const spaces = ['--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7', '
       </div>
     </section>
 
+    <section aria-labelledby="pv">
+      <h2 id="pv" class="eyebrow">Project previews</h2>
+      <p class="muted">
+        Shown beside the Work index. Pick one per project with <code>preview.kind</code> in its
+        Markdown file. Data is invented. With reduced motion each shows its finished state.
+      </p>
+      <div class="row previews">
+        <div class="panel" aria-hidden="true"><PoPreview /></div>
+        <div class="panel" aria-hidden="true"><AgentLogPreview /></div>
+        <div class="panel" aria-hidden="true"><AttentionPreview /></div>
+      </div>
+      <Timeline
+        entries={[
+          {
+            name: 'Example Ltd',
+            detail: 'Timeline entry',
+            place: 'Edinburgh',
+            when: '2025–2026',
+            points: ['Used for every section of the CV page.'],
+          },
+        ]}
+      />
+    </section>
+
     <section aria-labelledby="m">
       <h2 id="m" class="eyebrow">Motion rules</h2>
       <ul class="rules">
@@ -247,6 +275,15 @@ const spaces = ['--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7', '
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
+  }
+  .previews {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+  .previews .panel {
+    place-items: center;
+    min-height: 240px;
+    background: var(--bg);
   }
   .panel.raise {
     background: var(--raise);

@@ -1,0 +1,37 @@
+---
+/**
+ * EmailLink: shows Ben's email address without putting it in the HTML.
+ *
+ * The address is stored encoded in src/data/profile.ts and only assembled in
+ * the browser, which stops simple scraping bots from harvesting it. Until the
+ * script runs (or without JavaScript) the link points to the LinkedIn profile.
+ *
+ * `show="address"` displays the address itself; `show="label"` keeps the slot text.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { person } from '@data/profile';
+
+interface Props extends HTMLAttributes<'a'> {
+  show?: 'address' | 'label';
+}
+const { show = 'label', class: className, ...rest } = Astro.props;
+---
+
+<a
+  href={person.linkedin}
+  class:list={['email-link', className]}
+  data-email={person.emailEncoded}
+  data-show={show}
+  {...rest}><slot>Email</slot></a
+>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('a[data-email]').forEach((a) => {
+    const address = atob(a.dataset['email'] ?? '')
+      .split('')
+      .reverse()
+      .join('');
+    a.href = `mailto:${address}`;
+    if (a.dataset['show'] === 'address') a.textContent = address;
+  });
+</script>

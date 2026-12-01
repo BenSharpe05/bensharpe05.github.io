@@ -1,7 +1,10 @@
 ---
 const path = Astro.url.pathname;
-// About arrives in milestone 2; add it here when its page exists.
-const links = [{ href: '/#work', label: 'Work' }];
+const links = [
+  { href: '/#work', label: 'Work' },
+  { href: '/about/', label: 'About' },
+  { href: '/cv/', label: 'CV' },
+];
 ---
 
 <header class="site-header">
@@ -43,12 +46,15 @@ const links = [{ href: '/#work', label: 'Work' }];
   }
   ul {
     display: flex;
-    gap: var(--s-5);
+    gap: var(--s-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
   nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px; /* comfortable tap target */
     font-family: var(--f-mono);
     font-size: var(--t-xs);
     letter-spacing: var(--tracking-label);
