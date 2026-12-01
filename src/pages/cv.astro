@@ -1,114 +1,74 @@
 ---
 /**
- * Web CV: Ben's CV shown as a white A4-style sheet, laid out like his PDF CV
- * and worded the same (no phone number). The text lives in src/data/profile.ts.
- * "Download PDF" opens the browser's print dialog, which prints just the sheet.
+ * Web CV: Ben's CV, worded like his PDF CV (no phone number), in the site's
+ * dark timeline style. The text lives in src/data/profile.ts.
+ * "Download PDF" opens the browser's print dialog; print styles give black on white.
  */
 import BaseLayout from '@layouts/BaseLayout.astro';
 import EmailLink from '@components/EmailLink.astro';
-import {
-  person,
-  summary,
-  education,
-  experience,
-  projects,
-  skills,
-  interests,
-  type Entry,
-} from '@data/profile';
-
-const sections: { id: string; title: string; entries: Entry[] }[] = [
-  { id: 'cv-edu', title: 'Education', entries: education },
-  { id: 'cv-exp', title: 'Work experience', entries: experience },
-  { id: 'cv-proj', title: 'Projects', entries: projects },
-];
+import Chip from '@components/Chip.astro';
+import Timeline from '@components/Timeline.astro';
+import { person, summary, education, experience, projects, skills, interests } from '@data/profile';
 ---
 
 <BaseLayout title="CV" description="CV of Ben Sharpe, AI Engineer in Edinburgh.">
-  <div class="container wrap">
-    <div class="toolbar no-print">
-      <p class="eyebrow">Curriculum vitae</p>
-      <button type="button" class="print" data-print>Download PDF</button>
-    </div>
-
-    <article class="sheet" aria-label="CV">
-      <header class="top">
+  <article class="container cv">
+    <header class="top">
+      <div class="title">
+        <p class="eyebrow">Curriculum vitae</p>
         <h1>{person.name}</h1>
         <p class="contact">
           <span>{person.location}</span>
-          <span class="sep" aria-hidden="true">|</span>
           <EmailLink show="address">Email</EmailLink>
-          <span class="sep" aria-hidden="true">|</span>
           <a href={person.linkedin}>linkedin.com/in/bensharpe05</a>
         </p>
-      </header>
+      </div>
+      <button type="button" class="print no-print" data-print>Download PDF</button>
+    </header>
 
-      <section aria-labelledby="cv-summary">
-        <h2 id="cv-summary">Summary</h2>
-        <p>{summary}</p>
-      </section>
+    <section aria-labelledby="cv-summary">
+      <h2 id="cv-summary">Summary</h2>
+      <p class="summary">{summary}</p>
+    </section>
 
-      {
-        sections.map((s) => (
-          <>
-            <section aria-labelledby={s.id}>
-              <h2 id={s.id}>{s.title}</h2>
-              {s.entries.map((e) => (
-                <div class="entry">
-                  <div class="line">
-                    <p class="what">
-                      <strong>{e.name}</strong> <span class="sep">|</span> <em>{e.detail}</em>
-                    </p>
-                    {e.when && (
-                      <p class="where">
-                        <em>{e.place}</em> <span class="sep">|</span> <strong>{e.when}</strong>
-                      </p>
-                    )}
-                  </div>
-                  <ul>
-                    {e.points.map((pt) => (
-                      <li>{pt}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </section>
-          </>
-        ))
-      }
+    <section aria-labelledby="cv-edu">
+      <h2 id="cv-edu">Education</h2>
+      <Timeline entries={education} />
+    </section>
 
-      <section aria-labelledby="cv-skills">
-        <h2 id="cv-skills">Skills</h2>
-        <ul class="skills">
-          {
-            skills.map((g) => (
-              <li>
-                <strong>{g.label}</strong> <span class="sep">|</span> {g.items.join(', ')}.
-              </li>
-            ))
-          }
-        </ul>
-      </section>
+    <section aria-labelledby="cv-exp">
+      <h2 id="cv-exp">Work experience</h2>
+      <Timeline entries={experience} />
+    </section>
 
-      <section aria-labelledby="cv-int">
-        <h2 id="cv-int">Clubs and interests</h2>
+    <section aria-labelledby="cv-proj">
+      <h2 id="cv-proj">Projects</h2>
+      <Timeline entries={projects} />
+    </section>
+
+    <section aria-labelledby="cv-skills">
+      <h2 id="cv-skills">Skills</h2>
+      <dl class="skills">
         {
-          interests.map((e) => (
-            <div class="entry">
-              <p class="what">
-                <strong>{e.name}</strong> <span class="sep">|</span> <em>{e.detail}</em>
-              </p>
-              <ul>
-                {e.points.map((pt) => (
-                  <li>{pt}</li>
+          skills.map((g) => (
+            <div>
+              <dt class="eyebrow">{g.label}</dt>
+              <dd>
+                {g.items.map((s) => (
+                  <Chip>{s}</Chip>
                 ))}
-              </ul>
+              </dd>
             </div>
           ))
         }
-      </section>
-    </article>
-  </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="cv-int">
+      <h2 id="cv-int">Clubs and interests</h2>
+      <Timeline entries={interests} />
+    </section>
+  </article>
 </BaseLayout>
 
 <script>
@@ -116,18 +76,46 @@ const sections: { id: string; title: string; entries: Entry[] }[] = [
 </script>
 
 <style>
-  .wrap {
+  .cv {
     display: grid;
-    gap: var(--s-5);
-    max-width: calc(860px + 2 * var(--gutter));
-    padding-top: var(--s-7);
+    gap: var(--s-7);
+    padding-top: var(--s-8);
   }
-  .toolbar {
+  .top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: end;
+    gap: var(--s-4);
+  }
+  .title {
+    display: grid;
+    gap: var(--s-2);
+  }
+  h1 {
+    font-size: var(--t-3xl);
+    letter-spacing: var(--tracking-tight);
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .contact > * {
+    display: inline-flex;
     align-items: center;
-    gap: var(--s-3);
+    min-height: 44px;
+  }
+  .contact a {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .contact a:hover {
+    color: var(--fg);
   }
   .print {
     min-height: 44px;
@@ -146,114 +134,70 @@ const sections: { id: string; title: string; entries: Entry[] }[] = [
     background: transparent;
     color: var(--fg);
   }
-
-  /* The sheet: a white page, laid out like the PDF CV */
-  .sheet {
-    display: grid;
-    gap: 14px;
-    padding: clamp(20px, 6vw, 56px) clamp(18px, 6vw, 60px);
-    border-radius: var(--radius-sm);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 0.875rem;
-    line-height: 1.4;
-    box-shadow: 0 24px 60px -20px #000;
-  }
-  .top {
-    display: grid;
-    gap: 2px;
-    text-align: center;
-  }
-  h1 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-  .contact {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0 var(--s-2);
-  }
-  .contact a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--ink);
-    overflow-wrap: anywhere;
-  }
   section {
     display: grid;
-    gap: 4px;
+    gap: var(--s-5);
   }
   h2 {
-    padding-block: 3px;
-    border-block: 1px solid var(--paper-line);
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    font-size: var(--t-2xl);
   }
-  .entry {
-    display: grid;
-    gap: 2px;
-  }
-  .line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 var(--s-4);
-  }
-  strong {
-    font-weight: 600;
-  }
-  .sep {
-    color: var(--ink-muted);
-  }
-  ul {
-    margin: 0;
-    padding-left: 2.6em;
+  .summary {
+    max-width: var(--prose-max);
+    font-size: var(--t-lg);
+    color: var(--muted);
   }
   .skills {
-    padding-left: 0;
-    list-style: none;
+    display: grid;
+    gap: var(--s-5);
+    margin: 0;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: var(--s-2) var(--s-5);
+    align-items: baseline;
+  }
+  .skills dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .skills div {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
-  /* Phones: contact details stack, bullets indent less */
-  @media (max-width: 560px) {
-    .contact {
-      flex-direction: column;
-    }
-    .contact .sep {
-      display: none;
-    }
-    ul {
-      padding-left: 1.3em;
-    }
-  }
-
+  /* Paper: compact, black on white */
   @media print {
-    .wrap {
-      max-width: none;
-      padding: 0;
-    }
-    .sheet {
+    .cv {
       gap: 8px;
-      padding: 0;
-      box-shadow: none;
       font-size: 9.5pt;
-      line-height: 1.3;
+      padding: 0;
+      max-width: none;
     }
-    .contact a {
-      min-height: 0;
+    h1 {
+      font-size: 22pt;
+    }
+    h2 {
+      font-size: 12pt;
+      break-after: avoid;
+    }
+    .skills div {
+      grid-template-columns: 120px minmax(0, 1fr);
     }
     section {
-      gap: 2px;
+      gap: 4px;
     }
-    .entry {
-      break-inside: avoid;
+    .summary {
+      font-size: 10pt;
+    }
+    .contact > * {
+      min-height: 0;
+    }
+    .skills {
+      gap: 4px;
     }
   }
 </style>

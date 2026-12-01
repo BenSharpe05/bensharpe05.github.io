@@ -141,6 +141,8 @@ button {
     --bg: #fff;
     --fg: #000;
     --line: #ccc;
+    --muted: #444;
+    --surface: #fff;
     color-scheme: light;
   }
   html,

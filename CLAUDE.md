@@ -46,8 +46,8 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 - `src/data/profile.ts`: the CV, word for word from Ben's PDF (minus phone number and the
   "pushing back" bullet), plus contact links. The CV page and footer read it.
 - `src/content/pages/about.md`: the About page's words. Ben writes these; don't rewrite them unasked.
-- Pages: `/` (home + index), `/about/`, `/cv/` (white A4-style sheet like the PDF; "Download PDF"
-  prints it).
+- Pages: `/` (home + index), `/about/`, `/cv/` (dark timeline style, worded like the PDF CV;
+  "Download PDF" prints it black on white). Ben rejected a white paper-style CV as jarring.
 - No links to Ben's GitHub anywhere on the site (his choice).
 - `src/content/projects/*.md`: **one file per project**, schema in `src/content.config.ts`.
   `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
