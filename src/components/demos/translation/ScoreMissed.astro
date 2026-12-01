@@ -1,0 +1,122 @@
+---
+/**
+ * ScoreMissed: one example from the error analysis, readable at a glance.
+ * The Transformer changed two words compared with the human translation:
+ * "blicken" (a fine synonym for "looking") and "unten" ("down" instead of
+ * "up", which reverses the meaning). The BLEU score counts both as the same
+ * mistake. Static: nothing moves.
+ */
+import { MISS } from '@data/translation/results';
+---
+
+<figure class="miss" aria-label="Example: the Transformer swapped two words; the score counts both as the same mistake, but only one changes the meaning.">
+  <div class="line">
+    <p class="eyebrow">English</p>
+    <p class="en">{MISS.en}</p>
+  </div>
+
+  <div class="line">
+    <p class="eyebrow">{MISS.model} wrote</p>
+    <p class="out" lang="de">
+      {
+        MISS.out.map((t) =>
+          t.mark ? (
+            <span class:list={['word', t.mark]}>
+              <span class="w">{t.w}</span>
+              <span class="gloss mono" lang="en">
+                <span><span aria-hidden="true">{t.mark === 'fine' ? '✓' : '✕'}</span> “{t.gloss}”</span>
+                <span class="why">{t.mark === 'fine' ? 'same meaning' : 'opposite meaning'}</span>
+              </span>
+            </span>
+          ) : (
+            <span class="w plain">{t.w}</span>
+          ),
+        )
+      }
+      <span class="w plain">.</span>
+    </p>
+  </div>
+
+  <div class="line">
+    <p class="eyebrow">Human translation</p>
+    <p class="ref mono" lang="de">{MISS.ref}.</p>
+  </div>
+
+  <figcaption>
+    <strong>The score takes the same points off for both words.</strong>
+    Only one of them is a real mistake, which is why we also checked translations by hand.
+  </figcaption>
+</figure>
+
+<style>
+  .miss {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  @media (min-width: 900px) {
+    .miss {
+      padding: var(--s-5);
+    }
+  }
+  .line {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .line p {
+    margin: 0;
+  }
+  .en {
+    color: var(--muted);
+  }
+  .out {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--s-2) 0.4em;
+    font-size: var(--t-xl);
+  }
+  .out .plain:last-child {
+    margin-left: -0.4em;
+  }
+  .word {
+    display: grid;
+    gap: 2px;
+  }
+  .word .w {
+    padding: 0 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--muted);
+  }
+  .wrong .w {
+    border: 1px dashed var(--fg);
+    background: var(--raise);
+  }
+  .gloss {
+    display: grid;
+    font-size: var(--t-xs);
+    line-height: 1.4;
+    color: var(--fg);
+  }
+  .why {
+    color: var(--muted);
+  }
+  .ref {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  figcaption {
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+  figcaption strong {
+    display: block;
+    font-weight: 500;
+    color: var(--fg);
+  }
+</style>

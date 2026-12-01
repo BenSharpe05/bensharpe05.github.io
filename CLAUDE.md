@@ -66,7 +66,11 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   sample PO extracted field by field, and a clickable copy of the Loading Planner app drawn in the site's
   dark style (Ben found the light 1:1 copy jarring), which fills with the order once it is extracted
   (`src/data/collinson/sample.ts`; invented data only). `ConceptFlow` is the three-box
-  concept picture (Order Planner uses it).
+  concept picture (Order Planner uses it). The translation page (`demos/translation/`) has its own design too:
+  a two-lane overview (Bi-LSTM vs Transformer, each with its BLEU bar), "See it work" = an attention
+  heatmap written word by word from real weights (`src/data/translation/attention.json`, exported
+  from a retrain of Ben's x-large Bi-LSTM; the export holds only words and weights), and "What the
+  score missed" (one example from the error analysis; results in `src/data/translation/results.ts`).
 - `src/pages/design.astro`: `/design/` reference page showing every token and component
   (noindex, unlinked). Update it when the design system changes.
 
@@ -96,7 +100,8 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   Never name the company that set the exercise. Travis Perkins may be named as the anchor company,
   with a note that data is invented and there is no affiliation.
 - f20nl translation project: publish exported results only (e.g. attention weights), never code.
-  Credit: Ben wrote all the code; the analysis was written jointly with his partner.
+  Ben wrote all the code; the analysis was joint with his partner. Ben chose (2026-12-01) not to
+  show a credit line on the page.
 - No phone number anywhere (the web CV omits it). Email is shown but obfuscated from bots.
 
 ## Before launch (milestone 6)

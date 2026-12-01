@@ -17,6 +17,7 @@ import Button from '@components/Button.astro';
 import Chip from '@components/Chip.astro';
 import AgentReplay from '@components/demos/AgentReplay.astro';
 import PurchaseOrderAI from '@components/demos/collinson/PurchaseOrderAI.astro';
+import Translation from '@components/demos/translation/Translation.astro';
 
 export const getStaticPaths = (async () => {
   const live = (await getCollection('projects', ({ data }) => data.status === 'live')).sort(
@@ -36,6 +37,7 @@ interface Props {
 const DEMOS = {
   'agent-replay': AgentReplay,
   'po-ai': PurchaseOrderAI,
+  translation: Translation,
 } as const;
 
 const { project, next } = Astro.props;
