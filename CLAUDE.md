@@ -12,7 +12,9 @@ showing.
 
 - **Astro + TypeScript (strictest)**, static output. No UI framework yet; add one (e.g. Preact)
   only inside a component that needs it, as an island.
-- **Cloudflare Pages** builds `main` to production and every PR to a preview URL.
+- **Cloudflare Workers (static assets)** via Workers Builds: `main` deploys to production and
+  every PR gets a preview URL comment. Config in `wrangler.jsonc` (Worker name `bensharpe`); response
+  headers in `public/_headers`. Not Cloudflare Pages (legacy). Setup steps: `docs/cloudflare-setup.md`.
 - Fonts are self-hosted via `@fontsource` (IBM Plex Sans / Mono, Latin subset).
 
 ## Commands
@@ -70,5 +72,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 ## Before launch (milestone 6)
 
 - Set `SITE` in `astro.config.mjs` to the custom domain.
-- Replace `public/robots.txt` with an allow-all version and make the Lighthouse SEO assertion an
-  `error` (it's a warning now because the site is deliberately not crawlable).
+- Replace `public/robots.txt` with an allow-all version, remove `X-Robots-Tag: noindex` from
+  `public/_headers`, and make the Lighthouse SEO assertion an `error` (it's a warning now because
+  the site is deliberately not crawlable).
+- Attach the custom domain to the `bensharpe` Worker in Cloudflare.

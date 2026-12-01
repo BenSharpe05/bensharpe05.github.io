@@ -2,7 +2,7 @@
 
 Ben Sharpe's portfolio: AI systems that real businesses run on every day.
 
-Built with [Astro](https://astro.build) and TypeScript, hosted on Cloudflare Pages.
+Built with [Astro](https://astro.build) and TypeScript, hosted on Cloudflare Workers.
 
 ```sh
 npm install
