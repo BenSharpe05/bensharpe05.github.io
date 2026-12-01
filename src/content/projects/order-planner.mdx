@@ -15,18 +15,6 @@ facts:
 demo:
   kind: agent-replay
   title: See it work
-  caption: "Real runs of the agent on three example emails."
+  caption: "A messy email goes in, a checked plan comes out. Try it on three real example emails."
 note: "All products, prices, stock and customers in the demo are invented."
 ---
-
-import Flow from '@components/project/Flow.astro';
-
-## How it works
-
-<Flow
-  steps={[
-    { by: 'AI', title: 'Reads the email', text: "Works out what's needed, by when, and for how much." },
-    { by: 'Code', title: 'Checks every fact', text: 'Real stock, delivery times and prices. All the maths is done by code, never guessed.' },
-    { by: 'Person', title: 'Approves it', text: 'Nothing reaches the customer until a colleague says yes.' },
-  ]}
-/>

@@ -57,8 +57,10 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   (title, outcome, `intro`, `facts`), the `demo`, the write-up (MDX body, which can use
   `src/components/project/` `Flow` and `Cards`), tags, `note`, next project.
 - `src/components/demos/`: one interactive demo per project, picked by `demo.kind` (add new kinds to
-  `DEMOS` in `[slug].astro`). Demos start only on a click. `AgentReplay` replays the Order Planner's
-  real recorded runs (`src/data/order-planner/*.json`, copied from the public order-planner repo).
+  `DEMOS` in `[slug].astro`). A demo opens with a concept picture of the idea (it plays once when
+  scrolled into view, and on hover/tap), then the input alone with a play button; the run plays only
+  on a click. `AgentReplay` replays the Order Planner's real recorded runs
+  (`src/data/order-planner/*.json`, copied from the public order-planner repo).
 - `src/pages/design.astro`: `/design/` reference page showing every token and component
   (noindex, unlinked). Update it when the design system changes.
 

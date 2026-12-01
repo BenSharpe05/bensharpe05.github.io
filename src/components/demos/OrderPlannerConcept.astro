@@ -1,0 +1,323 @@
+---
+/**
+ * OrderPlannerConcept: the whole idea in one picture.
+ * Messy email -> AI agent (with its tools) -> actionable plan.
+ *
+ * It rests on its finished state. It plays once when it first scrolls into
+ * view, and again when hovered or tapped: a pulse travels from the email to
+ * the agent, the agent's tools light up in turn, then the plan's lines wipe in.
+ * Reduced motion: no animation, the finished picture only. Decorative: the
+ * words beside it say the same thing, so it is hidden from screen readers
+ * except for one summary label.
+ */
+const scraps = [
+  { t: 'URGENT!!', r: -6, x: 8, y: 10 },
+  { t: 'site flooded', r: 3, x: 46, y: 22 },
+  { t: '2 pumps', r: -2, x: 12, y: 42 },
+  { t: 'by 8am??', r: 5, x: 58, y: 56 },
+  { t: 'cheap mud cover', r: -4, x: 6, y: 70 },
+  { t: 'under £200', r: 2, x: 48, y: 82 },
+];
+const tools = ['Catalogue', 'Stock', 'Checker'];
+const lines = ['2 × Pumps', '60 × Cement', '10 × Covers'];
+---
+
+<figure class="concept" data-concept role="img" aria-label="A messy customer email goes into an AI agent, which uses its tools to produce a checked plan ready to approve.">
+  <div class="stage" aria-hidden="true">
+    <div class="node email">
+      <div class="card messy">
+        {scraps.map((s) => (
+          <span style={`--r:${s.r}deg;left:${s.x}%;top:${s.y}%`}>{s.t}</span>
+        ))}
+      </div>
+      <p class="label"><strong>Messy email</strong> <span>Free text, in a hurry</span></p>
+    </div>
+
+    <div class="arrow a1"><span class="pulse"></span></div>
+
+    <div class="node agent">
+      <div class="hub">
+        <span class="core mono">AI agent</span>
+        {tools.map((t, i) => (
+          <span class="tool mono" style={`--i:${i}`}>{t}</span>
+        ))}
+      </div>
+      <p class="label"><strong>Agent</strong> <span>Reads it, looks things up, checks the sums</span></p>
+    </div>
+
+    <div class="arrow a2"><span class="pulse"></span></div>
+
+    <div class="node plan">
+      <div class="card tidy">
+        {lines.map((l, i) => (
+          <span class="row" style={`--i:${i}`}><span>{l}</span><span class="ok">✓</span></span>
+        ))}
+        <span class="row ready mono" style="--i:3">Ready to approve</span>
+      </div>
+      <p class="label"><strong>Actionable plan</strong> <span>Checked, priced, ready to send</span></p>
+    </div>
+  </div>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-concept]')) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    const play = () => {
+      if (fig.classList.contains('play')) return;
+      fig.classList.add('play');
+      window.setTimeout(() => fig.classList.remove('play'), 3200);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          play();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(fig);
+    fig.addEventListener('pointerenter', play);
+    fig.addEventListener('click', play);
+  }
+</script>
+
+<style>
+  .concept {
+    margin: 0 0 var(--s-3);
+  }
+  /* One row at every size: phones get a smaller version of the same picture */
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-1);
+  }
+  @media (min-width: 760px) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr) 56px minmax(0, 1fr);
+      gap: var(--s-2);
+    }
+  }
+  .node {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-3);
+    text-align: center;
+  }
+  .label {
+    display: grid;
+    gap: 2px;
+    max-width: 22ch;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .label strong {
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  /* Cards share one size so the row lines up */
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    height: 150px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .messy span {
+    position: absolute;
+    transform: rotate(var(--r));
+    font-size: var(--t-xs);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .messy span:nth-child(odd) {
+    color: var(--fg);
+  }
+  .tidy {
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    padding: var(--s-3) var(--s-4);
+    text-align: left;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-xs);
+  }
+  .row.ready {
+    justify-content: center;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border: 1px dashed var(--muted);
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+  }
+  .ok {
+    color: var(--fg);
+  }
+
+  /* The agent: a ring with its three tools */
+  .hub {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 150px;
+    height: 150px;
+  }
+  .core {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--t-xs);
+    font-weight: 500;
+  }
+  .hub::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px dashed var(--line);
+    border-radius: 50%;
+  }
+  .tool {
+    position: absolute;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    font-size: 0.66rem;
+    color: var(--muted);
+  }
+  .tool:nth-of-type(2) {
+    top: 0;
+  }
+  .tool:nth-of-type(3) {
+    bottom: 14px;
+    left: -6px;
+  }
+  .tool:nth-of-type(4) {
+    bottom: 14px;
+    right: -6px;
+  }
+
+  /* Arrows, with a pulse that travels along them when playing */
+  .arrow {
+    position: relative;
+    align-self: start;
+    width: 100%;
+    height: 1px;
+    margin-top: 75px;
+    background: var(--muted);
+  }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -3px;
+    border: 3.5px solid transparent;
+    border-left-color: var(--muted);
+    border-right: 0;
+  }
+  .pulse {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--fg);
+    opacity: 0;
+  }
+
+  /* Playing: email -> agent (0-0.6s), tools light (0.6-1.6s), agent -> plan (1.6-2.1s), plan wipes in */
+  .play .a1 .pulse {
+    animation: travel-right 0.6s var(--ease-out) both;
+  }
+  .play .a2 .pulse {
+    animation: travel-right 0.5s var(--ease-out) 1.6s both;
+  }
+  .play .tool {
+    animation: light 0.5s var(--ease-out) calc(0.6s + var(--i) * 0.3s) both;
+  }
+  .play .core {
+    animation: think 1s var(--ease-out) 0.6s both;
+  }
+  .play .row {
+    animation: wipe var(--dur-slow) var(--ease-out) calc(2.1s + var(--i) * 0.18s) both;
+  }
+  @keyframes travel-right {
+    0% { left: 0; opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+  @keyframes light {
+    40% {
+      border-color: var(--fg);
+      color: var(--fg);
+    }
+  }
+  @keyframes think {
+    50% {
+      box-shadow: 0 0 0 8px var(--raise);
+    }
+  }
+  @keyframes wipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  /* Phones: the same picture, smaller */
+  @media (max-width: 759px) {
+    .card,
+    .hub {
+      height: 96px;
+    }
+    .hub {
+      width: 96px;
+    }
+    .core {
+      width: 56px;
+      height: 56px;
+      font-size: 0.62rem;
+    }
+    .tool {
+      display: none;
+    }
+    .messy span {
+      font-size: 0.62rem;
+    }
+    .messy span:nth-child(2),
+    .messy span:nth-child(5) {
+      display: none;
+    }
+    .tidy {
+      padding: var(--s-2);
+      gap: 3px;
+    }
+    .row {
+      font-size: 0.6rem;
+      padding-bottom: 2px;
+    }
+    .label span,
+    .row.ready {
+      display: none;
+    }
+    .arrow {
+      align-self: start;
+      width: 100%;
+      height: 1px;
+      margin-top: 48px;
+    }
+  }
+</style>
