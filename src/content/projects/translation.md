@@ -14,7 +14,6 @@ preview:
 tags: [PyTorch, NLP, Machine translation, Attention]
 facts:
   - { label: "For", value: "NLP coursework, Heriot-Watt" }
-  - { label: "Team", value: "I wrote all the code; my partner and I wrote the analysis together" }
 demo:
   kind: translation
   title: See it work

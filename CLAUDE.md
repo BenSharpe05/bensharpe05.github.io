@@ -100,7 +100,8 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   Never name the company that set the exercise. Travis Perkins may be named as the anchor company,
   with a note that data is invented and there is no affiliation.
 - f20nl translation project: publish exported results only (e.g. attention weights), never code.
-  Credit: Ben wrote all the code; the analysis was written jointly with his partner.
+  Ben wrote all the code; the analysis was joint with his partner. Ben chose (2026-12-01) not to
+  show a credit line on the page.
 - No phone number anywhere (the web CV omits it). Email is shown but obfuscated from bots.
 
 ## Before launch (milestone 6)
