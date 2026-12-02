@@ -10,7 +10,7 @@ stat:
   label: BLEU, Bi-LSTM vs Transformer
 preview:
   kind: attention
-  caption: "Which English word each German word looked at."
+  caption: "My AI translating English into German, one word at a time."
 tags: [PyTorch, NLP, Machine translation, Attention]
 facts:
   - { label: "For", value: "NLP coursework, Heriot-Watt" }

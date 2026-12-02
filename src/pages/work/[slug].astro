@@ -18,6 +18,9 @@ import Chip from '@components/Chip.astro';
 import AgentReplay from '@components/demos/AgentReplay.astro';
 import PurchaseOrderAI from '@components/demos/collinson/PurchaseOrderAI.astro';
 import Translation from '@components/demos/translation/Translation.astro';
+import PoPreview from '@components/previews/PoPreview.astro';
+import AgentLogPreview from '@components/previews/AgentLogPreview.astro';
+import AttentionPreview from '@components/previews/AttentionPreview.astro';
 
 export const getStaticPaths = (async () => {
   const live = (await getCollection('projects', ({ data }) => data.status === 'live')).sort(
@@ -40,7 +43,15 @@ const DEMOS = {
   translation: Translation,
 } as const;
 
+/** The same small previews as the home page list, shown on the "Next project" card. */
+const PREVIEWS = {
+  po: PoPreview,
+  'agent-log': AgentLogPreview,
+  attention: AttentionPreview,
+} as const;
+
 const { project, next } = Astro.props;
+const NextPreview = next?.data.preview ? PREVIEWS[next.data.preview.kind] : undefined;
 const { data } = project;
 const { Content } = await render(project);
 const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
@@ -105,13 +116,23 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
 
       {data.note && <p class="note">{data.note}</p>}
 
-      <nav class="next" aria-label="More work">
+      <nav class="next" aria-label="Next project">
         {
           next ? (
-            <a class="next-link" href={`/work/${next.id}/`}>
-              <span class="eyebrow">Next project</span>
-              <span class="next-title">{next.data.title}</span>
-              <span class="muted">{next.data.outcome}</span>
+            <a class="next-card" href={`/work/${next.id}/`} data-next>
+              <span class="next-text">
+                <span class="next-label mono">
+                  Next project <span aria-hidden="true">→</span>
+                </span>
+                <span class="next-title">{next.data.title}</span>
+                <span class="next-outcome">{next.data.outcome}</span>
+                <span class="next-go" aria-hidden="true">→</span>
+              </span>
+              {NextPreview && (
+                <span class="next-art" aria-hidden="true">
+                  <NextPreview />
+                </span>
+              )}
             </a>
           ) : (
             <Button href="/#projects" variant="ghost">
@@ -259,17 +280,116 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     font-size: var(--t-sm);
     color: var(--muted);
   }
+  /* "Next project": a card of its own, set apart from the page above, that reads
+     label first ("Next project →"), then the title. Hovering lifts it, slides the
+     arrow and plays the project's preview once (same as the home page list). */
   .next {
-    margin-top: var(--s-7);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--line);
+    margin-top: var(--s-8);
   }
-  .next-link {
+  .next-card {
+    position: relative;
     display: grid;
-    gap: var(--s-1);
+    gap: var(--s-5);
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--fg);
     text-decoration: none;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .next-card:hover,
+  .next-card:focus-visible {
+    border-color: var(--muted);
+    background: var(--raise);
+  }
+  .next-text {
+    display: grid;
+    gap: var(--s-2);
+    align-content: center;
+    padding-right: 56px;
+  }
+  .next-label {
+    width: fit-content;
+    margin-bottom: var(--s-2);
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
   }
   .next-title {
-    font-size: var(--t-2xl);
+    font-size: var(--t-3xl);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.01em;
+  }
+  .next-outcome {
+    max-width: 40ch;
+    color: var(--muted);
+  }
+  .next-art {
+    display: none;
+  }
+  .next-go {
+    position: absolute;
+    top: var(--s-5);
+    right: var(--s-5);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-size: var(--t-lg);
+    transition:
+      transform var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .next-card:hover .next-go,
+  .next-card:focus-visible .next-go {
+    transform: translateX(4px);
+    background: var(--fg);
+    color: var(--bg);
+  }
+  @media (min-width: 860px) {
+    .next-card {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      align-items: center;
+      padding: var(--s-6);
+    }
+    .next-text {
+      padding-right: 0;
+    }
+    .next-art {
+      display: grid;
+      place-items: center;
+      min-height: 200px;
+      padding: var(--s-4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+    .next-go {
+      position: static;
+      margin-top: var(--s-3);
+    }
   }
 </style>
+
+<script>
+  // Play the next project's preview once each time the card is hovered or focused.
+  for (const card of document.querySelectorAll<HTMLElement>('[data-next]')) {
+    const play = () => {
+      card.classList.remove('play');
+      void card.offsetWidth;
+      card.classList.add('play');
+    };
+    card.addEventListener('pointerenter', play);
+    card.addEventListener('focus', play);
+  }
+</script>
