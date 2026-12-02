@@ -293,7 +293,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     padding: var(--s-5);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: var(--surface);
+    background: var(--dot-grid) 0 0 / var(--dot-grid-size), var(--surface);
     color: var(--fg);
     text-decoration: none;
     transition:
@@ -303,7 +303,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
   .next-card:hover,
   .next-card:focus-visible {
     border-color: var(--muted);
-    background: var(--raise);
+    background: var(--dot-grid) 0 0 / var(--dot-grid-size), var(--raise);
   }
   .next-text {
     display: grid;

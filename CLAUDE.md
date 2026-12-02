@@ -81,6 +81,8 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   even at the cost of detail. One plain sentence of what it is, the result visible without a click,
   very little text. No multi-section write-ups unless Ben asks.
 - Dark only, mono palette, no accent colour: the work supplies the colour.
+- The dot grid is the site's texture: it reacts to the cursor in the home hero (kept clear of the text via
+  `data-grid-clear`) and sits still behind the "See it work" demo boxes and the Next project card (`--dot-grid` token).
 - `--dim` is decoration only. Text uses `--fg` or `--muted` (both pass WCAG AA on `--bg`).
 - Motion throughout, but every movement has a job. Text never waits for an animation.
   Effects scale down on touch/phones. Honour `prefers-reduced-motion` (tokens zero the durations;
