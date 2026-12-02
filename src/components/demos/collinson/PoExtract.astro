@@ -23,7 +23,6 @@ const header: { key: string; label: string; read: Read }[] = [
   { key: 'load', label: 'Load now or hold', read: po.load },
 ];
 const low = (r: Read) => r.score < THRESHOLD;
-const flagged = [...header.map((h) => h.read), ...po.lines.flatMap((l) => [l.code, l.description, l.qty, l.value])].filter(low).length;
 ---
 
 <section class="extract" data-extract aria-label="Purchase order extraction demo">
@@ -142,12 +141,6 @@ const flagged = [...header.map((h) => h.read), ...po.lines.flatMap((l) => [l.cod
         </tbody>
       </table>
     </div>
-
-    <p class="summary" data-summary>
-      <strong>{po.lines.length} rows added to the planner.</strong>
-      {flagged} unsure {flagged === 1 ? 'field' : 'fields'} (under {THRESHOLD}%) sent to a person.
-      <a href="#try-the-app">Fix it in the app below <span aria-hidden="true">↓</span></a>
-    </p>
   </div>
 </section>
 
@@ -498,38 +491,17 @@ const flagged = [...header.map((h) => h.read), ...po.lines.flatMap((l) => [l.cod
     color: var(--fg);
     font-weight: 500;
   }
-  .summary {
-    display: grid;
-    gap: 2px;
-    padding: var(--s-3);
-    border: 1px dashed var(--muted);
-    border-radius: var(--radius);
-    font-size: var(--t-sm);
-    color: var(--muted);
-  }
-  .summary strong {
-    font-weight: 500;
-    color: var(--fg);
-  }
-  .summary a {
-    width: fit-content;
-    color: var(--fg);
-  }
 
   /* Values wait (their space kept) until the scan reaches them, then wipe in */
-  .out[data-state='ready'] :is(.val, .score, .summary, .field dd),
+  .out[data-state='ready'] :is(.val, .score, .field dd),
   .out[data-state='playing'] [data-out]:not(.got) > :is(.val, .score),
-  .out[data-state='playing'] [data-out]:not(.got) > dd,
-  .out[data-state='playing'] .summary {
+  .out[data-state='playing'] [data-out]:not(.got) > dd {
     visibility: hidden;
   }
   @media (prefers-reduced-motion: no-preference) {
     .got > dd,
     .got > .val,
     .got > td > .val {
-      animation: wipe var(--dur-slow) var(--ease-out) both;
-    }
-    .out[data-state='done'] .summary {
       animation: wipe var(--dur-slow) var(--ease-out) both;
     }
   }

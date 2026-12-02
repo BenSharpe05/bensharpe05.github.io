@@ -2,7 +2,15 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["/", "/about/", "/cv/", "/design/"],
+      "url": [
+        "/",
+        "/about/",
+        "/cv/",
+        "/work/collinson-ceramics/",
+        "/work/order-planner/",
+        "/work/translation/",
+        "/design/"
+      ],
       "numberOfRuns": 3,
       "settings": {
         "chromeFlags": "--no-sandbox --headless=new"
