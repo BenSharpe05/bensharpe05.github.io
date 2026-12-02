@@ -23,7 +23,7 @@
   /* The site's texture: the same still dot grid as the home page's cursor grid.
      Sits behind the "See it work" demo boxes and the Next project card.
      Use as: background: var(--dot-grid) 0 0 / var(--dot-grid-size), var(--surface); */
-  --dot-grid: radial-gradient(circle, var(--line) 1px, transparent 1.5px);
+  --dot-grid: radial-gradient(circle, color-mix(in srgb, var(--dim) 75%, transparent) 1.1px, transparent 1.6px);
   --dot-grid-size: 28px 28px;
 
   /* Mono accent: the "accent" is simply the foreground */

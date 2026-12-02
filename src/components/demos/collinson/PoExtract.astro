@@ -404,11 +404,11 @@ const low = (r: Read) => r.score < THRESHOLD;
       color var(--dur) var(--ease-out);
   }
   .go:hover {
-    background: transparent;
+    background: var(--surface); /* solid, so the dot grid never shows through */
     color: var(--fg);
   }
   .out[data-state='done'] .go {
-    background: transparent;
+    background: var(--surface); /* solid, so the dot grid never shows through */
     color: var(--fg);
     border-color: var(--line);
   }

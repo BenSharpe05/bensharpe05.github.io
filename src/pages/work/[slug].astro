@@ -293,7 +293,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     padding: var(--s-5);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: var(--dot-grid) 0 0 / var(--dot-grid-size), var(--surface);
+    background: var(--surface);
     color: var(--fg);
     text-decoration: none;
     transition:
@@ -303,7 +303,21 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
   .next-card:hover,
   .next-card:focus-visible {
     border-color: var(--muted);
-    background: var(--dot-grid) 0 0 / var(--dot-grid-size), var(--raise);
+    background: var(--raise);
+  }
+  /* The site's dot texture, fading out before it reaches the words on the left */
+  .next-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--dot-grid) 0 0 / var(--dot-grid-size);
+    mask-image: linear-gradient(to left, #000 35%, transparent 70%);
+    pointer-events: none;
+  }
+  .next-text,
+  .next-art {
+    position: relative;
   }
   .next-text {
     display: grid;
@@ -336,14 +350,15 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
   }
   .next-go {
     position: absolute;
-    top: var(--s-5);
-    right: var(--s-5);
+    top: 0;
+    right: 0;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
     border: 1px solid var(--line);
     border-radius: 50%;
+    background: var(--surface);
     font-size: var(--t-lg);
     transition:
       transform var(--dur) var(--ease-out),

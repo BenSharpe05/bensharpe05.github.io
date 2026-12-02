@@ -209,7 +209,7 @@ import Concept from './OrderPlannerConcept.astro';
     padding: 0 var(--s-4);
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
-    background: transparent;
+    background: var(--surface); /* solid, so the dot grid never shows through */
     color: var(--muted);
     font-size: var(--t-sm);
     cursor: pointer;
@@ -288,7 +288,7 @@ import Concept from './OrderPlannerConcept.astro';
       color var(--dur) var(--ease-out);
   }
   .play:hover {
-    background: transparent;
+    background: var(--surface); /* solid, so the dot grid never shows through */
     color: var(--fg);
   }
   .from {
