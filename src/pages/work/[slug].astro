@@ -46,7 +46,7 @@ const { Content } = await render(project);
 const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
 ---
 
-<BaseLayout title={data.title} description={`${data.title}: ${data.outcome}.`}>
+<BaseLayout title={data.title} description={`${data.title}: ${data.outcome}.`} image={`/social/${project.id}.png`}>
   <article class="project">
     <header class="container head">
       <a class="back" href="/#projects"><span aria-hidden="true">←</span> All projects</a>
