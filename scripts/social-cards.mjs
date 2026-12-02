@@ -39,8 +39,6 @@ function card({ brand, eyebrow, title, line }) {
     width: 1200px; height: 630px; padding: 72px 80px;
     display: flex; flex-direction: column; justify-content: space-between;
     background: #0c0e11; color: #eceef1; font-family: Plex;
-    background-image: radial-gradient(#252a31 1.5px, transparent 1.6px);
-    background-size: 28px 28px; background-position: 14px 14px;
   }
   .brand { display: flex; align-items: center; gap: 18px; font-size: 30px; font-weight: 500; }
   .tile { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px;
@@ -48,7 +46,6 @@ function card({ brand, eyebrow, title, line }) {
   .eyebrow { font: 400 22px PlexMono; letter-spacing: .12em; text-transform: uppercase; color: #8b939e; margin-bottom: 20px; }
   h1 { font-size: 76px; line-height: 1.05; letter-spacing: -.025em; font-weight: 500; max-width: 1040px; text-wrap: balance; }
   p.line { margin-top: 24px; font-size: 32px; line-height: 1.3; color: #8b939e; max-width: 1040px; text-wrap: balance; }
-  .text { background: #0c0e11; box-shadow: 0 0 40px 30px #0c0e11; }
   </style></head><body>
   <div class="brand"><span class="tile">BS</span>${esc(brand)}</div>
   <div class="text">

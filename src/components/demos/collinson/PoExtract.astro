@@ -206,7 +206,7 @@ const low = (r: Read) => r.score < THRESHOLD;
     padding: var(--s-4);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: var(--dot-grid) 0 0 / var(--dot-grid-size), var(--surface);
+    background: var(--surface);
   }
   @media (min-width: 900px) {
     .extract {
@@ -404,11 +404,11 @@ const low = (r: Read) => r.score < THRESHOLD;
       color var(--dur) var(--ease-out);
   }
   .go:hover {
-    background: var(--surface); /* solid, so the dot grid never shows through */
+    background: transparent;
     color: var(--fg);
   }
   .out[data-state='done'] .go {
-    background: var(--surface); /* solid, so the dot grid never shows through */
+    background: transparent;
     color: var(--fg);
     border-color: var(--line);
   }

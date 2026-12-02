@@ -226,7 +226,7 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
     padding: var(--s-4);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: var(--dot-grid) 0 0 / var(--dot-grid-size), var(--surface);
+    background: var(--surface);
   }
   @media (min-width: 900px) {
     .attn {
@@ -250,7 +250,7 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
     padding: 0 var(--s-4);
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
-    background: var(--surface); /* solid, so the dot grid never shows through */
+    background: transparent;
     color: var(--muted);
     font: inherit;
     font-size: var(--t-sm);
@@ -281,7 +281,7 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
     cursor: pointer;
   }
   .go:hover {
-    background: var(--surface); /* solid, so the dot grid never shows through */
+    background: transparent;
     color: var(--fg);
   }
 

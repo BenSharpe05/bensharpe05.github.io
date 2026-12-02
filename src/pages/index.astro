@@ -1,18 +1,16 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import CursorGrid from '@components/CursorGrid.astro';
 import Button from '@components/Button.astro';
 import ProjectIndex from '@components/ProjectIndex.astro';
 ---
 
 <BaseLayout>
   <section class="hero">
-    <CursorGrid />
     <div class="container hero-text">
-      <p class="kicker mono" data-grid-clear>AI Engineer · Edinburgh</p>
-      <h1><span data-grid-clear>Ben Sharpe</span></h1>
-      <p class="line" data-grid-clear>I build AI systems that real businesses run on every day.</p>
-      <div class="cta" data-grid-clear>
+      <p class="kicker mono">AI Engineer · Edinburgh</p>
+      <h1>Ben Sharpe</h1>
+      <p class="line">I build AI systems that real businesses run on every day.</p>
+      <div class="cta">
         <Button href="#projects">See my projects</Button>
         <Button href="/cv/" variant="ghost">View CV</Button>
       </div>
@@ -55,10 +53,6 @@ import ProjectIndex from '@components/ProjectIndex.astro';
     .line {
       white-space: nowrap;
     }
-  }
-  /* Hug the words, so the dot grid only clears the space they really use */
-  [data-grid-clear] {
-    width: fit-content;
   }
   .cta {
     display: flex;

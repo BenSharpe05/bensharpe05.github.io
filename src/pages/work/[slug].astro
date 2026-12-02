@@ -305,21 +305,8 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     border-color: var(--muted);
     background: var(--raise);
   }
-  /* The site's dot texture, fading out before it reaches the words on the left */
-  .next-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--dot-grid) 0 0 / var(--dot-grid-size);
-    mask-image: linear-gradient(to left, #000 35%, transparent 70%);
-    pointer-events: none;
-  }
-  .next-text,
-  .next-art {
-    position: relative;
-  }
   .next-text {
+    position: relative;
     display: grid;
     gap: var(--s-2);
     align-content: center;
