@@ -13,14 +13,16 @@
  * except for one summary label.
  */
 
-/** Grey bar (width in %) for an ordinary word, or a keyword written out; i = its turn to light up. */
-export type SketchPart = number | { t: string; i: number };
+/** Ordinary words (grey text), or a keyword in white; i = its turn to light up. */
+export type SketchPart = string | { t: string; i: number };
 
 export interface Props {
   /** What the picture shows, for screen readers. */
   label: string;
   input: {
-    /** The sketched document: one array per line. */
+    /** First line(s) of the document, e.g. sender and subject, shown above a rule. */
+    head: string[];
+    /** The document body: one array per line. */
     lines: SketchPart[][];
     /** Small mono tag in the card's corner, e.g. "PDF". */
     tag?: string;
@@ -46,13 +48,12 @@ const { label, input, hub, output } = Astro.props;
       <div class="card mail">
         {input.tag && <span class="tag mono">{input.tag}</span>}
         <div class="mail-head">
-          <i style="width:30%"></i>
-          <i class="strong" style="width:62%"></i>
+          {input.head.map((h, i) => <span class:list={{ subject: i === input.head.length - 1 }}>{h}</span>)}
         </div>
         {input.lines.map((line) => (
           <div class="line">
             {line.map((part) =>
-              typeof part === 'number' ? <i style={`width:${part}%`}></i> : <mark style={`--i:${part.i}`}>{part.t}</mark>,
+              typeof part === 'string' ? <span>{part}</span> : <mark style={`--i:${part.i}`}>{part.t}</mark>,
             )}
           </div>
         ))}
@@ -155,51 +156,41 @@ const { label, input, hub, output } = Astro.props;
     border-radius: var(--radius);
     background: var(--surface);
   }
-  /* The email, sketched: bars for words, keywords written out and underlined */
+  /* The email, written out: ordinary words in grey, the facts the agent needs in white */
   .mail {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
-    gap: 8px;
+    gap: 3px;
     padding: var(--s-3) var(--s-4);
     overflow: hidden;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--muted);
+    text-align: left;
   }
   .mail-head {
     display: grid;
-    gap: 6px;
-    padding-bottom: 9px;
-    margin-bottom: 2px;
+    padding-bottom: 6px;
+    margin-bottom: 3px;
     border-bottom: 1px solid var(--line);
   }
-  .mail i {
-    display: block;
-    height: 5px;
-    border-radius: 3px;
-    background: var(--line);
+  .mail-head span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .mail i.strong {
-    height: 7px;
-    background: var(--dim);
-  }
-  .line {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 14px;
+  .mail-head .subject {
+    color: var(--fg);
+    font-weight: 500;
   }
   .line {
+    white-space: nowrap;
     overflow: hidden;
   }
-  .line i {
-    flex: 0 1 auto;
-    min-width: 6px;
-  }
   mark {
-    flex: none;
     background: none;
     color: var(--fg);
-    font-size: 0.72rem;
-    line-height: 1.2;
     white-space: nowrap;
     box-shadow: inset 0 -1px 0 var(--fg);
   }
@@ -378,24 +369,17 @@ const { label, input, hub, output } = Astro.props;
       display: none;
     }
     .mail {
-      gap: 5px;
+      gap: 1px;
       padding: var(--s-2);
+      font-size: 0.56rem;
     }
     .mail-head {
-      padding-bottom: 5px;
+      padding-bottom: 3px;
     }
-    .mail-head i:first-child {
+    /* Too narrow for whole sentences: the subject and the key facts only */
+    .mail-head span:not(.subject),
+    .line > span {
       display: none;
-    }
-    .line {
-      gap: 4px;
-      min-height: 10px;
-    }
-    .mail i {
-      height: 4px;
-    }
-    mark {
-      font-size: 0.56rem;
     }
     .tidy {
       padding: var(--s-2);

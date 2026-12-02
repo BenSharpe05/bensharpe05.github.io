@@ -11,11 +11,12 @@ import ConceptFlow from './ConceptFlow.astro';
 <ConceptFlow
   label="A messy customer email goes into an AI agent, which uses its tools to produce a checked plan ready to approve."
   input={{
+    head: ['From: Dave, site manager', 'need stuff asap!!'],
     lines: [
-      [18, { t: '2 pumps', i: 0 }, 30],
-      [26, 14, { t: '60 cement', i: 1 }],
-      [22, { t: '£200', i: 2 }, 34],
-      [{ t: 'by 8am', i: 3 }, 28, 16],
+      ['hiya, can we get ', { t: '2 pumps', i: 0 }],
+      ['and ', { t: '60 cement', i: 1 }, ' for the yard'],
+      ['keep it under ', { t: '£200', i: 2 }, ' pls'],
+      ['need it ', { t: 'by 8am', i: 3 }, ' tmrw. ta'],
     ],
     name: 'Messy email',
     note: 'Free text, in a hurry',

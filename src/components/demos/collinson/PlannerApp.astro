@@ -71,7 +71,8 @@ const screens = [
         <button type="button" class="w-btn" data-add-now>Add it straight in</button>
       </div>
     </div>
-    <div class="toast" data-toast role="status"><span class="toast-k mono">System</span><span data-toast-text>What the system does in the background shows up here.</span></div>
+    <!-- What the system does in the background is announced to screen readers only (Ben found a visible bar unnecessary). -->
+    <p class="sr-only" role="status" data-toast-text></p>
   </div>
   <p class="foot">Invented data. Nothing you do here is saved.</p>
 </div>
@@ -156,10 +157,7 @@ const screens = [
     };
 
     const say = (title: string, body?: string) => {
-      toast.replaceChildren(h('strong', {}, title), ...(body ? [' ', h('span', {}, body)] : []));
-      toast.classList.remove('fresh');
-      void toast.offsetWidth;
-      toast.classList.add('fresh');
+      toast.textContent = body ? `${title}. ${body}` : title;
     };
     const complete = (task: string) => {
       done.add(task);
@@ -914,45 +912,6 @@ const screens = [
     min-height: 44px;
   }
 
-  /* System bar: what the system does in the background (emails, dates).
-     Always there, so a message never covers the table or changes the size. */
-  .toast {
-    display: flex;
-    align-items: baseline;
-    gap: var(--s-3);
-    min-height: 4.2em;
-    padding: var(--s-3) var(--s-4);
-    border-top: 1px solid var(--line);
-    font-size: var(--t-sm);
-    color: var(--muted);
-  }
-  .toast :global(strong) {
-    font-weight: 500;
-    color: var(--fg);
-  }
-  .toast-k {
-    flex: none;
-    font-size: var(--t-xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-  }
-  [data-toast-text] {
-    display: block;
-    min-width: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .toast .fresh {
-      animation: wipe var(--dur-slow) var(--ease-out);
-    }
-  }
-  @keyframes wipe {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
   .foot,
   .noscript {
     font-size: var(--t-xs);

@@ -27,6 +27,7 @@ showing.
 | `npm run check:privacy` | Fail on secrets, phone numbers, private files, forbidden names |
 | `npm run check:links` | Fail on broken internal links (run after build) |
 | `npm run verify` | All of the above, in CI order |
+| `node scripts/social-cards.mjs` | Remake the link-preview pictures in `public/social/` (run after changing a project's title or outcome, or adding a project) |
 
 CI (`.github/workflows/ci.yml`) runs all of these plus Lighthouse (`lighthouserc.json`:
 performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on red.
@@ -37,7 +38,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   radii and motion come from here. Never hard-code a value a token covers.
 - `src/styles/global.css`: fonts, reset, shared utility classes (`.container`, `.eyebrow`, `.mono`, `.lead`).
 - `src/layouts/BaseLayout.astro`: page shell (meta tags, header, footer, skip link).
-- `src/components/`: `CursorGrid` (hero dot grid), `Button`, `Chip`, `ProjectIndex` (list + live
+- `src/components/`: `Button`, `Chip`, `ProjectIndex` (list + live
   preview panel), `Timeline`, `EmailLink` (assembles the email in the browser), header/footer.
 - `src/components/previews/`: one animated preview per project, picked by `preview.kind` in the
   project's Markdown. CSS-only; they rest on their finished state and play once when a row is
@@ -80,6 +81,8 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   even at the cost of detail. One plain sentence of what it is, the result visible without a click,
   very little text. No multi-section write-ups unless Ben asks.
 - Dark only, mono palette, no accent colour: the work supplies the colour.
+- No dot grid or background texture: Ben tried the cursor dot grid and a dot texture and rejected both
+  (2026-12-02). Keep backgrounds plain.
 - `--dim` is decoration only. Text uses `--fg` or `--muted` (both pass WCAG AA on `--bg`).
 - Motion throughout, but every movement has a job. Text never waits for an animation.
   Effects scale down on touch/phones. Honour `prefers-reduced-motion` (tokens zero the durations;
