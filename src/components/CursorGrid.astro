@@ -7,6 +7,9 @@
  * It fills that element, sits behind its content, and reacts to the pointer
  * anywhere inside it. Decoration only: hidden from screen readers.
  *
+ * - Text stays clear: inside the host, any element marked `data-grid-clear`
+ *   (e.g. the name, the line under it, the buttons) gets a dot-free zone with a
+ *   soft edge, so lit dots never sit behind words.
  * - Reduced motion or touch screens: a static grid, no reaction.
  * - Only redraws while something is changing, and stops when off screen.
  */
@@ -45,6 +48,8 @@ const { spacing = 28, radius = 180 } = Astro.props;
   const DOT = 0.9;          // dot radius at rest, in CSS pixels
   const DOT_GROW = 1.1;     // extra radius right under the cursor
   const PULL = 0.28;        // how far dots move towards the cursor (share of the distance)
+  const CLEAR_PAD = 12;     // dot-free margin around marked text, in CSS pixels
+  const CLEAR_FADE = 36;    // then dots fade back in over this distance
 
   function setup(canvas: HTMLCanvasElement) {
     const host = canvas.parentElement;
@@ -67,6 +72,7 @@ const { spacing = 28, radius = 180 } = Astro.props;
     let glowTarget = 0;
     let frame = 0;
     let visible = true;
+    let clear: { l: number; t: number; r: number; b: number }[] = [];
 
     const interactive = () => !reduce.matches && finePointer.matches;
 
@@ -78,7 +84,23 @@ const { spacing = 28, radius = 180 } = Astro.props;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      clear = [...host!.querySelectorAll<HTMLElement>('[data-grid-clear]')].map((el) => {
+        const b = el.getBoundingClientRect();
+        return { l: b.left - r.left, t: b.top - r.top, r: b.right - r.left, b: b.bottom - r.top };
+      });
       draw();
+    }
+
+    /** 0 inside a text zone, rising to 1 a little way outside it. */
+    function openness(x: number, y: number) {
+      let f = 1;
+      for (const z of clear) {
+        const dx = Math.max(z.l - x, 0, x - z.r);
+        const dy = Math.max(z.t - y, 0, y - z.b);
+        const d = Math.hypot(dx, dy) - CLEAR_PAD;
+        f = Math.min(f, Math.max(0, Math.min(1, d / CLEAR_FADE)));
+      }
+      return f;
     }
 
     function draw() {
@@ -104,8 +126,10 @@ const { spacing = 28, radius = 180 } = Astro.props;
               dy += (pos.y - y) * PULL * f * f;
             }
           }
-          ctx!.fillStyle = lit ? glowColour : colour;
-          ctx!.globalAlpha = Math.min(1, a);
+          const open = openness(x, y);
+          if (open <= 0) continue;
+          ctx!.fillStyle = lit && open > 0.6 ? glowColour : colour;
+          ctx!.globalAlpha = Math.min(1, a) * open;
           ctx!.beginPath();
           ctx!.arc(dx, dy, r, 0, Math.PI * 2);
           ctx!.fill();
@@ -145,6 +169,7 @@ const { spacing = 28, radius = 180 } = Astro.props;
     });
 
     new ResizeObserver(resize).observe(host);
+    document.fonts?.ready.then(resize); // text zones move once the web fonts arrive
     new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
       if (visible) kick();
