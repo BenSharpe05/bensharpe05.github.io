@@ -55,7 +55,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 - `src/content/projects/*.md|mdx`: **one file per project**, schema in `src/content.config.ts`.
   `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
   A `live` project gets a page at `/work/<file name>/` from `src/pages/work/[slug].astro`, in the
-  reading order Ben agreed: title, outcome line, the demo (concept picture, then the "See it work"
+  reading order Ben agreed: title, optional `client` line and big `stats` (Purchase order AI opens on these), outcome line (or `leadTitle`), the demo (concept picture, then the "See it work"
   heading via the demo's `head` slot, then the interactive box), then `facts` (e.g. built in 3 hours),
   an optional write-up (MDX body; `src/components/project/` has `Flow` and `Cards`), tags, `note`.
 - `src/components/demos/`: one interactive demo per project, picked by `demo.kind` (add new kinds to

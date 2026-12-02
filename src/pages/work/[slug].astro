@@ -52,6 +52,28 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       <a class="back" href="/#projects"><span aria-hidden="true">←</span> All projects</a>
       <p class="eyebrow">{data.type} · {data.year}</p>
       <h1>{data.title}</h1>
+      {
+        data.client && (
+          <p class="client">
+            <span class="eyebrow">Built for</span>
+            <span>
+              <strong>{data.client.name}</strong> · {data.client.about}
+            </span>
+          </p>
+        )
+      }
+      {
+        data.stats.length > 0 && (
+          <dl class="stats">
+            {data.stats.map((s) => (
+              <div>
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
       {!Demo && <p class="outcome">{data.outcome}</p>}
       {data.intro && <p class="intro">{data.intro}</p>}
     </header>
@@ -60,7 +82,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       data.demo && Demo && (
         <section class="container demo" aria-labelledby="demo-title">
           <Demo>
-            <h2 class="lead-title" slot="lead">{data.outcome}</h2>
+            <h2 class="lead-title" slot="lead">{data.leadTitle ?? data.outcome}</h2>
             <div class="demo-head" slot="head">
               <h2 id="demo-title">{data.demo.title}</h2>
               <p>{data.demo.caption}</p>
@@ -138,6 +160,42 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     content: '';
     margin-top: var(--s-3);
     border-top: 1px solid var(--line);
+  }
+  /* Who it was for, then the headline numbers: read before anything else */
+  .client {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    margin-top: var(--s-2);
+    color: var(--muted);
+  }
+  .client strong {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5) var(--s-7);
+    margin: var(--s-4) 0 var(--s-3);
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse; /* number first on screen, label read after it */
+    gap: var(--s-1);
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--muted);
+  }
+  .stats dd {
+    margin: 0;
+    font-size: var(--t-display);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .stats dt {
+    color: var(--muted);
   }
   .lead-title {
     margin-bottom: var(--s-3);

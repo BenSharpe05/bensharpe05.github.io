@@ -11,9 +11,15 @@ stat:
 preview:
   kind: po
   caption: "Reads each order and flags what it isn't sure about."
+client:
+  name: Collinson Ceramics
+  about: an independent tile business (SME) in Edinburgh
+stats:
+  - { value: "~10 hrs", label: "of admin saved every week" }
+  - { value: "15+", label: "staff use it every day" }
+leadTitle: How an order flows through it
 tags: [Power Platform, Azure Document Intelligence, Power Automate, Dataverse]
 facts:
-  - { label: "For", value: "Collinson Ceramics, a tile business in Edinburgh" }
   - { label: "Role", value: "Contract AI consultant, working solo" }
 demo:
   kind: po-ai
