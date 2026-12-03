@@ -64,7 +64,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   on a click. `AgentReplay` replays the Order Planner's real recorded runs
   (`src/data/order-planner/*.json`, copied from the public order-planner repo). The Collinson page
   (`demos/collinson/`) has its own design, as Ben asked: a five-step system overview (email to app), a whole
-  sample PO extracted field by field, and "Try the app", a working copy of the Loading Planner showing only its main Planner Overview screen
+  sample PO extracted field by field (when it finishes, a "PO · 4 rows" tag travels down a line into the app, whose new rows wipe in once on screen), and "Try the app", a working copy of the Loading Planner showing only its main Planner Overview screen
   with the extracted order added (Ben dropped the other screens and the three guided tasks as too much like homework,
   and rejected a still Excel "before and after" picture as underplaying the app) (`src/data/collinson/sample.ts`; invented data only). `ConceptFlow` is the three-box
   concept picture (Order Planner uses it). The translation page (`demos/translation/`) has its own design too:
