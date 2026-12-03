@@ -6,7 +6,8 @@
  *
  * Drawn in the site's own dark parts, keeping the real app's layout (side
  * menu, screens, tables). It waits, dimmed, until the sample order above is
- * extracted (PoExtract fires `po-extracted`), then that order's rows arrive.
+ * extracted (PoExtract fires `po-extracted`), then that order's rows arrive:
+ * once the app is on screen, they wipe in one by one, lit up for a moment.
  * One screen only, the Planner Overview: no guided tasks (Ben found them too
  * much like homework). Visitors can search it; nothing else to do.
  *
@@ -101,6 +102,9 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
     const screen = root.querySelector<HTMLElement>('[data-screen]')!;
     const toast = root.querySelector<HTMLElement>('[data-toast-text]')!;
     let query = '';
+    // The order's rows wipe in once, the first time the app is on screen after they arrive.
+    let flash = false;
+    let visible = false;
 
     root.querySelector('[data-today]')!.textContent = `Today: ${fmt(today)}`;
 
@@ -142,10 +146,14 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
         search.value = query;
         const q = query.toLowerCase();
         const list = rows.filter((r) => !q || `${r.po} ${r.supplier} ${r.product}`.toLowerCase().includes(q));
+        let n = 0;
         const body = list.map((r) =>
           h(
             'tr',
-            { class: r.check ? 'warn' : '' },
+            {
+              class: [r.check ? 'warn' : '', flash && r.po === seed.po ? 'new' : ''].join(' ').trim(),
+              style: flash && r.po === seed.po ? `--i:${n++}` : '',
+            },
             h('td', {}, r.product, h('small', {}, `PO ${r.po}`)),
             h('td', { class: 'nowrap' }, r.qty),
             h('td', { class: 'opt' }, r.supplier),
@@ -169,22 +177,53 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
     const render = () => {
       screen.replaceChildren(...views['overview']!());
     };
+    const arrive = () => {
+      flash = true;
+      render();
+      flash = false;
+    };
+    let pending = false;
+    new IntersectionObserver(
+      ([e]) => {
+        visible = !!e?.isIntersecting;
+        if (visible && pending) {
+          pending = false;
+          arrive();
+        }
+      },
+      { threshold: 0.35 },
+    ).observe(root);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Matches the hand-off line above: the rows land as its tag reaches the app.
+    const HANDOFF_MS = 1000;
 
-    const addSample = () => {
-      if (added) return;
+    const showArrival = () => {
+      if (reduced) return render();
+      if (visible) return arrive();
+      pending = true;
+    };
+    const addSample = (fromExtract: boolean) => {
+      // From the extraction, the rows land as its hand-off tag reaches the app
+      const wait = fromExtract && !reduced ? HANDOFF_MS : 0;
+      if (added) {
+        if (fromExtract) setTimeout(showArrival, wait); // "Extract again": replay the arrival
+        return;
+      }
       added = true;
       rows.unshift(...structuredClone(seed.rows.filter((r) => r.po === seed.po)));
-      waiting.hidden = true;
       const n = rows.filter((r) => r.po === seed.po).length;
       const flagged = rows.filter((r) => r.check).length;
-      say(`PO ${seed.po} added`, `${n} rows from the extraction. ${flagged} needs checking.`);
-      render();
+      setTimeout(() => {
+        waiting.hidden = true;
+        say(`PO ${seed.po} added`, `${n} rows from the extraction. ${flagged} needs checking.`);
+        showArrival();
+      }, wait);
     };
-    document.addEventListener('po-extracted', addSample);
-    root.querySelector('[data-add-now]')!.addEventListener('click', addSample);
+    document.addEventListener('po-extracted', () => addSample(true));
+    root.querySelector('[data-add-now]')!.addEventListener('click', () => addSample(false));
     root.querySelector('[data-run-extract]')!.addEventListener('click', () => {
       const ex = document.querySelector<HTMLElement>('[data-extract]');
-      if (!ex) return addSample();
+      if (!ex) return addSample(false);
       ex.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       ex.querySelector<HTMLButtonElement>('[data-go]')?.click();
     });
@@ -544,5 +583,29 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
   .noscript {
     font-size: var(--t-xs);
     color: var(--muted);
+  }
+  /* The extracted order's rows arriving: each wipes in from the left, one after
+     another, lit up for a moment, then settles into the table. */
+  .screen :global(.tbl tr.new) {
+    animation: row-wipe var(--dur-slow) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 140ms);
+  }
+  .screen :global(.tbl tr.new td) {
+    animation: row-lit 1800ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 140ms);
+  }
+  @keyframes row-wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes row-lit {
+    from {
+      background-color: var(--raise);
+      box-shadow: inset 0 1px 0 var(--dim);
+    }
   }
 </style>
