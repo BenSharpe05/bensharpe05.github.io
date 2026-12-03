@@ -19,8 +19,14 @@ stats:
   - { value: "15+", label: "staff use it every day" }
 leadTitle: How an order flows through it
 tags: [Power Platform, Azure Document Intelligence, Power Automate, Dataverse]
-facts:
-  - { label: "Role", value: "Contract AI consultant, working solo" }
+role:
+  summary: "Summer contract. The only person on the project, working one to one with the owner."
+  points:
+    - { title: "Picked the problem", text: "Worked out with the owner where AI would save the business the most time." }
+    - { title: "Owned it end to end", text: "Requirements, design, build and rollout, all on my own." }
+    - { title: "Weekly demos", text: "Showed the owner a working prototype each week and agreed the next step." }
+    - { title: "Learnt a new platform", text: "Chose Power Platform for its low cost and room to grow, then learnt it as I built." }
+  skills: [Requirements gathering, Client communication, Solution design, Learning on the job]
 demo:
   kind: po-ai
   title: See it work

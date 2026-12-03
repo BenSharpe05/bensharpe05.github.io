@@ -16,6 +16,14 @@ tags: [PyTorch, NLP, Machine translation, Attention]
 client:
   name: Heriot-Watt University
   about: coursework for my natural language processing (NLP) course
+role:
+  summary: "University coursework, done as a pair."
+  points:
+    - { title: "Built both designs", text: "Wrote both AI models in PyTorch, including the attention that links each German word to the English." }
+    - { title: "Ran a fair test", text: "Trained each design at several sizes on the same data and scored them the same way." }
+    - { title: "Read past the score", text: "Checked translations by hand and found meaning errors the score misses." }
+    - { title: "What I learnt", text: "Newer isn't always better. With little data, the older design won." }
+  skills: [Experiment design, Error analysis, Teamwork]
 demo:
   kind: translation
   title: See it work

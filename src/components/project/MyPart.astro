@@ -1,0 +1,147 @@
+---
+/**
+ * MyPart: the "My part" section at the bottom of a project page.
+ * One line saying my role, up to four short points (what I did and learnt),
+ * then the skills it shows as chips: people skills first, then the tech.
+ * Content comes from the project's `role` field (src/content.config.ts),
+ * so every new project gets the same section by filling that field in.
+ */
+import Chip from '@components/Chip.astro';
+
+interface Props {
+  role: {
+    summary: string;
+    points: { title: string; text: string }[];
+    skills: string[];
+  };
+  tech: string[];
+}
+const { role, tech } = Astro.props;
+const groups = [
+  { label: 'Skills', items: role.skills },
+  { label: 'Tech', items: tech },
+].filter((g) => g.items.length > 0);
+---
+
+<section class="my-part" aria-labelledby="my-part-title">
+  <div class="head">
+    <h2 id="my-part-title">My part</h2>
+    <p>{role.summary}</p>
+  </div>
+
+  <ol class="points">
+    {
+      role.points.map((p) => (
+        <li>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <dl class="skills">
+    {
+      groups.map((g) => (
+        <div>
+          <dt class="eyebrow">{g.label}</dt>
+          <dd>
+            <ul>
+              {g.items.map((s) => (
+                <li>
+                  <Chip>{s}</Chip>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .my-part {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: var(--s-7);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line); /* same rule as above "See it work" */
+  }
+  .head {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .head h2 {
+    font-size: var(--t-2xl);
+  }
+  .head p {
+    color: var(--muted);
+  }
+
+  /* Four short points: a row of four on wide screens, two on tablets, one on phones */
+  .points {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 600px) {
+    .points {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 960px) {
+    .points {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .points li {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .points h3 {
+    font-size: var(--t-base);
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .points p {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+
+  /* Skills, then tech: a label beside each row of chips (above it on phones) */
+  .skills {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+  }
+  .skills div {
+    display: grid;
+    gap: var(--s-2);
+  }
+  @media (min-width: 600px) {
+    .skills div {
+      grid-template-columns: 6ch minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--s-4);
+    }
+  }
+  .skills dd {
+    margin: 0;
+  }
+  .skills ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

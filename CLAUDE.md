@@ -56,8 +56,10 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
   A `live` project gets a page at `/work/<file name>/` from `src/pages/work/[slug].astro`, in the
   reading order Ben agreed: title, `client` ("Built for" line, every project has one) and optional big `stats` (Purchase order AI opens on these), outcome line (or `leadTitle`), the demo (concept picture, then the "See it work"
-  heading via the demo's `head` slot, then the interactive box), then `facts` (e.g. built in 3 hours),
-  an optional write-up (MDX body; `src/components/project/` has `Flow` and `Cards`), tags, `note`.
+  heading via the demo's `head` slot, then the interactive box), an optional write-up (MDX body;
+  `src/components/project/` has `Flow` and `Cards`), then "My part" (`role` field, `MyPart.astro`:
+  one role line, up to four short titled points on what Ben did and learnt, Skills chips + Tech chips
+  from `tags`), then `note`. Every new project should fill in `role`.
 - `src/components/demos/`: one interactive demo per project, picked by `demo.kind` (add new kinds to
   `DEMOS` in `[slug].astro`). A demo opens with a concept picture of the idea (it plays once when
   scrolled into view, and on hover/tap), then the input alone with a play button; the run plays only
