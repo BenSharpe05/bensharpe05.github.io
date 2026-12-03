@@ -4,7 +4,8 @@
  *  1. SystemOverview: the whole system as five steps (email to app);
  *  2. "See it work" (heading from the page): PoExtract, a whole sample order
  *     extracted field by field;
- *  3. "Try the app": PlannerApp, a clickable copy of the Loading Planner.
+ *  3. "Try the app": PlannerApp, a copy of the Loading Planner where the
+ *     visitor checks the one quantity the AI was unsure of.
  * All data is invented (src/data/collinson/sample.ts).
  */
 import SystemOverview from './SystemOverview.astro';
@@ -22,7 +23,7 @@ import PlannerApp from './PlannerApp.astro';
 
 <div class="part" id="try-the-app">
   <h2>Try the app</h2>
-  <p>A working copy of the app I built for staff in Microsoft Teams, with your extracted order.</p>
+  <p>The AI was only 64% sure of one quantity, so my app asks a person to check it.</p>
 </div>
 
 <PlannerApp />

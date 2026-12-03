@@ -7,14 +7,18 @@
  * Pick a sentence and press Translate. The German is written one word at a
  * time: each word becomes a row of the grid, and each square in that row
  * shows how much the model looked at that English word while writing it
- * (brighter = more). The English word it looked at most lights up, and the
+ * (brighter = more). The German word appears at the end of its row, on the
+ * right, so the grid lines up with the box's left edge. The English word it looked at most lights up, and the
  * line under the grid says so in words. When the run ends, that line says
  * what to notice in this sentence, and hovering or tapping any German word
  * shows its row again.
  *
- * At rest: the English words and an empty grid. Every sentence's grid sits in
- * the same grid cell, so the box is always the size of the largest one and
- * never jumps. Without JavaScript the finished grids show. Reduced motion:
+ * At rest: the English words and an empty grid. The box fits the chosen
+ * sentence (no dead space); only its bottom edge moves when switching. The
+ * text sits beside the grid in a column shared by every sentence (subgrid,
+ * hidden sentences keep their width but no height), and every grid has the
+ * same label width and header height, so nothing shifts sideways. On phones
+ * the text comes first and the grid last, for the same reason. Without JavaScript the finished grids show. Reduced motion:
  * the rows appear all at once.
  */
 import data from '@data/translation/attention.json';
@@ -34,6 +38,9 @@ const sentences = data.sentences as Sentence[];
 /** Brightness of a square: a gentle curve so weaker links stay visible. */
 const shade = (x: number) => (0.06 + 0.94 * Math.pow(x, 0.7)).toFixed(2);
 const top = (row: number[]) => row.indexOf(Math.max(...row));
+/* Every grid has the same label width and header height, so its squares start in the same place. */
+const labelCh = Math.max(...sentences.flatMap((s) => s.de.map((d) => d.length)));
+const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
 ---
 
 <section class="attn" data-attn aria-label="Attention demo">
@@ -52,7 +59,7 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
     </button>
   </div>
 
-  <div class="stack">
+  <div class="sents">
     {
       sentences.map((s, k) => (
         <div class="sent" data-sent={k} data-state="done" hidden={k !== 0}>
@@ -63,24 +70,24 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
 
           <div
             class="grid mono"
-            style={`--cols:${s.en.length}`}
+            style={`--cols:${s.en.length};--label:${labelCh}ch;--head:${headCh}ch`}
             role="img"
             aria-label={`Attention grid. ${s.de.map((d, i) => `For “${d}” it looked most at “${s.en[top(s.w[i]!)]}”.`).join(' ')}`}
           >
-            <span class="corner" aria-hidden="true" />
             {s.en.map((e, j) => (
               <span class="col" data-col={j} aria-hidden="true">
                 {e}
               </span>
             ))}
+            <span class="corner" aria-hidden="true" />
             {s.de.map((d, i) => (
               <>
-                <span class="row" data-row={i} data-top={top(s.w[i]!)} aria-hidden="true">
-                  {d}
-                </span>
                 {s.w[i]!.map((x, j) => (
                   <span class="c" data-r={i} data-c={j} style={`--a:${shade(x)}`} data-pct={Math.round(x * 100)} aria-hidden="true" />
                 ))}
+                <span class="row" data-row={i} data-top={top(s.w[i]!)} aria-hidden="true">
+                  {d}
+                </span>
               </>
             ))}
           </div>
@@ -95,12 +102,12 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
               ))}
             </span>
           </p>
+
+          <p class="read" data-read aria-live="polite">Brighter square = the model looked at that English word more.</p>
         </div>
       ))
     }
   </div>
-
-  <p class="read" data-read aria-live="polite">Brighter square = the model looked at that English word more.</p>
 </section>
 
 <script>
@@ -112,13 +119,15 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
     const sents = [...root.querySelectorAll<HTMLElement>('[data-sent]')];
     const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
     const label = root.querySelector<HTMLElement>('[data-go-label]')!;
-    const read = root.querySelector<HTMLElement>('[data-read]')!;
-    const rest = read.textContent ?? '';
+    const reads = sents.map((s) => s.querySelector<HTMLElement>('[data-read]')!);
+    const rest = reads[0]!.textContent ?? '';
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let current = 0;
     let timer = 0;
 
     const data = () => attn.sentences[current]!;
+    /** The line under the current sentence: what the model is doing, or what to notice. */
+    const say = (...parts: (string | Node)[]) => reads[current]!.replaceChildren(...parts);
     const sent = () => sents[current]!;
 
     /** Light row i: its squares, its German word, and the English word it looked at most. */
@@ -126,7 +135,7 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
       const s = sent();
       s.querySelectorAll('.on, .hot').forEach((el) => el.classList.remove('on', 'hot'));
       if (i === null) {
-        read.textContent = rest;
+        say(rest);
         return;
       }
       const row = s.querySelector<HTMLElement>(`[data-row="${i}"]`)!;
@@ -135,8 +144,7 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
       s.querySelector(`[data-col="${j}"]`)!.classList.add('on');
       s.querySelector(`[data-r="${i}"][data-c="${j}"]`)!.classList.add('hot');
       const d = data();
-      read.innerHTML = '';
-      read.append('Writing ', strong(d.de[i]!), ', it looked most at ', strong(d.en[j]!), ` (${Math.round(d.w[i]![j]! * 100)}%).`);
+      say('Writing ', strong(d.de[i]!), ', it looked most at ', strong(d.en[j]!), ` (${Math.round(d.w[i]![j]! * 100)}%).`);
     };
     const strong = (t: string) => {
       const b = document.createElement('strong');
@@ -158,7 +166,7 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
       show(Infinity);
       sent().dataset['state'] = 'done';
       focus(null);
-      read.textContent = data().insight;
+      say(data().insight);
       label.textContent = 'Translate again';
     };
 
@@ -209,7 +217,7 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
       s.addEventListener('pointerleave', () => {
         if (s.dataset['state'] !== 'done') return;
         s.querySelectorAll('.on, .hot').forEach((el) => el.classList.remove('on', 'hot'));
-        read.textContent = data().insight;
+        say(data().insight);
       });
     }
 
@@ -285,42 +293,60 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
     color: var(--fg);
   }
 
-  /* Every sentence in one cell: the box is the size of the largest */
-  .stack {
+  /* Every sentence in one cell. Hidden ones keep their width (so the text
+     column never moves sideways) but take no height (so there's no dead space). */
+  .sents {
     display: grid;
   }
   .sent {
     grid-area: 1 / 1;
     display: grid;
+    grid-template-areas:
+      'in'
+      'out'
+      'read'
+      'grid';
     align-content: start;
     gap: var(--s-4);
     min-width: 0;
   }
-  /* Wide screens: the grid on the left, the sentences beside it */
-  @media (min-width: 900px) {
-    .sent {
-      grid-template-columns: max-content minmax(0, 1fr);
-      grid-template-areas:
-        'grid in'
-        'grid out';
-      grid-template-rows: auto 1fr;
-      gap: var(--s-4) var(--s-7);
-    }
-    .in {
-      grid-area: in;
-    }
-    .out {
-      grid-area: out;
-      align-self: start;
-    }
-    .grid {
-      grid-area: grid;
-      align-self: start;
-    }
-  }
   .sent[hidden] {
     display: grid;
     visibility: hidden;
+    height: 0;
+    overflow: hidden;
+  }
+  .in {
+    grid-area: in;
+  }
+  .out {
+    grid-area: out;
+  }
+  .read {
+    grid-area: read;
+  }
+  .grid {
+    grid-area: grid;
+  }
+  /* Wide screens: the grid on the left, the text beside it */
+  @media (min-width: 900px) {
+    .sents {
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: var(--s-5);
+    }
+    .sent {
+      grid-area: 1 / 1 / 2 / -1;
+      grid-template-columns: subgrid;
+      grid-template-areas:
+        'grid in'
+        'grid out'
+        'grid read';
+      grid-template-rows: auto auto 1fr;
+      row-gap: var(--s-4);
+    }
+    .grid {
+      align-self: start;
+    }
   }
   .io {
     display: grid;
@@ -338,7 +364,8 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
   /* The heatmap: a label column, then one column per English word */
   .grid {
     display: grid;
-    grid-template-columns: max-content repeat(var(--cols), minmax(0, 40px));
+    grid-template-columns: repeat(var(--cols), minmax(0, 40px)) calc(var(--label) + var(--s-2));
+    grid-template-rows: calc(var(--head) + var(--s-1));
     gap: 3px;
     align-items: center;
     width: fit-content;
@@ -355,9 +382,10 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
     white-space: nowrap;
     transition: color var(--dur) var(--ease-out);
   }
+  /* Each German word sits at the end of its row, once written */
   .row {
-    padding-right: var(--s-2);
-    text-align: right;
+    padding-left: var(--s-2);
+    text-align: left;
     white-space: nowrap;
     cursor: default;
     transition: color var(--dur) var(--ease-out);
@@ -391,10 +419,18 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
   [data-state='playing'] .dw:not(.written) {
     visibility: hidden;
   }
+  /* Room for the longest line, so the grid below it (on phones) never jumps */
   .read {
-    min-height: 1.6em;
+    min-height: calc(3 * 1lh);
     margin: 0;
     color: var(--muted);
+  }
+  @media (min-width: 900px) {
+    .read {
+      min-height: 0;
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--line);
+    }
   }
   .read :global(strong) {
     font-weight: 500;

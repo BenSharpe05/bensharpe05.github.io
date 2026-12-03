@@ -6,13 +6,11 @@
  *
  * Drawn in the site's own dark parts, keeping the real app's layout (side
  * menu, screens, tables). It waits, dimmed, until the sample order above is
- * extracted (PoExtract fires `po-extracted`), then that order's rows arrive. Three small tasks guide the
- * visitor through what the real system does:
- *  1. Manual Review: fix the quantity the AI wasn't sure of;
- *  2. Instruction Dates: send the loading instruction, and the arrival and
- *     delivery dates are worked out from the haulage rules (working days,
- *     weekends skipped) and the customer is emailed;
- *  3. Weekly Deliveries: book next week's arrivals in.
+ * extracted (PoExtract fires `po-extracted`), then that order's rows arrive.
+ * One screen only, the Planner Overview, and one task: the AI was only 64%
+ * sure of one quantity, so the row waits for a person. The visitor checks it
+ * against the scan and saves the right number: the AI never guesses alone.
+ * (Ben dropped the other screens and tasks as too much like homework.)
  *
  * Everything runs in the browser; nothing is saved. Nothing moves unless the
  * visitor clicks. Data: src/data/collinson/sample.ts (all invented).
@@ -21,22 +19,9 @@ import { APP_TODAY, HAULAGE, PLANNER_ROWS, SAMPLE_PO } from '@data/collinson/sam
 
 const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_ROWS, email: SAMPLE_PO.customerEmail.value, po: SAMPLE_PO.number.value });
 
-const screens = [
-  { id: 'overview', label: 'Planner Overview', icon: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z' },
-  { id: 'review', label: 'Manual Review', icon: 'M12 3 2 21h20zM12 10v5M12 18v.5' },
-  { id: 'instructions', label: 'Instruction Dates', icon: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5' },
-  { id: 'weekly', label: 'Weekly Deliveries', icon: 'M2 4h3l3 11h11l2-8H6M9 20h.5M17 20h.5' },
-  { id: 'haulage', label: 'Haulage Rules', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2' },
-];
 ---
 
 <div class="planner" data-planner data-seed={seed}>
-  <ol class="tasks" aria-label="Things to try">
-    <li data-task="review"><button type="button" data-go-task="review"><span class="tick" aria-hidden="true"></span> Fix the order the AI flagged</button></li>
-    <li data-task="instructions"><button type="button" data-go-task="instructions"><span class="tick" aria-hidden="true"></span> Send its loading instruction</button></li>
-    <li data-task="weekly"><button type="button" data-go-task="weekly"><span class="tick" aria-hidden="true"></span> Book in next week's deliveries</button></li>
-  </ol>
-
   <div class="window">
     <div class="titlebar">
       <span class="app-name">Loading Planner</span>
@@ -44,19 +29,6 @@ const screens = [
       <span class="today mono" data-today></span>
     </div>
     <div class="app">
-      <nav class="nav" aria-label="App screens">
-        {
-          screens.map((s, i) => (
-            <button type="button" class="nav-btn" data-nav={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={s.icon} />
-              </svg>
-              <span class="nav-label">{s.label}</span>
-              {s.id === 'review' && <span class="badge" data-badge />}
-            </button>
-          ))
-        }
-      </nav>
       <div class="screen" data-screen aria-live="polite">
         <noscript>
           <p class="noscript">This demo needs JavaScript.</p>
@@ -130,19 +102,13 @@ const screens = [
     let added = false;
     const screen = root.querySelector<HTMLElement>('[data-screen]')!;
     const toast = root.querySelector<HTMLElement>('[data-toast-text]')!;
-    const badge = root.querySelector<HTMLElement>('[data-badge]')!;
-    const done = new Set<string>();
-    let current = 'overview';
     let query = '';
-    let fixing: string | null = null;
+    let fixing = false;
+    let fixed = '';
 
     root.querySelector('[data-today]')!.textContent = `Today: ${fmt(today)}`;
 
     const arrival = (r: Row) => (r.instruction ? addWorkDays(parse(r.instruction), rules.get(r.haulier)!.arrivalDays) : null);
-    const delivery = (r: Row) => {
-      const a = arrival(r);
-      return a ? addDays(a, rules.get(r.haulier)!.customerDays) : null;
-    };
     const status = (r: Row) => {
       if (r.check) return 'Needs review';
       const a = arrival(r);
@@ -150,18 +116,9 @@ const screens = [
       if (a <= today) return 'Arrived';
       return `Arrives ${wc(a)}`;
     };
-    const nextWeek = addDays(monday(today), 7);
-    const inNextWeek = (r: Row) => {
-      const a = arrival(r);
-      return !!a && monday(a).getTime() === nextWeek.getTime();
-    };
 
     const say = (title: string, body?: string) => {
       toast.textContent = body ? `${title}. ${body}` : title;
-    };
-    const complete = (task: string) => {
-      done.add(task);
-      root.querySelector(`[data-task="${task}"]`)?.classList.add('done');
     };
 
     const head = (title: string, sub: string) => h('div', { class: 'scr-head' }, h('h3', {}, title), h('p', {}, sub));
@@ -176,6 +133,76 @@ const screens = [
           h('tbody', {}, ...(body.length ? body : [h('tr', {}, h('td', { colspan: String(cols.length), class: 'empty' }, empty))])),
         ),
       );
+
+    /* ---- The one task: check the quantity the AI was unsure of ---- */
+    const review = (): HTMLElement | null => {
+      const r = rows.find((x) => x.check);
+      if (!r) {
+        return fixed
+          ? h('p', { class: 'flag-bar done' }, h('span', { class: 'flag-icon', 'aria-hidden': 'true' }, '✓'), h('span', {}, fixed))
+          : null;
+      }
+      const c = r.check!;
+      if (!fixing) {
+        const btn = h('button', { type: 'button', class: 'btn primary small' }, 'Check it');
+        btn.addEventListener('click', () => {
+          fixing = true;
+          render();
+          screen.querySelector<HTMLButtonElement>('.opt-btn')?.focus();
+        });
+        return h(
+          'div',
+          { class: 'flag-bar' },
+          h('span', { class: 'flag-icon', 'aria-hidden': 'true' }, '⚑'),
+          h('span', {}, h('strong', {}, '1 row needs a person. '), `The AI was only 64% sure of a ${c.field.toLowerCase()}, so it didn't guess.`),
+          btn,
+        );
+      }
+      const opts = c.options.map((o) => h('button', { type: 'button', class: 'opt-btn', 'data-pick': o, 'aria-pressed': 'false' }, o));
+      const save = h('button', { type: 'button', class: 'btn primary', disabled: '' }, 'Save') as HTMLButtonElement;
+      const hint = h('p', { class: 'hint', 'aria-live': 'polite' });
+      let pick = '';
+      opts.forEach((b) =>
+        b.addEventListener('click', () => {
+          pick = b.dataset['pick']!;
+          opts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          save.disabled = false;
+          hint.textContent = '';
+        }),
+      );
+      save.addEventListener('click', () => {
+        if (pick !== c.correct) {
+          hint.textContent = `Look at the order again: it says ${c.correct}.`;
+          return;
+        }
+        r.qty = c.correct;
+        delete r.check;
+        fixing = false;
+        fixed = `Saved as ${r.qty}. Anything the AI is less than 90% sure of waits for a person, like this.`;
+        say('Saved', `${r.product}: quantity set to ${r.qty}.`);
+        render();
+      });
+      const cancel = h('button', { type: 'button', class: 'btn' }, 'Cancel');
+      cancel.addEventListener('click', () => {
+        fixing = false;
+        render();
+      });
+      return h(
+        'div',
+        { class: 'fix' },
+        h('p', { class: 'fix-title' }, `PO ${r.po} · ${r.product}`),
+        h(
+          'div',
+          { class: 'fix-grid' },
+          h('div', {}, h('p', { class: 'k' }, 'On the order (scan)'), h('p', { class: 'scan' }, h('span', { class: 'smudge' }, c.correct))),
+          h('div', {}, h('p', { class: 'k' }, 'The AI read'), h('p', { class: 'read' }, c.read, h('small', {}, ' ⚑ 64% sure'))),
+        ),
+        h('p', { class: 'k' }, `What is the right ${c.field.toLowerCase()}?`),
+        h('div', { class: 'opts' }, ...opts),
+        hint,
+        h('div', { class: 'actions' }, cancel, save),
+      );
+    };
 
     /* ---- Screens ---- */
     const views: Record<string, () => HTMLElement[]> = {
@@ -208,173 +235,16 @@ const screens = [
           again?.focus();
           again?.setSelectionRange(query.length, query.length);
         });
-        return [head('Loading Planner Overview', 'Every tile line on order, one row each.'), h('div', { class: 'toolbar' }, search), t];
+        const bar = review();
+        return [head('Loading Planner Overview', 'Every tile line on order, one row each.'), ...(bar ? [bar] : []), h('div', { class: 'toolbar' }, search), t];
       },
 
-      review() {
-        const flagged = rows.filter((r) => r.check);
-        const out: HTMLElement[] = [head('Manual Review Required', 'The AI was less than 90% sure of these. Please check them.')];
-        if (fixing) {
-          const r = rows.find((x) => x.id === fixing)!;
-          const c = r.check!;
-          const opts = c.options.map((o) =>
-            h('button', { type: 'button', class: 'opt-btn', 'data-pick': o, 'aria-pressed': 'false' }, o),
-          );
-          const save = h('button', { type: 'button', class: 'btn primary', disabled: '' }, 'Save') as HTMLButtonElement;
-          const hint = h('p', { class: 'hint', 'aria-live': 'polite' });
-          let pick = '';
-          opts.forEach((b) =>
-            b.addEventListener('click', () => {
-              pick = b.dataset['pick']!;
-              opts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-              save.disabled = false;
-              hint.textContent = '';
-            }),
-          );
-          save.addEventListener('click', () => {
-            if (pick !== c.correct) {
-              hint.textContent = `Look at the order again: it says ${c.correct}.`;
-              return;
-            }
-            r.qty = c.correct;
-            delete r.check;
-            fixing = null;
-            complete('review');
-            say('Saved', `${r.product}: quantity set to ${r.qty}. The row is back in the planner.`);
-            render();
-          });
-          const cancel = h('button', { type: 'button', class: 'btn' }, 'Cancel');
-          cancel.addEventListener('click', () => {
-            fixing = null;
-            render();
-          });
-          out.push(
-            h(
-              'div',
-              { class: 'fix' },
-              h('p', { class: 'fix-title' }, `PO ${r.po} · ${r.product}`),
-              h('div', { class: 'fix-grid' },
-                h('div', {},
-                  h('p', { class: 'k' }, 'On the order (scan)'),
-                  h('p', { class: 'scan' }, h('span', { class: 'smudge' }, c.correct)),
-                ),
-                h('div', {},
-                  h('p', { class: 'k' }, 'The AI read'),
-                  h('p', { class: 'read' }, c.read, h('small', {}, ' ⚑ 64% sure')),
-                ),
-              ),
-              h('p', { class: 'k' }, `What is the right ${c.field.toLowerCase()}?`),
-              h('div', { class: 'opts' }, ...opts),
-              hint,
-              h('div', { class: 'actions' }, cancel, save),
-            ),
-          );
-          return out;
-        }
-        const body = flagged.map((r) => {
-          const btn = h('button', { type: 'button', class: 'btn primary small' }, 'Check');
-          btn.addEventListener('click', () => {
-            fixing = r.id;
-            render();
-          });
-          return h('tr', {}, h('td', { class: 'opt' }, r.po), h('td', {}, r.product, h('small', {}, r.supplier)), h('td', {}, r.check!.field), h('td', { class: 'right' }, btn));
-        });
-        out.push(table([{ t: 'PO', opt: true }, { t: 'Product' }, { t: 'Field to check' }, { t: '', cls: 'right' }], body, 'All clear. Nothing needs checking.'));
-        return out;
-      },
-
-      instructions() {
-        const pos = [...new Set(rows.map((r) => r.po))];
-        const body = pos.map((po) => {
-          const lines = rows.filter((r) => r.po === po);
-          const first = lines[0]!;
-          const blocked = lines.some((r) => r.check);
-          let action: HTMLElement;
-          if (first.instruction) {
-            action = h('span', { class: 'sent' }, `Sent ${fmt(parse(first.instruction))}`);
-          } else if (blocked) {
-            action = h('span', { class: 'muted' }, 'Waiting on Manual Review');
-          } else {
-            action = h('button', { type: 'button', class: 'btn primary small' }, 'Send today');
-            action.addEventListener('click', () => {
-              for (const r of lines) r.instruction = seed.today;
-              const a = arrival(first)!;
-              const d = delivery(first)!;
-              complete('instructions');
-              say(`Dates worked out: arrives ${wc(a)}`, `Customer emailed (${seed.email}): “Your tiles are on their way. Expected delivery: ${fmt(d)}.”`);
-              render();
-            });
-          }
-          const a = arrival(first);
-          return h(
-            'tr',
-            {},
-            h('td', {}, `PO ${po}`, h('small', {}, `${first.supplier} · ${lines.length} ${lines.length === 1 ? 'line' : 'lines'}`)),
-            h('td', { class: 'opt' }, first.haulier),
-            h('td', { class: 'nowrap' }, a ? wc(a) : '—'),
-            h('td', { class: 'right' }, action),
-          );
-        });
-        return [
-          head('Instruction Dates', 'Send the loading instruction and the dates work themselves out.'),
-          table([{ t: 'Order' }, { t: 'Haulier', opt: true }, { t: 'Arrives' }, { t: '', cls: 'right' }], body, ''),
-        ];
-      },
-
-      weekly() {
-        const list = rows.filter(inNextWeek);
-        const body = list.map((r) => {
-          const sw = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(!!r.booked), 'aria-label': `Delivery booked in: ${r.product}` }, h('span', { class: 'knob' }));
-          const lbl = h('span', { class: 'sw-label' }, r.booked ? 'Yes' : 'No');
-          sw.addEventListener('click', () => {
-            r.booked = !r.booked;
-            sw.setAttribute('aria-checked', String(r.booked));
-            lbl.textContent = r.booked ? 'Yes' : 'No';
-            if (list.every((x) => x.booked)) {
-              complete('weekly');
-              say('All booked in', `Every delivery for ${wc(nextWeek)} is confirmed.`);
-            }
-          });
-          return h('tr', {}, h('td', {}, r.product, h('small', {}, `PO ${r.po}`)), h('td', { class: 'nowrap' }, r.qty), h('td', { class: 'opt' }, r.haulier), h('td', {}, h('span', { class: 'sw' }, sw, lbl)));
-        });
-        return [
-          head(`Confirm Next Week's Deliveries`, `Everything arriving ${wc(nextWeek)}. Confirm each one is booked in.`),
-          table([{ t: 'Product' }, { t: 'Qty' }, { t: 'Haulier', opt: true }, { t: 'Booked in' }], body, 'Nothing arriving next week yet.'),
-        ];
-      },
-
-      haulage() {
-        const body = seed.haulage.map((r) =>
-          h('tr', {}, h('td', {}, r.name), h('td', {}, `${r.arrivalDays} working days`), h('td', {}, `${r.customerDays} days`)),
-        );
-        return [
-          head('Haulage Rules', 'How long each service takes. The dates in the planner come from here.'),
-          table([{ t: 'Service' }, { t: 'To our warehouse' }, { t: 'On to the customer' }], body, ''),
-        ];
-      },
     };
 
     const render = () => {
-      const n = rows.filter((r) => r.check).length;
-      badge.textContent = n ? String(n) : '';
-      badge.hidden = !n;
-      for (const b of root.querySelectorAll<HTMLButtonElement>('[data-nav]')) b.setAttribute('aria-pressed', String(b.dataset['nav'] === current));
-      screen.replaceChildren(...views[current]!());
+      screen.replaceChildren(...views['overview']!());
     };
 
-    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-nav]'))
-      b.addEventListener('click', () => {
-        current = b.dataset['nav']!;
-        fixing = null;
-        render();
-      });
-    for (const t of root.querySelectorAll<HTMLElement>('[data-go-task]')) {
-      t.addEventListener('click', () => {
-        current = t.dataset['goTask']!;
-        fixing = null;
-        render();
-      });
-    }
     const addSample = () => {
       if (added) return;
       added = true;
@@ -382,8 +252,7 @@ const screens = [
       waiting.hidden = true;
       const n = rows.filter((r) => r.po === seed.po).length;
       const flagged = rows.filter((r) => r.check).length;
-      say(`PO ${seed.po} added`, `${n} rows from the extraction. ${flagged} needs checking in Manual Review.`);
-      current = 'overview';
+      say(`PO ${seed.po} added`, `${n} rows from the extraction. ${flagged} needs a person to check it.`);
       render();
     };
     document.addEventListener('po-extracted', addSample);
@@ -403,66 +272,6 @@ const screens = [
   .planner {
     display: grid;
     gap: var(--s-3);
-  }
-
-  /* Guide: three things to try, ticked as they're done */
-  .tasks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: task;
-  }
-  .tasks li {
-    counter-increment: task;
-  }
-  .tasks button {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    min-height: 44px;
-    padding: 0 var(--s-4) 0 var(--s-3);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    background: transparent;
-    color: var(--muted);
-    font: inherit;
-    font-size: var(--t-sm);
-    cursor: pointer;
-    transition:
-      color var(--dur) var(--ease-out),
-      border-color var(--dur) var(--ease-out);
-  }
-  .tasks button:hover {
-    color: var(--fg);
-    border-color: var(--dim);
-  }
-  .tick {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border: 1px solid var(--muted);
-    border-radius: 50%;
-    font-family: var(--f-mono);
-    font-size: 0.66rem;
-  }
-  .tick::before {
-    content: counter(task);
-  }
-  .tasks li.done button {
-    color: var(--fg);
-    border-color: var(--muted);
-  }
-  .tasks li.done .tick {
-    background: var(--fg);
-    border-color: var(--fg);
-    color: var(--bg);
-  }
-  .tasks li.done .tick::before {
-    content: '✓';
   }
 
   /* The app's frame: the same box as the PO run */
@@ -493,113 +302,7 @@ const screens = [
     margin-left: auto;
   }
   .app {
-    display: grid;
     min-height: 460px;
-  }
-  @media (min-width: 760px) {
-    .app {
-      grid-template-columns: 196px minmax(0, 1fr);
-    }
-  }
-
-  /* Side menu (a row of icons on phones) */
-  .nav {
-    display: flex;
-    border-bottom: 1px solid var(--line);
-  }
-  @media (min-width: 760px) {
-    .nav {
-      flex-direction: column;
-      padding: var(--s-2) 0;
-      border-bottom: 0;
-      border-right: 1px solid var(--line);
-    }
-  }
-  .nav-btn {
-    position: relative;
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s-3);
-    min-height: 48px;
-    padding: 0 var(--s-3);
-    border: 0;
-    border-left: 2px solid transparent;
-    background: transparent;
-    color: var(--muted);
-    font: inherit;
-    font-size: var(--t-sm);
-    text-align: left;
-    cursor: pointer;
-    transition:
-      color var(--dur) var(--ease-out),
-      background-color var(--dur) var(--ease-out);
-  }
-  @media (min-width: 760px) {
-    .nav-btn {
-      flex: none;
-      justify-content: flex-start;
-      padding: 0 var(--s-4);
-    }
-  }
-  .nav-btn:hover {
-    color: var(--fg);
-    background: var(--raise);
-  }
-  .nav-btn[aria-pressed='true'] {
-    color: var(--fg);
-    background: var(--raise);
-    border-left-color: var(--fg);
-  }
-  .nav-btn svg {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-  }
-  .nav-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  @media (min-width: 760px) {
-    .nav-label {
-      position: static;
-      width: auto;
-      height: auto;
-      clip-path: none;
-    }
-  }
-  .badge {
-    position: absolute;
-    top: 8px;
-    right: calc(50% - 22px);
-    min-width: 18px;
-    padding: 0 5px;
-    border-radius: var(--radius-pill);
-    background: var(--fg);
-    color: var(--bg);
-    font-family: var(--f-mono);
-    font-size: 0.66rem;
-    line-height: 18px;
-    text-align: center;
-  }
-  @media (min-width: 760px) {
-    .badge {
-      position: static;
-      margin-left: auto;
-    }
-  }
-  .badge[hidden] {
-    display: none;
   }
 
   /* Screens */
@@ -916,5 +619,33 @@ const screens = [
   .noscript {
     font-size: var(--t-xs);
     color: var(--muted);
+  }
+  /* The one task: a bar over the table while a row waits for a person */
+  .screen :global(.flag-bar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin: 0;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--muted);
+    border-radius: var(--radius);
+    background: var(--raise);
+    font-size: var(--t-sm);
+  }
+  .screen :global(.flag-bar > span:nth-child(2)) {
+    flex: 1 1 24ch;
+  }
+  .screen :global(.flag-bar strong) {
+    font-weight: 500;
+  }
+  .screen :global(.flag-bar.done) {
+    border-color: var(--line);
+    background: transparent;
+    color: var(--muted);
+  }
+  .screen :global(.flag-icon) {
+    font-family: var(--f-mono);
+    color: var(--fg);
   }
 </style>

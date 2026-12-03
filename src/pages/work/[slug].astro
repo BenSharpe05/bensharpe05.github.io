@@ -18,9 +18,6 @@ import Chip from '@components/Chip.astro';
 import AgentReplay from '@components/demos/AgentReplay.astro';
 import PurchaseOrderAI from '@components/demos/collinson/PurchaseOrderAI.astro';
 import Translation from '@components/demos/translation/Translation.astro';
-import PoPreview from '@components/previews/PoPreview.astro';
-import AgentLogPreview from '@components/previews/AgentLogPreview.astro';
-import AttentionPreview from '@components/previews/AttentionPreview.astro';
 
 export const getStaticPaths = (async () => {
   const live = (await getCollection('projects', ({ data }) => data.status === 'live')).sort(
@@ -43,15 +40,7 @@ const DEMOS = {
   translation: Translation,
 } as const;
 
-/** The same small previews as the home page list, shown on the "Next project" card. */
-const PREVIEWS = {
-  po: PoPreview,
-  'agent-log': AgentLogPreview,
-  attention: AttentionPreview,
-} as const;
-
 const { project, next } = Astro.props;
-const NextPreview = next?.data.preview ? PREVIEWS[next.data.preview.kind] : undefined;
 const { data } = project;
 const { Content } = await render(project);
 const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
@@ -63,6 +52,28 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       <a class="back" href="/#projects"><span aria-hidden="true">←</span> All projects</a>
       <p class="eyebrow">{data.type} · {data.year}</p>
       <h1>{data.title}</h1>
+      {
+        data.client && (
+          <p class="client">
+            <span class="eyebrow">Built for</span>
+            <span>
+              <strong>{data.client.name}</strong> · {data.client.about}
+            </span>
+          </p>
+        )
+      }
+      {
+        data.stats.length > 0 && (
+          <dl class="stats">
+            {data.stats.map((s) => (
+              <div>
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
       {!Demo && <p class="outcome">{data.outcome}</p>}
       {data.intro && <p class="intro">{data.intro}</p>}
     </header>
@@ -71,7 +82,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       data.demo && Demo && (
         <section class="container demo" aria-labelledby="demo-title">
           <Demo>
-            <h2 class="lead-title" slot="lead">{data.outcome}</h2>
+            <h2 class="lead-title" slot="lead">{data.leadTitle ?? data.outcome}</h2>
             <div class="demo-head" slot="head">
               <h2 id="demo-title">{data.demo.title}</h2>
               <p>{data.demo.caption}</p>
@@ -119,20 +130,13 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       <nav class="next" aria-label="Next project">
         {
           next ? (
-            <a class="next-card" href={`/work/${next.id}/`} data-next>
+            <a class="next-link" href={`/work/${next.id}/`}>
+              <span class="next-label mono">Next project</span>
               <span class="next-text">
-                <span class="next-label mono">
-                  Next project <span aria-hidden="true">→</span>
-                </span>
                 <span class="next-title">{next.data.title}</span>
                 <span class="next-outcome">{next.data.outcome}</span>
-                <span class="next-go" aria-hidden="true">→</span>
               </span>
-              {NextPreview && (
-                <span class="next-art" aria-hidden="true">
-                  <NextPreview />
-                </span>
-              )}
+              <span class="next-go" aria-hidden="true">→</span>
             </a>
           ) : (
             <Button href="/#projects" variant="ghost">
@@ -156,6 +160,45 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     content: '';
     margin-top: var(--s-3);
     border-top: 1px solid var(--line);
+  }
+  /* Who it was for, then the headline numbers: read before anything else */
+  .client {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    margin-top: var(--s-2);
+    color: var(--muted);
+  }
+  .client .eyebrow {
+    min-width: 10ch; /* labels share a width, so the values line up */
+  }
+  .client strong {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5) var(--s-7);
+    margin: var(--s-4) 0 var(--s-3);
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse; /* number first on screen, label read after it */
+    gap: var(--s-1);
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--muted);
+  }
+  .stats dd {
+    margin: 0;
+    font-size: var(--t-display);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .stats dt {
+    color: var(--muted);
   }
   .lead-title {
     margin-bottom: var(--s-3);
@@ -183,6 +226,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     background: var(--raise);
   }
   h1 {
+    margin-left: var(--display-inset);
     font-size: var(--t-display);
     line-height: var(--lh-tight);
     letter-spacing: var(--tracking-tight);
@@ -280,118 +324,57 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     font-size: var(--t-sm);
     color: var(--muted);
   }
-  /* "Next project": a card of its own, set apart from the page above, that reads
-     label first ("Next project →"), then the title. Hovering lifts it, slides the
-     arrow and plays the project's preview once (same as the home page list). */
+  /* "Next project": a quiet, optional link to keep looking, not a section of its own.
+     One slim row: small label, the title and outcome, an arrow that slides on hover. */
   .next {
-    margin-top: var(--s-8);
+    margin-top: var(--s-7);
   }
-  .next-card {
-    position: relative;
+  .next-link {
     display: grid;
-    gap: var(--s-5);
-    padding: var(--s-5);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--fg);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-1) var(--s-4);
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
     text-decoration: none;
-    transition:
-      border-color var(--dur) var(--ease-out),
-      background-color var(--dur) var(--ease-out);
-  }
-  .next-card:hover,
-  .next-card:focus-visible {
-    border-color: var(--muted);
-    background: var(--raise);
-  }
-  .next-text {
-    position: relative;
-    display: grid;
-    gap: var(--s-2);
-    align-content: center;
-    padding-right: 56px;
   }
   .next-label {
-    width: fit-content;
-    margin-bottom: var(--s-2);
-    padding: 6px 12px;
-    border-radius: var(--radius-pill);
-    background: var(--fg);
-    color: var(--bg);
+    grid-column: 1 / -1;
     font-size: var(--t-xs);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
   }
+  .next-text {
+    display: grid;
+    gap: 2px;
+  }
   .next-title {
-    font-size: var(--t-3xl);
-    line-height: var(--lh-snug);
-    letter-spacing: -0.01em;
+    font-size: var(--t-lg);
+    font-weight: 500;
+    color: var(--fg);
   }
   .next-outcome {
-    max-width: 40ch;
-    color: var(--muted);
-  }
-  .next-art {
-    display: none;
+    font-size: var(--t-sm);
   }
   .next-go {
-    position: absolute;
-    top: 0;
-    right: 0;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: var(--surface);
     font-size: var(--t-lg);
-    transition:
-      transform var(--dur) var(--ease-out),
-      background-color var(--dur) var(--ease-out),
-      color var(--dur) var(--ease-out);
+    color: var(--fg);
+    transition: transform var(--dur) var(--ease-out);
   }
-  .next-card:hover .next-go,
-  .next-card:focus-visible .next-go {
-    transform: translateX(4px);
-    background: var(--fg);
-    color: var(--bg);
+  .next-link:hover .next-title,
+  .next-link:focus-visible .next-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
-  @media (min-width: 860px) {
-    .next-card {
-      grid-template-columns: minmax(0, 1fr) 340px;
-      align-items: center;
-      padding: var(--s-6);
-    }
-    .next-text {
-      padding-right: 0;
-    }
-    .next-art {
-      display: grid;
-      place-items: center;
-      min-height: 200px;
-      padding: var(--s-4);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--bg);
-    }
-    .next-go {
-      position: static;
-      margin-top: var(--s-3);
-    }
+  .next-link:hover .next-go,
+  .next-link:focus-visible .next-go {
+    transform: translateX(6px);
   }
 </style>
 
-<script>
-  // Play the next project's preview once each time the card is hovered or focused.
-  for (const card of document.querySelectorAll<HTMLElement>('[data-next]')) {
-    const play = () => {
-      card.classList.remove('play');
-      void card.offsetWidth;
-      card.classList.add('play');
-    };
-    card.addEventListener('pointerenter', play);
-    card.addEventListener('focus', play);
-  }
-</script>

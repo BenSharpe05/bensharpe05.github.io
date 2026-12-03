@@ -38,6 +38,10 @@
   --t-3xl: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);     /* page titles */
   --t-display: clamp(2.5rem, 1.6rem + 4.4vw, 4.25rem); /* hero name */
 
+  /* Big letters carry more built-in space on their left, so display-size headings look
+     indented next to small text. This pulls them back into line (optical alignment). */
+  --display-inset: -0.065em;
+
   --lh-tight: 1.05;
   --lh-snug: 1.25;
   --lh-body: 1.6;

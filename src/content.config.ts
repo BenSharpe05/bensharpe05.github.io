@@ -27,6 +27,15 @@ const projects = defineCollection({
     status: z.enum(['live', 'coming-soon', 'draft']).default('draft'),
     /** Optional headline number, e.g. { value: "~10 hrs", label: "saved a week" }. */
     stat: z.object({ value: z.string(), label: z.string() }).optional(),
+    /**
+     * Project page: big headline numbers under the title, e.g.
+     * { value: "~10 hrs", label: "of admin saved every week" }. Two reads best.
+     */
+    stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    /** Project page: who the work was for, shown above the stats, e.g. a client company. */
+    client: z.object({ name: z.string(), about: z.string() }).optional(),
+    /** Project page: heading over the concept picture. Defaults to the outcome line. */
+    leadTitle: z.string().optional(),
     tags: z.array(z.string()).default([]),
     /** Project page: a short paragraph under the title setting the scene. */
     intro: z.string().optional(),

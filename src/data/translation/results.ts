@@ -20,16 +20,16 @@ export interface Model {
 export const MODELS: Model[] = [
   {
     id: 'lstm',
-    name: 'Bi-LSTM',
-    how: 'Reads the whole English sentence first, then writes the German, looking back at the English for each word.',
+    name: 'Older design (Bi-LSTM, 2014)',
+    how: 'The standard for translation before Transformers. Reads the whole English sentence first, then writes the German, looking back at the English for each word.',
     spec: 'Seq2seq + attention · 21.5M parameters',
     bleu: 32.71,
     win: true,
   },
   {
     id: 'transformer',
-    name: 'Transformer',
-    how: 'Reads and writes in one stream, where each word can only see the words before it.',
+    name: 'Newer design (Transformer, 2017)',
+    how: 'The design behind ChatGPT. Reads and writes in one stream, where each word can only see the words before it.',
     spec: 'Decoder-only · 20.7M parameters',
     bleu: 28.94,
   },
@@ -45,8 +45,8 @@ export interface Word {
   w: string;
   /** fine: different word, same meaning. wrong: changes the meaning. */
   mark?: 'fine' | 'wrong';
-  /** Plain-English gloss shown under a marked word. */
-  gloss?: string;
+  /** Plain-English meaning of the AI's word and of the human's word, shown under a difference. */
+  gloss?: [string, string];
 }
 
 export const MISS = {
@@ -54,9 +54,10 @@ export const MISS = {
   model: 'Transformer',
   out: [
     { w: 'Zwei' }, { w: 'Jungen' }, { w: 'liegen' }, { w: 'im' }, { w: 'Gras' }, { w: 'und' },
-    { w: 'blicken', mark: 'fine', gloss: 'looking' },
+    { w: 'blicken', mark: 'fine', gloss: ['looking', 'looking'] },
     { w: 'nach' },
-    { w: 'unten', mark: 'wrong', gloss: 'down' },
+    { w: 'unten', mark: 'wrong', gloss: ['down', 'up'] },
   ] as Word[],
-  ref: 'Zwei Jungen liegen im Gras und schauen nach oben',
+  /** The human translation, word for word in line with `out`. */
+  ref: ['Zwei', 'Jungen', 'liegen', 'im', 'Gras', 'und', 'schauen', 'nach', 'oben'],
 };
