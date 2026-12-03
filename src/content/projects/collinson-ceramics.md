@@ -14,7 +14,6 @@ preview:
 client:
   name: Collinson Ceramics
   about: an independent tile business (SME) in Edinburgh
-before: a manual Excel spreadsheet
 stats:
   - { value: "~10 hrs", label: "of admin saved every week" }
   - { value: "15+", label: "staff use it every day" }

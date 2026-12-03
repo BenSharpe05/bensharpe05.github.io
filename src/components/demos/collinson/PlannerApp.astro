@@ -1,0 +1,548 @@
+---
+/**
+ * PlannerApp: a clickable copy of the Loading Planner app Ben built for
+ * Collinson Ceramics (a Power Apps canvas app that staff use inside Microsoft
+ * Teams), filled with invented data.
+ *
+ * Drawn in the site's own dark parts, keeping the real app's layout (side
+ * menu, screens, tables). It waits, dimmed, until the sample order above is
+ * extracted (PoExtract fires `po-extracted`), then that order's rows arrive.
+ * One screen only, the Planner Overview: no guided tasks (Ben found them too
+ * much like homework). Visitors can search it; nothing else to do.
+ *
+ * Everything runs in the browser; nothing is saved. Nothing moves unless the
+ * visitor clicks. Data: src/data/collinson/sample.ts (all invented).
+ */
+import { APP_TODAY, HAULAGE, PLANNER_ROWS, SAMPLE_PO } from '@data/collinson/sample';
+
+const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_ROWS, email: SAMPLE_PO.customerEmail.value, po: SAMPLE_PO.number.value });
+
+---
+
+<div class="planner" data-planner data-seed={seed}>
+  <div class="window">
+    <div class="titlebar">
+      <span class="app-name">Loading Planner</span>
+      <span class="where mono">Power Apps, in Teams</span>
+      <span class="today mono" data-today></span>
+    </div>
+    <div class="app">
+      <div class="screen" data-screen aria-live="polite">
+        <noscript>
+          <p class="noscript">This demo needs JavaScript.</p>
+        </noscript>
+      </div>
+    </div>
+    <div class="waiting" data-waiting>
+      <p class="waiting-title">The app is waiting for the sample order.</p>
+      <p class="waiting-sub">Extract it above and its rows land here, ready to work on.</p>
+      <div class="waiting-actions">
+        <button type="button" class="w-btn primary" data-run-extract>Extract it above <span aria-hidden="true">↑</span></button>
+        <button type="button" class="w-btn" data-add-now>Add it straight in</button>
+      </div>
+    </div>
+    <!-- What the system does in the background is announced to screen readers only (Ben found a visible bar unnecessary). -->
+    <p class="sr-only" role="status" data-toast-text></p>
+  </div>
+  <p class="foot">Invented data. Nothing you do here is saved.</p>
+</div>
+
+<script>
+  type Rule = { name: string; arrivalDays: number; customerDays: number };
+  type Row = {
+    id: string;
+    po: string;
+    product: string;
+    qty: string;
+    supplier: string;
+    haulier: string;
+    instruction?: string;
+    check?: { field: string; read: string; options: string[]; correct: string };
+    booked?: boolean;
+  };
+  type Seed = { today: string; haulage: Rule[]; rows: Row[]; email: string; po: string };
+
+  /* ---- Dates (all in UTC, so time zones never shift a day) ---- */
+  const DAY = 86_400_000;
+  const parse = (iso: string) => new Date(`${iso}T00:00:00Z`);
+  const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
+  /** Count forward n working days, skipping Saturdays and Sundays. */
+  const addWorkDays = (d: Date, n: number) => {
+    let out = d;
+    while (n > 0) {
+      out = addDays(out, 1);
+      const wd = out.getUTCDay();
+      if (wd !== 0 && wd !== 6) n--;
+    }
+    return out;
+  };
+  const monday = (d: Date) => addDays(d, -((d.getUTCDay() + 6) % 7));
+  const fmt = (d: Date, weekday = true) =>
+    d.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', ...(weekday ? { weekday: 'short' } : {}) });
+  const wc = (d: Date) => `w/c ${fmt(monday(d), false)}`;
+
+  /* ---- Tiny DOM helper: text is always set as text, never as HTML ---- */
+  type Child = Node | string | null | undefined | false;
+  const h = (tag: string, attrs: Record<string, string> = {}, ...kids: Child[]) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    for (const k of kids) if (k) el.append(k);
+    return el;
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-planner]')) {
+    const seed = JSON.parse(root.dataset['seed']!) as Seed;
+    const today = parse(seed.today);
+    const rules = new Map(seed.haulage.map((r) => [r.name, r]));
+    // The sample order's rows arrive only once it has been extracted (or added directly).
+    const rows: Row[] = structuredClone(seed.rows.filter((r) => r.po !== seed.po));
+    const waiting = root.querySelector<HTMLElement>('[data-waiting]')!;
+    let added = false;
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    const toast = root.querySelector<HTMLElement>('[data-toast-text]')!;
+    let query = '';
+
+    root.querySelector('[data-today]')!.textContent = `Today: ${fmt(today)}`;
+
+    const arrival = (r: Row) => (r.instruction ? addWorkDays(parse(r.instruction), rules.get(r.haulier)!.arrivalDays) : null);
+    const status = (r: Row) => {
+      if (r.check) return 'Needs review';
+      const a = arrival(r);
+      if (!a) return 'Awaiting instruction';
+      if (a <= today) return 'Arrived';
+      return `Arrives ${wc(a)}`;
+    };
+
+    const say = (title: string, body?: string) => {
+      toast.textContent = body ? `${title}. ${body}` : title;
+    };
+
+    const head = (title: string, sub: string) => h('div', { class: 'scr-head' }, h('h3', {}, title), h('p', {}, sub));
+    const table = (cols: { t: string; opt?: boolean; cls?: string }[], body: HTMLElement[], empty: string) =>
+      h(
+        'div',
+        { class: 'tbl-wrap' },
+        h(
+          'table',
+          { class: 'tbl' },
+          h('thead', {}, h('tr', {}, ...cols.map((c) => h('th', { scope: 'col', class: [c.opt ? 'opt' : '', c.cls ?? ''].join(' ').trim() }, c.t)))),
+          h('tbody', {}, ...(body.length ? body : [h('tr', {}, h('td', { colspan: String(cols.length), class: 'empty' }, empty))])),
+        ),
+      );
+
+    /* ---- Screens ---- */
+    const views: Record<string, () => HTMLElement[]> = {
+      overview() {
+        const search = h('input', {
+          type: 'search',
+          class: 'search',
+          placeholder: 'Search by PO, supplier or product…',
+          'aria-label': 'Search the planner',
+        }) as HTMLInputElement;
+        search.value = query;
+        const q = query.toLowerCase();
+        const list = rows.filter((r) => !q || `${r.po} ${r.supplier} ${r.product}`.toLowerCase().includes(q));
+        const body = list.map((r) =>
+          h(
+            'tr',
+            { class: r.check ? 'warn' : '' },
+            h('td', {}, r.product, h('small', {}, `PO ${r.po}`)),
+            h('td', { class: 'nowrap' }, r.qty),
+            h('td', { class: 'opt' }, r.supplier),
+            h('td', { class: 'opt' }, r.haulier),
+            h('td', {}, status(r)),
+          ),
+        );
+        const t = table([{ t: 'Product' }, { t: 'Qty' }, { t: 'Supplier', opt: true }, { t: 'Haulier', opt: true }, { t: 'Status' }], body, 'Nothing matches that search.');
+        search.addEventListener('input', () => {
+          query = search.value;
+          render();
+          const again = screen.querySelector<HTMLInputElement>('.search');
+          again?.focus();
+          again?.setSelectionRange(query.length, query.length);
+        });
+        return [head('Loading Planner Overview', 'Every tile line on order, one row each.'), h('div', { class: 'toolbar' }, search), t];
+      },
+
+    };
+
+    const render = () => {
+      screen.replaceChildren(...views['overview']!());
+    };
+
+    const addSample = () => {
+      if (added) return;
+      added = true;
+      rows.unshift(...structuredClone(seed.rows.filter((r) => r.po === seed.po)));
+      waiting.hidden = true;
+      const n = rows.filter((r) => r.po === seed.po).length;
+      const flagged = rows.filter((r) => r.check).length;
+      say(`PO ${seed.po} added`, `${n} rows from the extraction. ${flagged} needs checking.`);
+      render();
+    };
+    document.addEventListener('po-extracted', addSample);
+    root.querySelector('[data-add-now]')!.addEventListener('click', addSample);
+    root.querySelector('[data-run-extract]')!.addEventListener('click', () => {
+      const ex = document.querySelector<HTMLElement>('[data-extract]');
+      if (!ex) return addSample();
+      ex.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      ex.querySelector<HTMLButtonElement>('[data-go]')?.click();
+    });
+    render();
+  }
+</script>
+
+<style>
+  /* Drawn in the site's own dark parts (the same box as the PO run), keeping the app's layout */
+  .planner {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  /* The app's frame: the same box as the PO run */
+  .window {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .titlebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .app-name {
+    font-weight: 500;
+  }
+  .where,
+  .today {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .today {
+    margin-left: auto;
+  }
+  .app {
+    min-height: 460px;
+  }
+
+  /* Screens */
+  .screen {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    min-width: 0;
+    padding: var(--s-4);
+  }
+  .screen :global(.scr-head) {
+    display: grid;
+    gap: 2px;
+  }
+  .screen :global(h3) {
+    font-size: var(--t-lg);
+    font-weight: 500;
+  }
+  .screen :global(.scr-head p) {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .screen :global(.search) {
+    width: 100%;
+    max-width: 360px;
+    min-height: 40px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--t-sm);
+  }
+  .screen :global(.search::placeholder) {
+    color: var(--muted);
+  }
+  .screen :global(.search:focus) {
+    outline: none;
+    border-color: var(--muted);
+  }
+  .screen :global(.tbl-wrap) {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+  .screen :global(.tbl) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t-sm);
+  }
+  .screen :global(.tbl th) {
+    padding: var(--s-2) var(--s-3);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .screen :global(.tbl td) {
+    padding: var(--s-2) var(--s-3);
+    border-top: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  .screen :global(.tbl tbody tr:first-child td) {
+    border-top: 0;
+  }
+  .screen :global(.tbl small) {
+    display: block;
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  /* A row waiting on review: marked with a flag and a dashed edge */
+  .screen :global(.tbl tr.warn td) {
+    background: var(--raise);
+  }
+  .screen :global(.tbl tr.warn td:first-child) {
+    box-shadow: inset 2px 0 0 var(--fg);
+  }
+  .screen :global(.nowrap) {
+    white-space: nowrap;
+  }
+  .screen :global(.right) {
+    text-align: right;
+  }
+  .screen :global(.empty),
+  .screen :global(.muted) {
+    color: var(--muted);
+  }
+  .screen :global(.sent) {
+    font-size: var(--t-xs);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .screen :global(.sent::before) {
+    content: '✓ ';
+    color: var(--fg);
+  }
+  @media (max-width: 599px) {
+    .screen {
+      padding: var(--s-3);
+    }
+    .screen :global(.opt) {
+      display: none;
+    }
+    .screen :global(.tbl th),
+    .screen :global(.tbl td) {
+      padding: var(--s-2);
+    }
+  }
+
+  /* Buttons: the site's own */
+  .screen :global(.btn),
+  .w-btn {
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out);
+  }
+  .screen :global(.btn:hover),
+  .w-btn:hover {
+    border-color: var(--muted);
+  }
+  .screen :global(.btn.primary),
+  .w-btn.primary {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .screen :global(.btn.primary:hover),
+  .w-btn.primary:hover {
+    background: transparent;
+    color: var(--fg);
+  }
+  .screen :global(.btn:disabled) {
+    border-color: var(--line);
+    background: transparent;
+    color: var(--muted);
+    cursor: default;
+  }
+  .screen :global(.btn.small) {
+    min-height: 36px;
+    padding: 0 var(--s-3);
+  }
+
+  /* Manual Review: the fix panel */
+  .screen :global(.fix) {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 520px;
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+  .screen :global(.fix-title) {
+    font-weight: 500;
+  }
+  .screen :global(.fix-grid) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+  }
+  .screen :global(.k) {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .screen :global(.scan) {
+    display: inline-block;
+    margin-top: var(--s-1);
+    padding: var(--s-2) var(--s-3);
+    border: 1px dashed var(--muted);
+    border-radius: var(--radius-sm);
+    font-family: var(--f-mono);
+    font-size: var(--t-xl);
+  }
+  .screen :global(.smudge) {
+    filter: blur(1px);
+  }
+  .screen :global(.read) {
+    margin-top: var(--s-1);
+    font-family: var(--f-mono);
+    font-size: var(--t-xl);
+  }
+  .screen :global(.read small) {
+    font-family: var(--f-body);
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .screen :global(.opts) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .screen :global(.opt-btn) {
+    min-width: 72px;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--f-mono);
+    font-size: var(--t-base);
+    cursor: pointer;
+  }
+  .screen :global(.opt-btn:hover) {
+    border-color: var(--muted);
+  }
+  .screen :global(.opt-btn[aria-pressed='true']) {
+    border-color: var(--fg);
+    background: var(--raise);
+  }
+  .screen :global(.hint) {
+    min-height: 1.4em;
+    font-size: var(--t-sm);
+  }
+  .screen :global(.actions) {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s-2);
+  }
+
+  /* Weekly Deliveries: on/off switches */
+  .screen :global(.sw) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .screen :global(.switch) {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--muted);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    cursor: pointer;
+  }
+  .screen :global(.switch::after) {
+    content: '';
+    position: absolute;
+    inset: -10px 0;
+  }
+  .screen :global(.knob) {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .screen :global(.switch[aria-checked='true']) {
+    border-color: var(--fg);
+    background: var(--fg);
+  }
+  .screen :global(.switch[aria-checked='true'] .knob) {
+    background: var(--bg);
+    transform: translateX(20px);
+  }
+
+  /* Before the sample order arrives: the app waits, dimmed, with a way in */
+  .waiting {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    background: color-mix(in srgb, var(--surface) 93%, transparent);
+    text-align: center;
+  }
+  .waiting[hidden] {
+    display: none;
+  }
+  .waiting-title {
+    font-size: var(--t-xl);
+    font-weight: 500;
+  }
+  .waiting-sub {
+    max-width: 40ch;
+    color: var(--muted);
+  }
+  .waiting-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+  }
+  .w-btn {
+    min-height: 44px;
+  }
+
+  .foot,
+  .noscript {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+</style>

@@ -77,3 +77,62 @@ export const SAMPLE_PO: SamplePo = {
   ],
   total: '£2,013.00',
 };
+
+/* ------------------------------------------------------------------ */
+/* The Loading Planner app                                             */
+/* ------------------------------------------------------------------ */
+
+/** "Today" inside the demo app, so the dates always make sense. */
+export const APP_TODAY = '2026-03-02';
+
+export interface HaulageRule {
+  name: string;
+  /** Working days from loading instruction to arrival at the warehouse. */
+  arrivalDays: number;
+  /** Calendar days from arrival to the customer's delivery. */
+  customerDays: number;
+}
+
+export const HAULAGE: HaulageRule[] = [
+  { name: 'Road groupage', arrivalDays: 8, customerDays: 7 },
+  { name: 'Road express', arrivalDays: 4, customerDays: 5 },
+  { name: 'Sea freight', arrivalDays: 25, customerDays: 7 },
+];
+
+export interface PlannerRow {
+  id: string;
+  po: string;
+  product: string;
+  qty: string;
+  supplier: string;
+  haulier: string;
+  /** ISO date the loading instruction was sent, if it has been. */
+  instruction?: string;
+  /** Fields the AI wasn't sure of; the row waits in Manual Review until fixed. */
+  check?: { field: string; read: string; options: string[]; correct: string };
+  booked?: boolean;
+}
+
+/**
+ * The planner's starting rows. The sample order's four lines are first; the
+ * flagged one waits in Manual Review. The rest fill out the table.
+ */
+export const PLANNER_ROWS: PlannerRow[] = [
+  { id: 'r1', po: '40217', product: 'Stone Grey 60×60 Matt Rect', qty: '24 CT', supplier: 'Northwind Ceramica', haulier: 'Road groupage' },
+  { id: 'r2', po: '40217', product: 'Ivory Gloss 30×60 Wall', qty: '12 CT', supplier: 'Northwind Ceramica', haulier: 'Road groupage' },
+  {
+    id: 'r3',
+    po: '40217',
+    product: 'Charcoal Hex 20×23 Matt',
+    qty: '8 CT',
+    supplier: 'Northwind Ceramica',
+    haulier: 'Road groupage',
+    check: { field: 'Quantity', read: '8 CT', options: ['6 CT', '8 CT', '9 CT'], correct: '6 CT' },
+  },
+  { id: 'r4', po: '40217', product: 'Stone Grey Bullnose Trim', qty: '40 PC', supplier: 'Northwind Ceramica', haulier: 'Road groupage' },
+  { id: 'r5', po: '40198', product: 'Oak Plank 20×120 Porcelain', qty: '30 CT', supplier: 'Larkspur Tiles', haulier: 'Road express', instruction: '2026-02-27' },
+  { id: 'r6', po: '40198', product: 'Oak Plank Skirting', qty: '15 PC', supplier: 'Larkspur Tiles', haulier: 'Road express', instruction: '2026-02-27' },
+  { id: 'r7', po: '40205', product: 'Terrazzo White 60×60', qty: '18 CT', supplier: 'Bellhaven Stone', haulier: 'Road groupage', instruction: '2026-02-26' },
+  { id: 'r8', po: '40209', product: 'Sage Zellige 10×10', qty: '9 CT', supplier: 'Larkspur Tiles', haulier: 'Road groupage', instruction: '2026-02-27' },
+  { id: 'r9', po: '40211', product: 'Slate Black 30×60 Riven', qty: '22 CT', supplier: 'Bellhaven Stone', haulier: 'Sea freight', instruction: '2026-02-09' },
+];
