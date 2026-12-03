@@ -52,6 +52,7 @@ const links = [
     font-weight: 500;
     color: var(--fg);
     text-decoration: none;
+    white-space: nowrap;
   }
   .tile {
     display: inline-grid;
@@ -80,8 +81,15 @@ const links = [
     padding: 0;
     list-style: none;
   }
+  /* Short links (CV) get an invisible 44px-wide tap area without moving the text */
+  nav a::after {
+    content: '';
+    position: absolute;
+    inset: 0 min(0px, calc((100% - 44px) / 2));
+  }
   nav a {
     display: inline-flex;
+    position: relative;
     align-items: center;
     min-height: 44px; /* comfortable tap target */
     font-family: var(--f-mono);

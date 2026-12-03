@@ -134,9 +134,13 @@ const PREVIEWS = {
       color var(--dur) var(--ease-out),
       padding var(--dur-slow) var(--ease-out);
   }
-  a.item:hover,
-  a.item:focus-visible,
+  /* The row shown in the preview box is brightened but stays in line;
+     only a hovered or focused row nudges in */
   .item.active {
+    color: var(--fg);
+  }
+  a.item:hover,
+  a.item:focus-visible {
     color: var(--fg);
     padding-left: var(--s-3);
   }

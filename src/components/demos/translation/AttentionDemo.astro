@@ -80,6 +80,7 @@ const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
               </span>
             ))}
             <span class="corner" aria-hidden="true" />
+            <span class="hint" aria-hidden="true">Press Translate to fill this in</span>
             {s.de.map((d, i) => (
               <>
                 {s.w[i]!.map((x, j) => (
@@ -372,6 +373,25 @@ const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
     max-width: 100%;
     font-size: var(--t-xs);
     color: var(--muted);
+    position: relative;
+  }
+  /* Before the first run: say why the grid is empty, so it doesn't read as loading */
+  .hint {
+    position: absolute;
+    top: calc(var(--head) + var(--s-1));
+    right: calc(var(--label) + var(--s-2));
+    bottom: 0;
+    left: 0;
+    display: none;
+    place-items: center;
+    padding: var(--s-3);
+    font-family: var(--f-body);
+    font-size: var(--t-sm);
+    text-align: center;
+    color: var(--fg);
+  }
+  [data-state='ready'] .hint {
+    display: grid;
   }
   .col {
     justify-self: center;

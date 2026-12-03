@@ -8,6 +8,8 @@ import Button from './Button.astro';
 import { person } from '@data/profile';
 
 const year = new Date().getFullYear();
+// No "View CV" button on the CV page itself.
+const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
 ---
 
 <footer class="site-footer" id="contact">
@@ -20,18 +22,21 @@ const year = new Date().getFullYear();
       </div>
       <div class="actions">
         <EmailLink class="btn-email" show="address">Email</EmailLink>
-        <Button href="/cv/" variant="ghost">View CV</Button>
+        {!onCv && <Button href="/cv/" variant="ghost">View CV</Button>}
       </div>
     </div>
 
     <ul class="links mono" aria-label="Elsewhere">
       <li><a href={person.linkedin} rel="me">LinkedIn</a></li>
+      <li><a href={person.github} rel="me">GitHub</a></li>
       <li><a href="/about/">About</a></li>
     </ul>
 
     <div class="small">
       <p class="mono muted">© {year} Ben Sharpe · {person.location}</p>
-      <p class="mono muted">Built with Astro</p>
+      <p class="mono muted">
+        Built with Astro · <a class="code" href={person.siteRepo} aria-label="This site's code on GitHub">code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+      </p>
     </div>
   </div>
 </footer>
@@ -106,10 +111,22 @@ const year = new Date().getFullYear();
   .links a:hover {
     color: var(--fg);
   }
+  .code {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    text-underline-offset: 4px;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .code:hover {
+    color: var(--fg);
+  }
   .small {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: var(--s-2) var(--s-5);
     padding-block: var(--s-4) var(--s-6);
     font-size: var(--t-xs);

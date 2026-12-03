@@ -1,6 +1,6 @@
 ---
 /**
- * PoExtract: "See it work" for the Purchase order AI. A whole sample purchase
+ * PoExtract: "See it work" for the Order-reading AI. A whole sample purchase
  * order on the left; press Extract and a scan line runs down it. Each detail
  * the AI picks out is boxed as the line passes, and its value lands on the
  * right with how sure the AI is. One smudged quantity scores under 90%, so it
@@ -113,6 +113,7 @@ const low = (r: Read) => r.score < THRESHOLD;
 
     <div class="rows">
       <p class="rows-title mono">Tile lines → database rows</p>
+      <p class="hint" aria-hidden="true">Press Extract to fill these in</p>
       <table>
         <thead>
           <tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Sure</th></tr>
@@ -165,8 +166,6 @@ const low = (r: Read) => r.score < THRESHOLD;
       beam.style.opacity = '0';
       out.dataset['state'] = 'done';
       label.textContent = 'Extract again';
-      // The app demo below listens for this and adds the order's rows.
-      document.dispatchEvent(new CustomEvent('po-extracted'));
     };
 
     const play = () => {
@@ -444,6 +443,22 @@ const low = (r: Read) => r.score < THRESHOLD;
     flex: none;
     font-size: var(--t-xs);
     color: var(--muted);
+  }
+  /* Before the first run: say why the table is empty, so it doesn't read as loading */
+  .rows {
+    position: relative;
+  }
+  .hint {
+    position: absolute;
+    inset: auto 0 0;
+    top: calc(var(--t-xs) * 4);
+    display: none;
+    place-items: center;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+  .out[data-state='ready'] .hint {
+    display: grid;
   }
   .rows-title {
     margin-bottom: var(--s-2);

@@ -14,6 +14,9 @@ export const person = {
   /** Email, reversed then base64-encoded. Decoded in the browser by EmailLink. */
   emailEncoded: 'bW9jLmtvb2x0dW9AZXByYWhzLm5lYg==',
   linkedin: 'https://www.linkedin.com/in/bensharpe05',
+  github: 'https://github.com/BenSharpe05',
+  /** This website's own code. */
+  siteRepo: 'https://github.com/BenSharpe05/bensharpe05.github.io',
 };
 
 /** One CV entry: "**name** | *detail*" on the left, "place | **when**" on the right. */
@@ -23,6 +26,8 @@ export interface Entry {
   place?: string;
   when?: string;
   points: string[];
+  /** A project page on this site that shows this work (added under the bullets; not part of the PDF wording). */
+  project?: { href: string; label: string };
 }
 
 export const summary =
@@ -53,6 +58,7 @@ export const experience: Entry[] = [
     detail: 'Contract AI Solutions Consultant',
     place: 'Edinburgh, Scotland',
     when: '06/2025 – 10/2025 & 07/2026',
+    project: { href: '/work/collinson-ceramics/', label: 'See the system I built, and try it' },
     points: [
       'Evaluated multiple AI use cases with the SME owner to scope and prioritise business needs, identifying a critical logistics tracking bottleneck to target for automation.',
       'Architected an end-to-end data orchestration platform (training a custom Azure AI model and integrating it into a cloud pipeline and custom app) through weekly executive presentations dedicated to requirements gathering and iterative feedback, freeing up ~10 hours of the owner’s time per week.',

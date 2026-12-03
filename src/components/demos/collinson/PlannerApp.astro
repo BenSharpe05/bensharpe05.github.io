@@ -5,8 +5,8 @@
  * Teams), filled with invented data.
  *
  * Drawn in the site's own dark parts, keeping the real app's layout (side
- * menu, screens, tables). It waits, dimmed, until the sample order above is
- * extracted (PoExtract fires `po-extracted`), then that order's rows arrive.
+ * menu, screens, tables). The sample order from the extraction above is
+ * already in, so the app is ready to use without pressing anything first.
  * One screen only, the Planner Overview, and one task: the AI was only 64%
  * sure of one quantity, so the row waits for a person. The visitor checks it
  * against the scan and saves the right number: the AI never guesses alone.
@@ -33,14 +33,6 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
         <noscript>
           <p class="noscript">This demo needs JavaScript.</p>
         </noscript>
-      </div>
-    </div>
-    <div class="waiting" data-waiting>
-      <p class="waiting-title">The app is waiting for the sample order.</p>
-      <p class="waiting-sub">Extract it above and its rows land here, ready to work on.</p>
-      <div class="waiting-actions">
-        <button type="button" class="w-btn primary" data-run-extract>Extract it above <span aria-hidden="true">↑</span></button>
-        <button type="button" class="w-btn" data-add-now>Add it straight in</button>
       </div>
     </div>
     <!-- What the system does in the background is announced to screen readers only (Ben found a visible bar unnecessary). -->
@@ -96,10 +88,11 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
     const seed = JSON.parse(root.dataset['seed']!) as Seed;
     const today = parse(seed.today);
     const rules = new Map(seed.haulage.map((r) => [r.name, r]));
-    // The sample order's rows arrive only once it has been extracted (or added directly).
-    const rows: Row[] = structuredClone(seed.rows.filter((r) => r.po !== seed.po));
-    const waiting = root.querySelector<HTMLElement>('[data-waiting]')!;
-    let added = false;
+    // The sample order's rows come first: it's the order the AI just read above.
+    const rows: Row[] = structuredClone([
+      ...seed.rows.filter((r) => r.po === seed.po),
+      ...seed.rows.filter((r) => r.po !== seed.po),
+    ]);
     const screen = root.querySelector<HTMLElement>('[data-screen]')!;
     const toast = root.querySelector<HTMLElement>('[data-toast-text]')!;
     let query = '';
@@ -245,24 +238,6 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
       screen.replaceChildren(...views['overview']!());
     };
 
-    const addSample = () => {
-      if (added) return;
-      added = true;
-      rows.unshift(...structuredClone(seed.rows.filter((r) => r.po === seed.po)));
-      waiting.hidden = true;
-      const n = rows.filter((r) => r.po === seed.po).length;
-      const flagged = rows.filter((r) => r.check).length;
-      say(`PO ${seed.po} added`, `${n} rows from the extraction. ${flagged} needs a person to check it.`);
-      render();
-    };
-    document.addEventListener('po-extracted', addSample);
-    root.querySelector('[data-add-now]')!.addEventListener('click', addSample);
-    root.querySelector('[data-run-extract]')!.addEventListener('click', () => {
-      const ex = document.querySelector<HTMLElement>('[data-extract]');
-      if (!ex) return addSample();
-      ex.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      ex.querySelector<HTMLButtonElement>('[data-go]')?.click();
-    });
     render();
   }
 </script>
@@ -578,41 +553,6 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
   .screen :global(.switch[aria-checked='true'] .knob) {
     background: var(--bg);
     transform: translateX(20px);
-  }
-
-  /* Before the sample order arrives: the app waits, dimmed, with a way in */
-  .waiting {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: var(--s-2);
-    padding: var(--s-5);
-    background: color-mix(in srgb, var(--surface) 93%, transparent);
-    text-align: center;
-  }
-  .waiting[hidden] {
-    display: none;
-  }
-  .waiting-title {
-    font-size: var(--t-xl);
-    font-weight: 500;
-  }
-  .waiting-sub {
-    max-width: 40ch;
-    color: var(--muted);
-  }
-  .waiting-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--s-2);
-    margin-top: var(--s-2);
-  }
-  .w-btn {
-    min-height: 44px;
   }
 
   .foot,
