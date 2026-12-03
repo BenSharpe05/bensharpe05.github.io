@@ -13,8 +13,9 @@
  * shows its row again.
  *
  * At rest: the English words and an empty grid. Every sentence's grid sits in
- * the same grid cell, so the box is always the size of the largest one and
- * never jumps. Without JavaScript the finished grids show. Reduced motion:
+ * the same grid cell and is drawn to the largest one's size (label width,
+ * header height, rows), and on wide screens the sentences beside it share one
+ * column (subgrid), so nothing moves when switching sentence. Without JavaScript the finished grids show. Reduced motion:
  * the rows appear all at once.
  */
 import data from '@data/translation/attention.json';
@@ -34,6 +35,11 @@ const sentences = data.sentences as Sentence[];
 /** Brightness of a square: a gentle curve so weaker links stay visible. */
 const shade = (x: number) => (0.06 + 0.94 * Math.pow(x, 0.7)).toFixed(2);
 const top = (row: number[]) => row.indexOf(Math.max(...row));
+/* Every grid is drawn to the size of the largest, so nothing moves when switching sentence:
+   the same label width, header height and number of rows (shorter ones are padded). */
+const labelCh = Math.max(...sentences.flatMap((s) => s.de.map((d) => d.length)));
+const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
+const maxRows = Math.max(...sentences.map((s) => s.de.length));
 ---
 
 <section class="attn" data-attn aria-label="Attention demo">
@@ -63,7 +69,7 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
 
           <div
             class="grid mono"
-            style={`--cols:${s.en.length}`}
+            style={`--cols:${s.en.length};--label:${labelCh}ch;--head:${headCh}ch`}
             role="img"
             aria-label={`Attention grid. ${s.de.map((d, i) => `For “${d}” it looked most at “${s.en[top(s.w[i]!)]}”.`).join(' ')}`}
           >
@@ -80,6 +86,14 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
                 </span>
                 {s.w[i]!.map((x, j) => (
                   <span class="c" data-r={i} data-c={j} style={`--a:${shade(x)}`} data-pct={Math.round(x * 100)} aria-hidden="true" />
+                ))}
+              </>
+            ))}
+            {Array.from({ length: maxRows - s.de.length }, () => (
+              <>
+                <span class="row pad" aria-hidden="true">&nbsp;</span>
+                {s.en.map(() => (
+                  <span class="c pad" aria-hidden="true" />
                 ))}
               </>
             ))}
@@ -296,15 +310,21 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
     gap: var(--s-4);
     min-width: 0;
   }
-  /* Wide screens: the grid on the left, the sentences beside it */
+  /* Wide screens: the grid on the left, the sentences beside it. The columns are
+     shared by every sentence (subgrid), so the text never shifts sideways. */
   @media (min-width: 900px) {
-    .sent {
+    .stack {
       grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: var(--s-7);
+    }
+    .sent {
+      grid-area: 1 / 1 / 2 / -1;
+      grid-template-columns: subgrid;
       grid-template-areas:
         'grid in'
         'grid out';
       grid-template-rows: auto 1fr;
-      gap: var(--s-4) var(--s-7);
+      row-gap: var(--s-4);
     }
     .in {
       grid-area: in;
@@ -338,7 +358,8 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
   /* The heatmap: a label column, then one column per English word */
   .grid {
     display: grid;
-    grid-template-columns: max-content repeat(var(--cols), minmax(0, 40px));
+    grid-template-columns: calc(var(--label) + var(--s-2)) repeat(var(--cols), minmax(0, 40px));
+    grid-template-rows: calc(var(--head) + var(--s-1));
     gap: 3px;
     align-items: center;
     width: fit-content;
@@ -373,6 +394,9 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
     opacity: var(--a);
     transition: opacity var(--dur) var(--ease-out);
   }
+  .pad {
+    visibility: hidden;
+  }
   .c.hot {
     outline: 1px solid var(--fg);
     outline-offset: 2px;
@@ -391,10 +415,16 @@ const top = (row: number[]) => row.indexOf(Math.max(...row));
   [data-state='playing'] .dw:not(.written) {
     visibility: hidden;
   }
+  /* Room for the longest line, so the box never changes height */
   .read {
-    min-height: 1.6em;
+    min-height: calc(3 * 1lh);
     margin: 0;
     color: var(--muted);
+  }
+  @media (min-width: 900px) {
+    .read {
+      min-height: calc(2 * 1lh);
+    }
   }
   .read :global(strong) {
     font-weight: 500;

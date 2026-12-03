@@ -18,6 +18,6 @@ facts:
 demo:
   kind: translation
   title: See it work
-  caption: "Pick a sentence and press Translate to watch my older-design model (a Bi-LSTM) write the German, one word at a time."
+  caption: "Pick a sentence and press Translate to watch my winning model write the German."
 note: "The attention weights are real, exported from my Bi-LSTM. The example under “What the score missed” is one of five translations supplied with the coursework for us to analyse."
 ---
