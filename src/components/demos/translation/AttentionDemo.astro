@@ -7,7 +7,8 @@
  * Pick a sentence and press Translate. The German is written one word at a
  * time: each word becomes a row of the grid, and each square in that row
  * shows how much the model looked at that English word while writing it
- * (brighter = more). The English word it looked at most lights up, and the
+ * (brighter = more). The German word appears at the end of its row, on the
+ * right, so the grid lines up with the box's left edge. The English word it looked at most lights up, and the
  * line under the grid says so in words. When the run ends, that line says
  * what to notice in this sentence, and hovering or tapping any German word
  * shows its row again.
@@ -73,20 +74,20 @@ const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
             role="img"
             aria-label={`Attention grid. ${s.de.map((d, i) => `For “${d}” it looked most at “${s.en[top(s.w[i]!)]}”.`).join(' ')}`}
           >
-            <span class="corner" aria-hidden="true" />
             {s.en.map((e, j) => (
               <span class="col" data-col={j} aria-hidden="true">
                 {e}
               </span>
             ))}
+            <span class="corner" aria-hidden="true" />
             {s.de.map((d, i) => (
               <>
-                <span class="row" data-row={i} data-top={top(s.w[i]!)} aria-hidden="true">
-                  {d}
-                </span>
                 {s.w[i]!.map((x, j) => (
                   <span class="c" data-r={i} data-c={j} style={`--a:${shade(x)}`} data-pct={Math.round(x * 100)} aria-hidden="true" />
                 ))}
+                <span class="row" data-row={i} data-top={top(s.w[i]!)} aria-hidden="true">
+                  {d}
+                </span>
               </>
             ))}
           </div>
@@ -331,7 +332,7 @@ const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
   @media (min-width: 900px) {
     .sents {
       grid-template-columns: max-content minmax(0, 1fr);
-      column-gap: var(--s-7);
+      column-gap: var(--s-5);
     }
     .sent {
       grid-area: 1 / 1 / 2 / -1;
@@ -363,7 +364,7 @@ const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
   /* The heatmap: a label column, then one column per English word */
   .grid {
     display: grid;
-    grid-template-columns: calc(var(--label) + var(--s-2)) repeat(var(--cols), minmax(0, 40px));
+    grid-template-columns: repeat(var(--cols), minmax(0, 40px)) calc(var(--label) + var(--s-2));
     grid-template-rows: calc(var(--head) + var(--s-1));
     gap: 3px;
     align-items: center;
@@ -381,9 +382,10 @@ const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
     white-space: nowrap;
     transition: color var(--dur) var(--ease-out);
   }
+  /* Each German word sits at the end of its row, once written */
   .row {
-    padding-right: var(--s-2);
-    text-align: right;
+    padding-left: var(--s-2);
+    text-align: left;
     white-space: nowrap;
     cursor: default;
     transition: color var(--dur) var(--ease-out);
