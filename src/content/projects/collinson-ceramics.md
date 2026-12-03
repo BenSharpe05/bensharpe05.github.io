@@ -23,10 +23,10 @@ role:
   title: Contract AI Solutions Consultant
   summary: "Summer contract, working one to one with the owner of Collinson Ceramics."
   points:
-    - { title: "Where I started", text: "I didn't arrive with a fixed idea. I sat down with the owner, learnt how the business runs, and together we picked the job where AI would save the most time." }
-    - { title: "Owning it", text: "I was the only technical person in the company, so the whole project was mine: working out what was needed, designing it, building it and getting staff using it." }
-    - { title: "Every week", text: "I met the owner every week to show a working version, hear what wasn't right and agree the next step. Problems came up early, while they were still cheap to fix." }
-    - { title: "Learning fast", text: "I chose Microsoft's Power Platform because it was cheap to run and could grow with the business. I'd never used it before, so I learnt it as I built." }
+    - { title: "Where I started", text: "Rather than arriving with a fixed idea, I sat down with the owner to learn how the business runs. Together we picked the job where AI would save the most time." }
+    - { title: "Owning it", text: "As the only technical person in the company, I owned the whole project: working out what was needed, designing it, building it and getting staff using it." }
+    - { title: "Every week", text: "Each week the owner saw a working version, told me what wasn't right, and we agreed the next step. Problems surfaced early, while they were still cheap to fix." }
+    - { title: "Learning fast", text: "Microsoft's Power Platform won on cost and room to grow, even though I'd never used it. Learning it on the go became part of the job." }
   skills: [Requirements gathering, Client communication, Solution design, Learning on the job]
 demo:
   kind: po-ai
