@@ -235,7 +235,8 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
           again?.focus();
           again?.setSelectionRange(query.length, query.length);
         });
-        return [head('Loading Planner Overview', 'Every tile line on order, one row each.'), review(), h('div', { class: 'toolbar' }, search), t];
+        const bar = review();
+        return [head('Loading Planner Overview', 'Every tile line on order, one row each.'), ...(bar ? [bar] : []), h('div', { class: 'toolbar' }, search), t];
       },
 
     };
