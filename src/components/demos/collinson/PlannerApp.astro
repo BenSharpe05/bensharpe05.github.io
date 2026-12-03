@@ -6,10 +6,11 @@
  *
  * Drawn in the site's own dark parts, keeping the real app's layout (side
  * menu, screens, tables). It waits, dimmed, until the sample order above is
- * extracted (PoExtract fires `po-extracted`), then that order's rows arrive:
- * once the app is on screen, they wipe in one by one, lit up for a moment.
- * One screen only, the Planner Overview: no guided tasks (Ben found them too
- * much like homework). Visitors can search it; nothing else to do.
+ * extracted (PoExtract fires `po-extracted`), then that order's rows arrive.
+ * One screen only, the Planner Overview, and one task: the AI was only 64%
+ * sure of one quantity, so the row waits for a person. The visitor checks it
+ * against the scan and saves the right number: the AI never guesses alone.
+ * (Ben dropped the other screens and tasks as too much like homework.)
  *
  * Everything runs in the browser; nothing is saved. Nothing moves unless the
  * visitor clicks. Data: src/data/collinson/sample.ts (all invented).
@@ -102,9 +103,8 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
     const screen = root.querySelector<HTMLElement>('[data-screen]')!;
     const toast = root.querySelector<HTMLElement>('[data-toast-text]')!;
     let query = '';
-    // The order's rows wipe in once, the first time the app is on screen after they arrive.
-    let flash = false;
-    let visible = false;
+    let fixing = false;
+    let fixed = '';
 
     root.querySelector('[data-today]')!.textContent = `Today: ${fmt(today)}`;
 
@@ -134,6 +134,76 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
         ),
       );
 
+    /* ---- The one task: check the quantity the AI was unsure of ---- */
+    const review = (): HTMLElement | null => {
+      const r = rows.find((x) => x.check);
+      if (!r) {
+        return fixed
+          ? h('p', { class: 'flag-bar done' }, h('span', { class: 'flag-icon', 'aria-hidden': 'true' }, '✓'), h('span', {}, fixed))
+          : null;
+      }
+      const c = r.check!;
+      if (!fixing) {
+        const btn = h('button', { type: 'button', class: 'btn primary small' }, 'Check it');
+        btn.addEventListener('click', () => {
+          fixing = true;
+          render();
+          screen.querySelector<HTMLButtonElement>('.opt-btn')?.focus();
+        });
+        return h(
+          'div',
+          { class: 'flag-bar' },
+          h('span', { class: 'flag-icon', 'aria-hidden': 'true' }, '⚑'),
+          h('span', {}, h('strong', {}, '1 row needs a person. '), `The AI was only 64% sure of a ${c.field.toLowerCase()}, so it didn't guess.`),
+          btn,
+        );
+      }
+      const opts = c.options.map((o) => h('button', { type: 'button', class: 'opt-btn', 'data-pick': o, 'aria-pressed': 'false' }, o));
+      const save = h('button', { type: 'button', class: 'btn primary', disabled: '' }, 'Save') as HTMLButtonElement;
+      const hint = h('p', { class: 'hint', 'aria-live': 'polite' });
+      let pick = '';
+      opts.forEach((b) =>
+        b.addEventListener('click', () => {
+          pick = b.dataset['pick']!;
+          opts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          save.disabled = false;
+          hint.textContent = '';
+        }),
+      );
+      save.addEventListener('click', () => {
+        if (pick !== c.correct) {
+          hint.textContent = `Look at the order again: it says ${c.correct}.`;
+          return;
+        }
+        r.qty = c.correct;
+        delete r.check;
+        fixing = false;
+        fixed = `Saved as ${r.qty}. Anything the AI is less than 90% sure of waits for a person, like this.`;
+        say('Saved', `${r.product}: quantity set to ${r.qty}.`);
+        render();
+      });
+      const cancel = h('button', { type: 'button', class: 'btn' }, 'Cancel');
+      cancel.addEventListener('click', () => {
+        fixing = false;
+        render();
+      });
+      return h(
+        'div',
+        { class: 'fix' },
+        h('p', { class: 'fix-title' }, `PO ${r.po} · ${r.product}`),
+        h(
+          'div',
+          { class: 'fix-grid' },
+          h('div', {}, h('p', { class: 'k' }, 'On the order (scan)'), h('p', { class: 'scan' }, h('span', { class: 'smudge' }, c.correct))),
+          h('div', {}, h('p', { class: 'k' }, 'The AI read'), h('p', { class: 'read' }, c.read, h('small', {}, ' ⚑ 64% sure'))),
+        ),
+        h('p', { class: 'k' }, `What is the right ${c.field.toLowerCase()}?`),
+        h('div', { class: 'opts' }, ...opts),
+        hint,
+        h('div', { class: 'actions' }, cancel, save),
+      );
+    };
+
     /* ---- Screens ---- */
     const views: Record<string, () => HTMLElement[]> = {
       overview() {
@@ -146,14 +216,10 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
         search.value = query;
         const q = query.toLowerCase();
         const list = rows.filter((r) => !q || `${r.po} ${r.supplier} ${r.product}`.toLowerCase().includes(q));
-        let n = 0;
         const body = list.map((r) =>
           h(
             'tr',
-            {
-              class: [r.check ? 'warn' : '', flash && r.po === seed.po ? 'new' : ''].join(' ').trim(),
-              style: flash && r.po === seed.po ? `--i:${n++}` : '',
-            },
+            { class: r.check ? 'warn' : '' },
             h('td', {}, r.product, h('small', {}, `PO ${r.po}`)),
             h('td', { class: 'nowrap' }, r.qty),
             h('td', { class: 'opt' }, r.supplier),
@@ -169,7 +235,7 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
           again?.focus();
           again?.setSelectionRange(query.length, query.length);
         });
-        return [head('Loading Planner Overview', 'Every tile line on order, one row each.'), h('div', { class: 'toolbar' }, search), t];
+        return [head('Loading Planner Overview', 'Every tile line on order, one row each.'), review(), h('div', { class: 'toolbar' }, search), t];
       },
 
     };
@@ -177,53 +243,22 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
     const render = () => {
       screen.replaceChildren(...views['overview']!());
     };
-    const arrive = () => {
-      flash = true;
-      render();
-      flash = false;
-    };
-    let pending = false;
-    new IntersectionObserver(
-      ([e]) => {
-        visible = !!e?.isIntersecting;
-        if (visible && pending) {
-          pending = false;
-          arrive();
-        }
-      },
-      { threshold: 0.35 },
-    ).observe(root);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Matches the hand-off line above: the rows land as its tag reaches the app.
-    const HANDOFF_MS = 1000;
 
-    const showArrival = () => {
-      if (reduced) return render();
-      if (visible) return arrive();
-      pending = true;
-    };
-    const addSample = (fromExtract: boolean) => {
-      // From the extraction, the rows land as its hand-off tag reaches the app
-      const wait = fromExtract && !reduced ? HANDOFF_MS : 0;
-      if (added) {
-        if (fromExtract) setTimeout(showArrival, wait); // "Extract again": replay the arrival
-        return;
-      }
+    const addSample = () => {
+      if (added) return;
       added = true;
       rows.unshift(...structuredClone(seed.rows.filter((r) => r.po === seed.po)));
+      waiting.hidden = true;
       const n = rows.filter((r) => r.po === seed.po).length;
       const flagged = rows.filter((r) => r.check).length;
-      setTimeout(() => {
-        waiting.hidden = true;
-        say(`PO ${seed.po} added`, `${n} rows from the extraction. ${flagged} needs checking.`);
-        showArrival();
-      }, wait);
+      say(`PO ${seed.po} added`, `${n} rows from the extraction. ${flagged} needs a person to check it.`);
+      render();
     };
-    document.addEventListener('po-extracted', () => addSample(true));
-    root.querySelector('[data-add-now]')!.addEventListener('click', () => addSample(false));
+    document.addEventListener('po-extracted', addSample);
+    root.querySelector('[data-add-now]')!.addEventListener('click', addSample);
     root.querySelector('[data-run-extract]')!.addEventListener('click', () => {
       const ex = document.querySelector<HTMLElement>('[data-extract]');
-      if (!ex) return addSample(false);
+      if (!ex) return addSample();
       ex.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       ex.querySelector<HTMLButtonElement>('[data-go]')?.click();
     });
@@ -584,28 +619,32 @@ const seed = JSON.stringify({ today: APP_TODAY, haulage: HAULAGE, rows: PLANNER_
     font-size: var(--t-xs);
     color: var(--muted);
   }
-  /* The extracted order's rows arriving: each wipes in from the left, one after
-     another, lit up for a moment, then settles into the table. */
-  .screen :global(.tbl tr.new) {
-    animation: row-wipe var(--dur-slow) var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 140ms);
+  /* The one task: a bar over the table while a row waits for a person */
+  .screen :global(.flag-bar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin: 0;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--muted);
+    border-radius: var(--radius);
+    background: var(--raise);
+    font-size: var(--t-sm);
   }
-  .screen :global(.tbl tr.new td) {
-    animation: row-lit 1800ms ease-out both;
-    animation-delay: calc(var(--i, 0) * 140ms);
+  .screen :global(.flag-bar > span:nth-child(2)) {
+    flex: 1 1 24ch;
   }
-  @keyframes row-wipe {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
+  .screen :global(.flag-bar strong) {
+    font-weight: 500;
   }
-  @keyframes row-lit {
-    from {
-      background-color: var(--raise);
-      box-shadow: inset 0 1px 0 var(--dim);
-    }
+  .screen :global(.flag-bar.done) {
+    border-color: var(--line);
+    background: transparent;
+    color: var(--muted);
+  }
+  .screen :global(.flag-icon) {
+    font-family: var(--f-mono);
+    color: var(--fg);
   }
 </style>
