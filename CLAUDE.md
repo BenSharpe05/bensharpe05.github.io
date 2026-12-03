@@ -52,7 +52,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   can link to its project page (`project` in `profile.ts`, shown under the bullets; Collinson has one). "Download
   PDF" serves `public/Ben-Sharpe-CV.pdf`, Ben's own CV with the phone number removed. Check any
   new copy of that PDF for a phone number by hand: the privacy check doesn't read PDFs.
-- GitHub: Ben allowed links on 2026-12-03 (was banned before). Footer links his profile; a project page
+- GitHub: Ben allowed links on 2026-12-03 (was banned before). Footer links his profile and this site's own repo; a project page
   can link its public repo via `links` (only Order Planner has one). The coursework code stays private
   (university rules unclear) and the Collinson system has no repo.
 - `src/content/projects/*.md|mdx`: **one file per project**, schema in `src/content.config.ts`.

@@ -34,7 +34,9 @@ const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
 
     <div class="small">
       <p class="mono muted">© {year} Ben Sharpe · {person.location}</p>
-      <p class="mono muted">Built with Astro</p>
+      <p class="mono muted">
+        Built with Astro · <a class="code" href={person.siteRepo} aria-label="This site's code on GitHub">code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+      </p>
     </div>
   </div>
 </footer>
@@ -109,10 +111,22 @@ const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
   .links a:hover {
     color: var(--fg);
   }
+  .code {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    text-underline-offset: 4px;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .code:hover {
+    color: var(--fg);
+  }
   .small {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: var(--s-2) var(--s-5);
     padding-block: var(--s-4) var(--s-6);
     font-size: var(--t-xs);

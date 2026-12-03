@@ -15,6 +15,8 @@ export const person = {
   emailEncoded: 'bW9jLmtvb2x0dW9AZXByYWhzLm5lYg==',
   linkedin: 'https://www.linkedin.com/in/bensharpe05',
   github: 'https://github.com/BenSharpe05',
+  /** This website's own code. */
+  siteRepo: 'https://github.com/BenSharpe05/bensharpe05.github.io',
 };
 
 /** One CV entry: "**name** | *detail*" on the left, "place | **when**" on the right. */
