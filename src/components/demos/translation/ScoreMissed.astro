@@ -1,57 +1,49 @@
 ---
 /**
  * ScoreMissed: one example from the error analysis, readable at a glance.
- * The Transformer changed two words compared with the human translation:
- * "blicken" (a fine synonym for "looking") and "unten" ("down" instead of
- * "up", which reverses the meaning). The BLEU score counts both as the same
- * mistake. Static: nothing moves.
+ * The Transformer's German sits word for word over the human translation, so
+ * the two differences line up: "blicken" vs "schauen" (both mean "looking":
+ * fine) and "unten" vs "oben" ("down" vs "up": wrong). The BLEU score counts
+ * both as the same mistake. Static: nothing moves. On phones the word pairs
+ * wrap onto more lines, still paired.
  */
 import { MISS } from '@data/translation/results';
 ---
 
-<figure class="miss" aria-label="Example: the Transformer swapped two words; the score counts both as the same mistake, but only one changes the meaning.">
-  <div class="line">
-    <p class="eyebrow">English</p>
-    <p class="en">{MISS.en}</p>
-  </div>
+<figure class="miss" aria-label={`English: ${MISS.en} The ${MISS.model} wrote: ${MISS.out.map((t) => t.w).join(' ')}. A human wrote: ${MISS.ref.join(' ')}. Two words differ. ${MISS.out.filter((t) => t.mark).map((t) => `${t.w} means ${t.gloss![0]} and the human's word means ${t.gloss![1]}: ${t.mark === 'fine' ? 'same meaning, fine' : 'opposite meaning, a real mistake'}.`).join(' ')} The score counts both as equally wrong.`}>
+  <p class="en"><span class="eyebrow">English</span> {MISS.en}</p>
 
-  <div class="line">
-    <p class="eyebrow">{MISS.model} wrote</p>
-    <p class="out" lang="de">
-      {
-        MISS.out.map((t) =>
-          t.mark ? (
-            <span class:list={['word', t.mark]}>
-              <span class="w">{t.w}</span>
-              <span class="gloss mono" lang="en">
-                <span><span aria-hidden="true">{t.mark === 'fine' ? '✓' : '✕'}</span> “{t.gloss}”</span>
-                <span class="why">{t.mark === 'fine' ? 'same meaning' : 'opposite meaning'}</span>
-              </span>
+  <div class="pairs" aria-hidden="true">
+    <div class="pair labels">
+      <span class="mono">{MISS.model}</span>
+      <span class="mono">Human</span>
+    </div>
+    {
+      MISS.out.map((t, i) => (
+        <div class:list={['pair', t.mark]}>
+          <span class="w" lang="de">{t.w}</span>
+          <span class="w" lang="de">{MISS.ref[i]}</span>
+          {t.mark && (
+            <span class="verdict mono">
+              “{t.gloss![0]}” vs “{t.gloss![1]}”
+              <strong>{t.mark === 'fine' ? '✓ Same meaning' : '✕ Opposite'}</strong>
             </span>
-          ) : (
-            <span class="w plain">{t.w}</span>
-          ),
-        )
-      }
-      <span class="w plain">.</span>
-    </p>
-  </div>
-
-  <div class="line">
-    <p class="eyebrow">Human translation</p>
-    <p class="ref mono" lang="de">{MISS.ref}.</p>
+          )}
+        </div>
+      ))
+    }
   </div>
 
   <figcaption>
-    <strong>The score marks both words down by the same amount.</strong>
-    Only “unten” is a real mistake: the boys are looking up, not down.
+    <strong>The score marks both differences as equally wrong.</strong>{' '}
+    Only “unten” is a real mistake.
   </figcaption>
 </figure>
 
 <style>
   .miss {
     display: grid;
-    gap: var(--s-4);
+    gap: var(--s-5);
     margin: 0;
     padding: var(--s-4);
     border: 1px solid var(--line);
@@ -63,51 +55,82 @@ import { MISS } from '@data/translation/results';
       padding: var(--s-5);
     }
   }
-  .line {
-    display: grid;
-    gap: var(--s-1);
-  }
-  .line p {
-    margin: 0;
-  }
   .en {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    margin: 0;
     color: var(--muted);
   }
-  .out {
+
+  /* The two translations, word over word: each pair is a little column */
+  .pairs {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: var(--s-2) 0.4em;
-    font-size: var(--t-xl);
+    gap: var(--s-4) var(--s-2);
   }
-  .out .plain:last-child {
-    margin-left: -0.4em;
-  }
-  .word {
+  .pair {
     display: grid;
-    gap: 2px;
+    grid-template-rows: auto auto auto;
+    gap: var(--s-1);
+    justify-items: start;
   }
-  .word .w {
-    padding: 0 6px;
+  .w {
+    padding: 2px 6px;
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--muted);
+    font-size: var(--t-xl);
+    line-height: var(--lh-snug);
   }
-  .wrong .w {
-    border: 1px dashed var(--fg);
-    background: var(--raise);
+  /* The human row is the same size, a little quieter */
+  .w + .w {
+    color: var(--muted);
   }
-  .gloss {
-    display: grid;
+  .labels {
+    padding-right: var(--s-2);
+  }
+  .labels span {
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--t-xl) * 1.25 + 6px);
     font-size: var(--t-xs);
-    line-height: 1.4;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+  }
+  /* The two differences: boxed, with what each word means underneath */
+  .fine .w,
+  .wrong .w {
+    border-color: var(--muted);
     color: var(--fg);
   }
-  .why {
+  .wrong .w {
+    border-style: dashed;
+    border-color: var(--fg);
+    background: var(--raise);
+  }
+  /* Takes no width, so the words stay evenly spaced; it hangs under its pair */
+  .verdict {
+    width: 0;
+    white-space: nowrap;
+    display: grid;
+    gap: 2px;
+    padding-left: 6px;
+    font-size: var(--t-xs);
+    line-height: 1.4;
     color: var(--muted);
   }
-  .ref {
-    font-size: var(--t-sm);
-    color: var(--muted);
+  /* Phones: the pairs wrap tightly, so the note takes its own width */
+  @media (max-width: 599px) {
+    .verdict {
+      width: auto;
+    }
+  }
+  .verdict strong {
+    font-weight: 500;
+    color: var(--fg);
   }
   figcaption {
     padding-top: var(--s-3);
@@ -115,7 +138,6 @@ import { MISS } from '@data/translation/results';
     color: var(--muted);
   }
   figcaption strong {
-    display: block;
     font-weight: 500;
     color: var(--fg);
   }

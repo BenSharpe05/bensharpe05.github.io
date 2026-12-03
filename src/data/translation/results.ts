@@ -45,8 +45,8 @@ export interface Word {
   w: string;
   /** fine: different word, same meaning. wrong: changes the meaning. */
   mark?: 'fine' | 'wrong';
-  /** Plain-English gloss shown under a marked word. */
-  gloss?: string;
+  /** Plain-English meaning of the AI's word and of the human's word, shown under a difference. */
+  gloss?: [string, string];
 }
 
 export const MISS = {
@@ -54,9 +54,10 @@ export const MISS = {
   model: 'Transformer',
   out: [
     { w: 'Zwei' }, { w: 'Jungen' }, { w: 'liegen' }, { w: 'im' }, { w: 'Gras' }, { w: 'und' },
-    { w: 'blicken', mark: 'fine', gloss: 'looking' },
+    { w: 'blicken', mark: 'fine', gloss: ['looking', 'looking'] },
     { w: 'nach' },
-    { w: 'unten', mark: 'wrong', gloss: 'down' },
+    { w: 'unten', mark: 'wrong', gloss: ['down', 'up'] },
   ] as Word[],
-  ref: 'Zwei Jungen liegen im Gras und schauen nach oben',
+  /** The human translation, word for word in line with `out`. */
+  ref: ['Zwei', 'Jungen', 'liegen', 'im', 'Gras', 'und', 'schauen', 'nach', 'oben'],
 };
