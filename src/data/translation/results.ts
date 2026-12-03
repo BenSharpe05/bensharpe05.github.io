@@ -61,3 +61,14 @@ export const MISS = {
   /** The human translation, word for word in line with `out`. */
   ref: ['Zwei', 'Jungen', 'liegen', 'im', 'Gras', 'und', 'schauen', 'nach', 'oben'],
 };
+
+/**
+ * Test BLEU at every size both designs were trained at (same data, same scoring),
+ * from the submitted answers' results tables. Shows the "fair test" behind the headline.
+ */
+export const SIZES: { size: string; lstm: { bleu: number; params: string }; transformer: { bleu: number; params: string } }[] = [
+  { size: 'Small', lstm: { bleu: 1.32, params: '0.4M' }, transformer: { bleu: 10.91, params: '0.5M' } },
+  { size: 'Medium', lstm: { bleu: 24.01, params: '1.6M' }, transformer: { bleu: 25.07, params: '2.1M' } },
+  { size: 'Large', lstm: { bleu: 29.4, params: '3.6M' }, transformer: { bleu: 27.6, params: '8.5M' } },
+  { size: 'X-large', lstm: { bleu: 32.71, params: '21.5M' }, transformer: { bleu: 28.94, params: '20.7M' } },
+];

@@ -14,6 +14,7 @@ export const person = {
   /** Email, reversed then base64-encoded. Decoded in the browser by EmailLink. */
   emailEncoded: 'bW9jLmtvb2x0dW9AZXByYWhzLm5lYg==',
   linkedin: 'https://www.linkedin.com/in/bensharpe05',
+  github: 'https://github.com/BenSharpe05',
 };
 
 /** One CV entry: "**name** | *detail*" on the left, "place | **when**" on the right. */

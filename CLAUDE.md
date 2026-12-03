@@ -52,13 +52,16 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   can link to its project page (`project` in `profile.ts`, shown under the bullets; Collinson has one). "Download
   PDF" serves `public/Ben-Sharpe-CV.pdf`, Ben's own CV with the phone number removed. Check any
   new copy of that PDF for a phone number by hand: the privacy check doesn't read PDFs.
-- No links to Ben's GitHub anywhere on the site (his choice).
+- GitHub: Ben allowed links on 2026-12-03 (was banned before). Footer links his profile; a project page
+  can link its public repo via `links` (only Order Planner has one). The coursework code stays private
+  (university rules unclear) and the Collinson system has no repo.
 - `src/content/projects/*.md|mdx`: **one file per project**, schema in `src/content.config.ts`.
   `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
   A `live` project gets a page at `/work/<file name>/` from `src/pages/work/[slug].astro`, in the
-  reading order Ben agreed: title, `client` ("Built for" line, every project has one) and optional big `stats` (Purchase order AI opens on these), outcome line (or `leadTitle`), the demo (concept picture, then the "See it work"
+  reading order Ben agreed: title, `client` ("Built for" line, every project has one) and optional big `stats` (Order-reading AI opens on these), outcome line (or `leadTitle`), the demo (concept picture, then the "See it work"
   heading via the demo's `head` slot, then the interactive box), an optional write-up (MDX body;
-  `src/components/project/` has `Flow` and `Cards`), then "Behind the project" (`role` field, `MyPart.astro`:
+  `src/components/project/` has `Flow` and `Cards`), then "How it's built" (`build` field, `HowBuilt.astro`: a closed panel of
+  technical facts for engineers, optional chart), then "Behind the project" (`role` field, `MyPart.astro`:
   personal, first person: role/job title as on the CV + one line of context, up to five labelled
   passages on how Ben worked, why it went well and what he learnt, then Skills chips + Tech chips
   from `tags`), then `note`. Every new project should fill in `role`. Ben wanted this section to give

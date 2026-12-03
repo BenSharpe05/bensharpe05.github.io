@@ -192,6 +192,11 @@ function toRun(rec: Recording, email: Email, ask: Ask): Run {
   }
   if (!final) throw new Error(`Recording ${rec.email_id} has no final answer`);
   const isPlan = final.status === 'plan_proposed';
+  // When the agent offers options, each check is one option: say which, so two
+  // identical "Plan checked" lines don't read as a glitch.
+  const checks = steps.filter((s) => s.kind === 'check');
+  if (!isPlan && checks.length > 1)
+    checks.forEach((s, i) => (s.text = s.text.replace('Plan checked', `Option ${i + 1} checked`)));
   steps.push({ kind: 'done', text: isPlan ? 'Plan ready for approval' : 'Options ready for a colleague' });
   return {
     email,

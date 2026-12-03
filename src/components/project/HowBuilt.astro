@@ -1,0 +1,111 @@
+---
+/**
+ * HowBuilt: "How it's built", the technical depth for engineers, closed by
+ * default so a skimming recruiter sees one line and an engineer can open it.
+ * Native <details>, so it works without JavaScript and with the keyboard.
+ * Content comes from the project's `build` field (src/content.config.ts).
+ */
+import BleuBySize from './BleuBySize.astro';
+
+interface Props {
+  build: { chart?: 'bleu-by-size' | undefined; items: { label: string; text: string }[] };
+}
+const { build } = Astro.props;
+---
+
+<details class="how">
+  <summary>
+    <span class="t">How it's built</span>
+    <span class="sub">Technical details, for engineers</span>
+    <span class="chev" aria-hidden="true">+</span>
+  </summary>
+  <div class="body">
+    {build.chart === 'bleu-by-size' && <BleuBySize />}
+    <dl>
+      {
+        build.items.map((i) => (
+          <div>
+            <dt class="eyebrow">{i.label}</dt>
+            <dd>{i.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</details>
+
+<style>
+  .how {
+    margin-top: var(--s-7);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    min-height: 44px;
+    padding: var(--s-4) var(--s-5);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover .t {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  .t {
+    font-size: var(--t-xl);
+    font-weight: 500;
+  }
+  .sub {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .chev {
+    margin-left: auto;
+    font-family: var(--f-mono);
+    font-size: var(--t-xl);
+    color: var(--muted);
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .how[open] .chev {
+    transform: rotate(45deg);
+  }
+  .body {
+    display: grid;
+    gap: var(--s-5);
+    padding: 0 var(--s-5) var(--s-5);
+  }
+  dl {
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  dl div {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 700px) {
+    dl div {
+      grid-template-columns: 16ch minmax(0, 1fr);
+      gap: var(--s-5);
+      align-items: baseline;
+    }
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    max-width: 68ch;
+    margin: 0;
+    overflow-wrap: anywhere; /* long tool names like get_stock_and_delivery wrap on phones */
+    color: var(--fg);
+  }
+</style>

@@ -40,7 +40,7 @@ const personData =
         url: new URL('/', Astro.site).href,
         address: { '@type': 'PostalAddress', addressLocality: 'Edinburgh', addressCountry: 'GB' },
         alumniOf: { '@type': 'CollegeOrUniversity', name: 'Heriot-Watt University' },
-        sameAs: [person.linkedin],
+        sameAs: [person.linkedin, person.github],
       })
     : undefined;
 ---

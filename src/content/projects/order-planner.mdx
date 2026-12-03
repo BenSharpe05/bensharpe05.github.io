@@ -2,12 +2,14 @@
 title: Order Planner agent
 outcome: Turns messy customer emails into checked delivery plans
 year: 2026
-type: Case study
+type: Interview task
 order: 2
 status: live
 preview:
   kind: agent-log
   caption: "Every step the agent takes, shown as it happens."
+links:
+  - { label: "Code on GitHub", href: "https://github.com/BenSharpe05/order-planner" }
 tags: [Python, LLM agents, Tool calling, Gemini API, Streamlit]
 client:
   name: An AI engineering interview
@@ -20,7 +22,16 @@ role:
     - { title: "Business first", text: "Before any code, the focus was on which problems actually cost the company time and money. The agent is built around those outcomes." }
     - { title: "Using AI to build AI", text: "Gemini researched the company and drafted the plan; Claude critiqued it and wrote the code. My job was directing both: what to ask each one, what to keep and what to push back on. That's how a working agent got built in 3 hours." }
     - { title: "A real agent", text: "Not a script: it calls Google's Gemini through its API to read each email and decide which tool to use next." }
+    - { title: "The key decision", text: "The AI is never trusted with the maths. It proposes a plan, then plain code checks stock, cut-off times and the budget, and the screen only shows totals that code worked out." }
   skills: [Business problem framing, Presenting to leaders, Rapid prototyping, AI-assisted coding]
+build:
+  items:
+    - { label: "Model", text: "Google Gemini (Flash) through its OpenAI-compatible API, with tool calling. If a model is busy, the run restarts on the next one in a fallback list." }
+    - { label: "Three tools", text: "search_catalog finds products, get_stock_and_delivery returns stock by location and the delivery services, and validate_plan checks a proposed plan." }
+    - { label: "Checked by code", text: "validate_plan checks stock, cut-off times, deadlines and the delivery budget in plain Python and returns every total. The final answer is checked again before it's shown, so no number on screen was typed by the model." }
+    - { label: "When it can't", text: "If an order can't be met as asked, it returns options for a colleague to choose from instead of guessing." }
+    - { label: "The demo", text: "The runs on this page are recordings of real runs, replayed. They play the same every time and cost nothing." }
+    - { label: "Stack", text: "Python and Streamlit, about 1,300 lines across the agent, the tools, the mock data and the app." }
 demo:
   kind: agent-replay
   title: See it work

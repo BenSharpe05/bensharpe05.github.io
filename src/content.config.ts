@@ -17,7 +17,7 @@ const projects = defineCollection({
     /** One-line outcome in plain English, shown under the title. */
     outcome: z.string(),
     year: z.number().int().min(2015).max(2100),
-    type: z.enum(['Client', 'Case study', 'University', 'Personal']),
+    type: z.enum(['Client', 'Interview task', 'University', 'Personal']),
     /** Position in the index; lower comes first. */
     order: z.number().int(),
     /**
@@ -39,6 +39,19 @@ const projects = defineCollection({
     tags: z.array(z.string()).default([]),
     /** Project page: a short paragraph under the title setting the scene. */
     intro: z.string().optional(),
+    /** Project page: buttons under the "Built for" line, e.g. the source code on GitHub. */
+    links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
+    /**
+     * Project page: "How it's built", a closed panel for engineers (opens on click),
+     * placed before "Behind the project". Short labelled facts: model, data, checks, cost.
+     * `chart: 'bleu-by-size'` adds the translation score chart at the top.
+     */
+    build: z
+      .object({
+        chart: z.enum(['bleu-by-size']).optional(),
+        items: z.array(z.object({ label: z.string(), text: z.string() })).min(1).max(8),
+      })
+      .optional(),
     /**
      * Project page: the "Behind the project" section at the bottom, in Ben's own voice.
      * `title` is the role (a job title where there was one, as on the CV); `summary` is

@@ -2,6 +2,7 @@
 title: English to German translation
 outcome: Tested two AI designs at translating. The older one won
 leadTitle: I compared two AI designs for translating English to German. The older one won.
+intro: "The lesson: newer isn't always better. With limited data, the simpler, older design translated more accurately."
 year: 2026
 type: University
 order: 3
@@ -25,6 +26,14 @@ role:
     - { title: "A fair test", text: "Each design was trained at several sizes on the same data and scored the same way." }
     - { title: "What I learnt", text: "The score isn't the whole story: reading translations by hand showed meaning errors it misses. And with little data, the older design won." }
   skills: [Experiment design, Error analysis, Teamwork]
+build:
+  chart: bleu-by-size
+  items:
+    - { label: "Data", text: "Multi30k: 29,000 English to German pairs of short image captions. Scored with BLEU on the held-out test set." }
+    - { label: "Older design", text: "A bidirectional LSTM encoder and an LSTM decoder with dot-product attention, written in PyTorch. Largest size: 512-wide, 21.5M parameters." }
+    - { label: "Newer design", text: "A decoder-only Transformer with multi-head causal self-attention, also in PyTorch. Largest size: 12 layers, 12 heads, 20.7M parameters." }
+    - { label: "Training", text: "Four sizes of each, 30 epochs at batch size 128, keeping the checkpoint with the best dev loss. The big models overfit early: their best dev loss came at 2,000 to 4,000 steps." }
+    - { label: "Why it won", text: "At matched size (about 21M parameters) the Bi-LSTM scored 3.8 BLEU higher. With so little data, its built-in sense of word order beats the Transformer's flexibility." }
 demo:
   kind: translation
   title: See it work
