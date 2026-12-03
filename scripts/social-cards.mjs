@@ -62,7 +62,7 @@ const cards = [
     brand: 'Portfolio',
     eyebrow: 'AI Engineer · Edinburgh',
     title: 'Ben Sharpe',
-    line: 'I build AI systems that real businesses run on every day.',
+    line: 'My AI system saves a tile business 10 hours of admin a week.',
   },
 ];
 const dir = join(root, 'src/content/projects');
