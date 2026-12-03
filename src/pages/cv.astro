@@ -76,6 +76,11 @@ const sections: { id: string; title: string; entries: Entry[] }[] = [
                       <li>{pt}</li>
                     ))}
                   </ul>
+                  {e.project && (
+                    <a class="proj" href={e.project.href}>
+                      {e.project.label} <span aria-hidden="true">→</span>
+                    </a>
+                  )}
                 </div>
               ))}
             </section>
@@ -201,6 +206,17 @@ const sections: { id: string; title: string; entries: Entry[] }[] = [
   ul {
     margin: 0;
     padding-left: 2.6em;
+  }
+  /* Link from a CV entry to the project page that shows it */
+  .proj {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 44px;
+    margin-left: 2.6em;
+    font-weight: 500;
+    color: var(--fg);
   }
   .skills {
     padding-left: 0;

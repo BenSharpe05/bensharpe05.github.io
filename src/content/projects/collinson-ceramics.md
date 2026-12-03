@@ -17,6 +17,7 @@ client:
 stats:
   - { value: "~10 hrs", label: "of admin saved every week" }
   - { value: "15+", label: "staff use it every day" }
+intro: "Reads the orders suppliers email in and puts them into the app staff plan deliveries with."
 leadTitle: How an order flows through it
 tags: [Power Platform, Azure Document Intelligence, Power Automate, Dataverse]
 role:

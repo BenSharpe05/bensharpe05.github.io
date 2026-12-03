@@ -48,7 +48,8 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   "pushing back" bullet), plus contact links. The CV page and footer read it.
 - `src/content/pages/about.md`: the About page's words. Ben writes these; don't rewrite them unasked.
 - Pages: `/` (home + index), `/about/`, `/cv/` (one compact dark sheet laid out and worded like the
-  PDF CV; Ben rejected a white sheet as jarring and a spaced-out timeline as too long). "Download
+  PDF CV; Ben rejected a white sheet as jarring and a spaced-out timeline as too long). A CV entry
+  can link to its project page (`project` in `profile.ts`, shown under the bullets; Collinson has one). "Download
   PDF" serves `public/Ben-Sharpe-CV.pdf`, Ben's own CV with the phone number removed. Check any
   new copy of that PDF for a phone number by hand: the privacy check doesn't read PDFs.
 - No links to Ben's GitHub anywhere on the site (his choice).
@@ -70,7 +71,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   (`src/data/order-planner/*.json`, copied from the public order-planner repo). The Collinson page
   (`demos/collinson/`) has its own design, as Ben asked: a five-step system overview (email to app), a whole
   sample PO extracted field by field, and "Try the app", a working copy of the Loading Planner showing only its main Planner Overview screen
-  with the extracted order added and ONE task: check the quantity the AI was only 64% sure of and save the right
+  with the sample order already in (no waiting overlay: Ben agreed a locked box hid the app from skimmers) and ONE task: check the quantity the AI was only 64% sure of and save the right
   number (the "safe AI" story; no hand-off animation, Ben found it unnecessary) (Ben dropped the other screens and the other tasks as too much like homework,
   and rejected a still Excel "before and after" picture as underplaying the app) (`src/data/collinson/sample.ts`; invented data only). `ConceptFlow` is the three-box
   concept picture (Order Planner uses it). The translation page (`demos/translation/`) has its own design too:

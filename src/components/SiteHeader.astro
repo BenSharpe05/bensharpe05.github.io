@@ -52,6 +52,7 @@ const links = [
     font-weight: 500;
     color: var(--fg);
     text-decoration: none;
+    white-space: nowrap;
   }
   .tile {
     display: inline-grid;
@@ -80,9 +81,17 @@ const links = [
     padding: 0;
     list-style: none;
   }
+  /* Links keep a 44px tap area, so phones close the gaps between them instead */
+  @media (max-width: 480px) {
+    ul {
+      gap: var(--s-2);
+    }
+  }
   nav a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 44px;
     min-height: 44px; /* comfortable tap target */
     font-family: var(--f-mono);
     font-size: var(--t-xs);

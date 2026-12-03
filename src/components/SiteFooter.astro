@@ -8,6 +8,8 @@ import Button from './Button.astro';
 import { person } from '@data/profile';
 
 const year = new Date().getFullYear();
+// No "View CV" button on the CV page itself.
+const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
 ---
 
 <footer class="site-footer" id="contact">
@@ -20,7 +22,7 @@ const year = new Date().getFullYear();
       </div>
       <div class="actions">
         <EmailLink class="btn-email" show="address">Email</EmailLink>
-        <Button href="/cv/" variant="ghost">View CV</Button>
+        {!onCv && <Button href="/cv/" variant="ghost">View CV</Button>}
       </div>
     </div>
 

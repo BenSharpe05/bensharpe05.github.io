@@ -54,6 +54,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       <a class="back" href="/#projects"><span aria-hidden="true">←</span> All projects</a>
       <p class="eyebrow">{data.type} · {data.year}</p>
       <h1>{data.title}</h1>
+      {data.intro && <p class="intro">{data.intro}</p>}
       {
         data.client && (
           <p class="client">
@@ -77,7 +78,6 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
         )
       }
       {!Demo && <p class="outcome">{data.outcome}</p>}
-      {data.intro && <p class="intro">{data.intro}</p>}
     </header>
 
     {
