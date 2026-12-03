@@ -34,6 +34,8 @@ const projects = defineCollection({
     stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
     /** Project page: who the work was for, shown above the stats, e.g. a client company. */
     client: z.object({ name: z.string(), about: z.string() }).optional(),
+    /** Project page: what the work replaced, shown with the client, e.g. "a manual Excel spreadsheet". */
+    before: z.string().optional(),
     /** Project page: heading over the concept picture. Defaults to the outcome line. */
     leadTitle: z.string().optional(),
     tags: z.array(z.string()).default([]),

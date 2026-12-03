@@ -63,6 +63,14 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
         )
       }
       {
+        data.before && (
+          <p class="client">
+            <span class="eyebrow">Replaced</span>
+            <span>{data.before}</span>
+          </p>
+        )
+      }
+      {
         data.stats.length > 0 && (
           <dl class="stats">
             {data.stats.map((s) => (
@@ -162,6 +170,9 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     border-top: 1px solid var(--line);
   }
   /* Who it was for, then the headline numbers: read before anything else */
+  .client + .client {
+    margin-top: 0;
+  }
   .client {
     display: flex;
     flex-wrap: wrap;
@@ -169,6 +180,9 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     gap: var(--s-1) var(--s-3);
     margin-top: var(--s-2);
     color: var(--muted);
+  }
+  .client .eyebrow {
+    min-width: 10ch; /* labels share a width, so the values line up */
   }
   .client strong {
     font-weight: 500;

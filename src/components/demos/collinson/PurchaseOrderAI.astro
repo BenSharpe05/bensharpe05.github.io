@@ -4,12 +4,13 @@
  *  1. SystemOverview: the whole system as five steps (email to app);
  *  2. "See it work" (heading from the page): PoExtract, a whole sample order
  *     extracted field by field;
- *  3. "Try the app": PlannerApp, a clickable copy of the Loading Planner.
+ *  3. "Before and after": BeforeAfter, the same order in the old manual Excel
+ *     spreadsheet and in the Loading Planner app (a still picture, nothing to do).
  * All data is invented (src/data/collinson/sample.ts).
  */
 import SystemOverview from './SystemOverview.astro';
 import PoExtract from './PoExtract.astro';
-import PlannerApp from './PlannerApp.astro';
+import BeforeAfter from './BeforeAfter.astro';
 ---
 
 <slot name="lead" />
@@ -20,12 +21,12 @@ import PlannerApp from './PlannerApp.astro';
 
 <PoExtract />
 
-<div class="part" id="try-the-app">
-  <h2>Try the app</h2>
-  <p>A working copy of the app I built for staff in Microsoft Teams, with your extracted order.</p>
+<div class="part" id="before-after">
+  <h2>Before and after</h2>
+  <p>The same order, in the old spreadsheet and in the app I built.</p>
 </div>
 
-<PlannerApp />
+<BeforeAfter />
 
 <style>
   /* Same as the page's "See it work" heading: a rule, then the heading and one line */

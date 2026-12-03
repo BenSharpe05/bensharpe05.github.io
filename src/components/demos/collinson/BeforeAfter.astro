@@ -1,0 +1,263 @@
+---
+/**
+ * BeforeAfter: the same sample order, then and now, side by side.
+ *  - Before: a manual Excel spreadsheet, the order copied in by hand
+ *    (inconsistent names, blanks, "TBC", a typo'd quantity).
+ *  - After: the Loading Planner app staff use in Microsoft Teams, filled in on
+ *    its own; the one field the AI wasn't sure of waits for a person.
+ *
+ * A still picture: nothing to click, nothing moves. Stacks on phones.
+ * Data: the invented SAMPLE_PO (src/data/collinson/sample.ts).
+ */
+import { SAMPLE_PO as po, THRESHOLD } from '@data/collinson/sample';
+
+/** Typed in by hand: what a hurried copy from the PDF looks like. All invented. */
+const sheet = [
+  ['40217', 'Northwind', 'stone grey 60x60', '24', 'groupage', '?'],
+  ['40217', 'northwind cer.', 'Ivory gloss 30x60', '12ct', 'Road grp', 'TBC'],
+  ['', '', 'Charcoal hex', '6', '', ''],
+  ['', '', 'Bullnose trim SG', '40', '', ''],
+];
+const cols = ['PO', 'Supplier', 'Product', 'Qty', 'Haulage', 'Arrives'];
+
+/** Filled in on its own, straight from the extraction. Arrival is worked out from the haulage rule. */
+const rows = po.lines.map((l) => {
+  const unsure = l.qty.score < THRESHOLD;
+  return {
+    product: l.description.value,
+    qty: l.qty.value,
+    arrives: unsure ? '—' : 'w/c 9 Mar',
+    status: unsure ? `Check: ${l.qty.score}% sure` : 'Ready',
+    unsure,
+  };
+});
+---
+
+<div class="ba" role="img" aria-label="Before: the order typed by hand into an Excel spreadsheet, with gaps and inconsistent entries. After: the same order filled into the Loading Planner app on its own, with one unsure quantity waiting for a person to check.">
+  <figure class="side" aria-hidden="true">
+    <p class="tag mono">Before</p>
+    <div class="sheet mono">
+      <div class="sheet-bar">Orders 2025 FINAL (2).xlsx</div>
+      <table>
+        <colgroup>
+          <col style="width:24px" />
+          {[13, 17, 27, 10, 18, 15].map((w) => <col style={`width:${w}%`} />)}
+        </colgroup>
+        <thead>
+          <tr>
+            <th></th>
+            {cols.map((_, i) => <th>{String.fromCharCode(65 + i)}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>1</th>
+            {cols.map((c) => <td class="hd">{c}</td>)}
+          </tr>
+          {sheet.map((r, i) => (
+            <tr>
+              <th>{i + 2}</th>
+              {r.map((c) => <td>{c}</td>)}
+            </tr>
+          ))}
+          <tr>
+            <th>6</th>
+            {cols.map(() => <td />)}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>A manual Excel spreadsheet. Every order copied in by hand.</figcaption>
+  </figure>
+
+  <span class="arrow" aria-hidden="true"><span class="down">↓</span><span class="right">→</span></span>
+
+  <figure class="side" aria-hidden="true">
+    <p class="tag mono">After</p>
+    <div class="app">
+      <div class="app-bar">
+        <span class="app-name">Loading Planner</span>
+        <span class="mono app-where">Power Apps, in Teams</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Arrives</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class:list={{ unsure: r.unsure }}>
+              <td>{r.product}</td>
+              <td class="mono">{r.qty}</td>
+              <td class="mono">{r.arrives}</td>
+              <td>
+                <span class="pill mono">{r.unsure ? '⚑ ' : '✓ '}{r.status}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <figcaption>The app staff use now. Filled in on its own; only unsure fields wait for a person.</figcaption>
+  </figure>
+</div>
+<p class="note">Invented sample order.</p>
+
+<style>
+  .ba {
+    display: grid;
+    gap: var(--s-4);
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .ba {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--s-5);
+    }
+  }
+  .side {
+    display: grid;
+    gap: var(--s-3);
+    min-width: 0;
+    margin: 0;
+  }
+  .tag {
+    font-size: var(--t-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  figcaption {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .arrow {
+    align-self: center;
+    justify-self: center;
+    font-size: var(--t-2xl);
+    color: var(--muted);
+  }
+  .right {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .down {
+      display: none;
+    }
+    .right {
+      display: inline;
+    }
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  /* Before: a plain grid with column letters and row numbers, cramped and muted */
+  .sheet {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .sheet-bar {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sheet table {
+    table-layout: fixed;
+  }
+  .sheet th,
+  .sheet td {
+    height: 26px;
+    padding: 0 6px;
+    border: 1px solid var(--line);
+    text-align: left;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sheet th {
+    text-align: center;
+    background: var(--bg);
+  }
+  .sheet .hd {
+    color: var(--fg);
+  }
+
+  /* After: the app, clean rows, a status on each */
+  .app {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: var(--t-sm);
+  }
+  .app-bar {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-3);
+    padding: var(--s-2) var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .app-name {
+    font-weight: 500;
+  }
+  .app-where {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .app th,
+  .app td {
+    padding: 8px var(--s-3);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  .app tr:last-child td {
+    border-bottom: 0;
+  }
+  .app th {
+    font-size: var(--t-xs);
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .app td.mono {
+    white-space: nowrap;
+    font-size: var(--t-xs);
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-size: 0.68rem;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .unsure .pill {
+    border: 1px dashed var(--fg);
+    color: var(--fg);
+  }
+  @media (max-width: 560px) {
+    .app th:nth-child(3),
+    .app td:nth-child(3) {
+      display: none;
+    }
+  }
+  .note {
+    margin-top: var(--s-3);
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+</style>
