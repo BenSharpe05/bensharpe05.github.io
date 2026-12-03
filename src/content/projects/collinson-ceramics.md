@@ -20,16 +20,16 @@ stats:
 leadTitle: How an order flows through it
 tags: [Power Platform, Azure Document Intelligence, Power Automate, Dataverse]
 role:
-  summary: "Summer contract. The only person on the project, working one to one with the owner."
+  title: Contract AI Solutions Consultant
+  summary: "Summer contract, working one to one with the owner of Collinson Ceramics."
   points:
-    - { title: "Picked the problem", text: "Worked out with the owner where AI would save the business the most time." }
-    - { title: "Owned it end to end", text: "Requirements, design, build and rollout, all on my own." }
-    - { title: "Weekly demos", text: "Showed the owner a working prototype each week and agreed the next step." }
-    - { title: "Learnt a new platform", text: "Chose Power Platform for its low cost and room to grow, then learnt it as I built." }
+    - { title: "Where I started", text: "I didn't arrive with a fixed idea. I sat down with the owner, learnt how the business runs, and together we picked the job where AI would save the most time." }
+    - { title: "Owning it", text: "I was the only technical person in the company, so the whole project was mine: working out what was needed, designing it, building it and getting staff using it." }
+    - { title: "Every week", text: "I met the owner every week to show a working version, hear what wasn't right and agree the next step. Problems came up early, while they were still cheap to fix." }
+    - { title: "Learning fast", text: "I chose Microsoft's Power Platform because it was cheap to run and could grow with the business. I'd never used it before, so I learnt it as I built." }
   skills: [Requirements gathering, Client communication, Solution design, Learning on the job]
 demo:
   kind: po-ai
   title: See it work
   caption: "A sample purchase order. Press Extract to watch the AI read it."
-note: "The orders, supplier, tiles and dates in the demo are invented. No real customer data is shown."
 ---

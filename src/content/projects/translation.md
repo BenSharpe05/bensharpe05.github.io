@@ -17,12 +17,13 @@ client:
   name: Heriot-Watt University
   about: coursework for my natural language processing (NLP) course
 role:
-  summary: "University coursework, done as a pair."
+  title: University coursework
+  summary: "Done as a pair for my natural language processing course."
   points:
-    - { title: "Built both designs", text: "Wrote both AI models in PyTorch, including the attention that links each German word to the English." }
-    - { title: "Ran a fair test", text: "Trained each design at several sizes on the same data and scored them the same way." }
-    - { title: "Read past the score", text: "Checked translations by hand and found meaning errors the score misses." }
-    - { title: "What I learnt", text: "Newer isn't always better. With little data, the older design won." }
+    - { title: "The question", text: "Does the newest AI design always translate best? The coursework asked us to find out with a fair test." }
+    - { title: "What I built", text: "I wrote both models in PyTorch, including the attention that lets each German word look back at the English." }
+    - { title: "A fair test", text: "I trained each design at several sizes on the same data and scored them the same way." }
+    - { title: "What I learnt", text: "The score isn't the whole story: reading translations by hand showed meaning errors it misses. And with little data, the older design won." }
   skills: [Experiment design, Error analysis, Teamwork]
 demo:
   kind: translation

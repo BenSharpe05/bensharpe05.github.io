@@ -40,14 +40,17 @@ const projects = defineCollection({
     /** Project page: a short paragraph under the title setting the scene. */
     intro: z.string().optional(),
     /**
-     * Project page: the "My part" section at the bottom. `summary` is one line on my
-     * role; `points` are up to four short titled lines (what I did, what I learnt);
+     * Project page: the "My part" section at the bottom, in Ben's own voice.
+     * `title` is the role (a job title where there was one, as on the CV); `summary` is
+     * one line of context; `points` are up to five labelled first-person passages
+     * (how I worked, why it went well, what I learnt), one or two sentences each;
      * `skills` are the people/working skills shown as chips beside the `tags` (tech).
      */
     role: z
       .object({
+        title: z.string(),
         summary: z.string(),
-        points: z.array(z.object({ title: z.string(), text: z.string() })).max(4),
+        points: z.array(z.object({ title: z.string(), text: z.string() })).min(1).max(5),
         skills: z.array(z.string()).default([]),
       })
       .optional(),

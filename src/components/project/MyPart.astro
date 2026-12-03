@@ -1,8 +1,9 @@
 ---
 /**
  * MyPart: the "My part" section at the bottom of a project page.
- * One line saying my role, up to four short points (what I did and learnt),
- * then the skills it shows as chips: people skills first, then the tech.
+ * Personal, in Ben's own voice: the role (job title) and one line of context,
+ * then up to five labelled first-person passages (how I worked, why it went well,
+ * what I learnt), then the skills it shows as chips: people skills first, then tech.
  * Content comes from the project's `role` field (src/content.config.ts),
  * so every new project gets the same section by filling that field in.
  */
@@ -10,6 +11,7 @@ import Chip from '@components/Chip.astro';
 
 interface Props {
   role: {
+    title: string;
     summary: string;
     points: { title: string; text: string }[];
     skills: string[];
@@ -25,7 +27,8 @@ const groups = [
 
 <section class="my-part" aria-labelledby="my-part-title">
   <div class="head">
-    <h2 id="my-part-title">My part</h2>
+    <h2 id="my-part-title" class="eyebrow">My part</h2>
+    <p class="role">{role.title}</p>
     <p>{role.summary}</p>
   </div>
 
@@ -33,7 +36,7 @@ const groups = [
     {
       role.points.map((p) => (
         <li>
-          <h3>{p.title}</h3>
+          <h3 class="eyebrow">{p.title}</h3>
           <p>{p.text}</p>
         </li>
       ))
@@ -72,48 +75,44 @@ const groups = [
     display: grid;
     gap: var(--s-2);
   }
-  .head h2 {
+  .head .role {
     font-size: var(--t-2xl);
+    font-weight: 500;
+    line-height: var(--lh-snug);
+    color: var(--fg);
   }
   .head p {
     color: var(--muted);
   }
 
-  /* Four short points: a row of four on wide screens, two on tablets, one on phones */
+  /* The story: a label on the left, a short first-person passage on the right
+     (label above it on phones). Ruled rows so each passage reads on its own. */
   .points {
-    display: grid;
-    gap: var(--s-3);
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  @media (min-width: 600px) {
-    .points {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 960px) {
-    .points {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+    border-bottom: 1px solid var(--line);
   }
   .points li {
     display: grid;
-    align-content: start;
     gap: var(--s-2);
-    padding: var(--s-4);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 700px) {
+    .points li {
+      grid-template-columns: 16ch minmax(0, 1fr);
+      gap: var(--s-5);
+      align-items: baseline;
+    }
   }
   .points h3 {
-    font-size: var(--t-base);
-    font-weight: 500;
-    color: var(--fg);
+    color: var(--muted);
   }
   .points p {
-    font-size: var(--t-sm);
-    color: var(--muted);
+    max-width: 62ch;
+    font-size: var(--t-lg);
+    color: var(--fg);
   }
 
   /* Skills, then tech: a label beside each row of chips (above it on phones) */
@@ -126,11 +125,11 @@ const groups = [
     display: grid;
     gap: var(--s-2);
   }
-  @media (min-width: 600px) {
+  @media (min-width: 700px) {
     .skills div {
-      grid-template-columns: 6ch minmax(0, 1fr);
+      grid-template-columns: 16ch minmax(0, 1fr);
       align-items: baseline;
-      gap: var(--s-4);
+      gap: var(--s-5);
     }
   }
   .skills dd {
