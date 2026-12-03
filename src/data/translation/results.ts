@@ -20,7 +20,7 @@ export interface Model {
 export const MODELS: Model[] = [
   {
     id: 'lstm',
-    name: 'Bi-LSTM',
+    name: 'Older design (Bi-LSTM)',
     how: 'Reads the whole English sentence first, then writes the German, looking back at the English for each word.',
     spec: 'Seq2seq + attention · 21.5M parameters',
     bleu: 32.71,
@@ -28,8 +28,8 @@ export const MODELS: Model[] = [
   },
   {
     id: 'transformer',
-    name: 'Transformer',
-    how: 'Reads and writes in one stream, where each word can only see the words before it.',
+    name: 'Newer design (Transformer)',
+    how: 'The design behind ChatGPT. Reads and writes in one stream, where each word can only see the words before it.',
     spec: 'Decoder-only · 20.7M parameters',
     bleu: 28.94,
   },
