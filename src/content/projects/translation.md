@@ -13,8 +13,9 @@ preview:
   kind: attention
   caption: "My AI translating English into German, one word at a time."
 tags: [PyTorch, NLP, Machine translation, Attention]
-facts:
-  - { label: "For", value: "NLP coursework, Heriot-Watt" }
+client:
+  name: Heriot-Watt University
+  about: coursework for my natural language processing (NLP) course
 demo:
   kind: translation
   title: See it work
