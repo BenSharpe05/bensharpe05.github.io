@@ -39,8 +39,21 @@ const projects = defineCollection({
     tags: z.array(z.string()).default([]),
     /** Project page: a short paragraph under the title setting the scene. */
     intro: z.string().optional(),
-    /** Project page: the facts strip under the intro, e.g. { label: "Built in", value: "3 hours" }. */
-    facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+    /**
+     * Project page: the "Behind the project" section at the bottom, in Ben's own voice.
+     * `title` is the role (a job title where there was one, as on the CV); `summary` is
+     * one line of context; `points` are up to five labelled first-person passages
+     * (how I worked, why it went well, what I learnt), one or two sentences each;
+     * `skills` are the people/working skills shown as chips beside the `tags` (tech).
+     */
+    role: z
+      .object({
+        title: z.string(),
+        summary: z.string(),
+        points: z.array(z.object({ title: z.string(), text: z.string() })).min(1).max(5),
+        skills: z.array(z.string()).default([]),
+      })
+      .optional(),
     /**
      * Project page: the interactive demo shown first, picked by name from
      * src/components/demos/ (see src/pages/work/[slug].astro).

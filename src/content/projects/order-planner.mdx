@@ -8,10 +8,19 @@ status: live
 preview:
   kind: agent-log
   caption: "Every step the agent takes, shown as it happens."
-tags: [Python, LLM agents, Tool calling, Streamlit]
+tags: [Python, LLM agents, Tool calling, Gemini API, Streamlit]
 client:
   name: An AI engineering interview
   about: a case exercise I built solo in 3 hours
+role:
+  title: Solo, in 3 hours
+  summary: "A case exercise for the final stage of an AI engineering interview."
+  points:
+    - { title: "The setup", text: "The brief was a prototype for a real company of my choice. On the day, the interviewers played its senior leadership team, and the pitch was to them." }
+    - { title: "Business first", text: "Before any code, the focus was on which problems actually cost the company time and money. The agent is built around those outcomes." }
+    - { title: "Building fast", text: "Gemini handled the research and planning; Claude critiqued the plan and wrote the code. That split got a working agent done in 3 hours." }
+    - { title: "A real agent", text: "Not a script: it calls Google's Gemini through its API to read each email and decide which tool to use next." }
+  skills: [Business problem framing, Presenting to leaders, Rapid prototyping, AI-assisted coding]
 demo:
   kind: agent-replay
   title: See it work

@@ -1,0 +1,146 @@
+---
+/**
+ * MyPart: the "Behind the project" section at the bottom of a project page.
+ * Personal, in Ben's own voice: the role (job title) and one line of context,
+ * then up to five labelled first-person passages (how I worked, why it went well,
+ * what I learnt), then the skills it shows as chips: people skills first, then tech.
+ * Content comes from the project's `role` field (src/content.config.ts),
+ * so every new project gets the same section by filling that field in.
+ */
+import Chip from '@components/Chip.astro';
+
+interface Props {
+  role: {
+    title: string;
+    summary: string;
+    points: { title: string; text: string }[];
+    skills: string[];
+  };
+  tech: string[];
+}
+const { role, tech } = Astro.props;
+const groups = [
+  { label: 'Skills', items: role.skills },
+  { label: 'Tech', items: tech },
+].filter((g) => g.items.length > 0);
+---
+
+<section class="my-part" aria-labelledby="my-part-title">
+  <div class="head">
+    <h2 id="my-part-title" class="eyebrow">Behind the project</h2>
+    <p class="role">{role.title}</p>
+    <p>{role.summary}</p>
+  </div>
+
+  <ol class="points">
+    {
+      role.points.map((p) => (
+        <li>
+          <h3 class="eyebrow">{p.title}</h3>
+          <p>{p.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <dl class="skills">
+    {
+      groups.map((g) => (
+        <div>
+          <dt class="eyebrow">{g.label}</dt>
+          <dd>
+            <ul>
+              {g.items.map((s) => (
+                <li>
+                  <Chip>{s}</Chip>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .my-part {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: var(--s-7);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line); /* same rule as above "See it work" */
+  }
+  .head {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .head .role {
+    font-size: var(--t-2xl);
+    font-weight: 500;
+    line-height: var(--lh-snug);
+    color: var(--fg);
+  }
+  .head p {
+    color: var(--muted);
+  }
+
+  /* The story: a label on the left, a short first-person passage on the right
+     (label above it on phones). Ruled rows so each passage reads on its own. */
+  .points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .points li {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 700px) {
+    .points li {
+      grid-template-columns: 16ch minmax(0, 1fr);
+      gap: var(--s-5);
+      align-items: baseline;
+    }
+  }
+  .points h3 {
+    color: var(--muted);
+  }
+  .points p {
+    max-width: 62ch;
+    font-size: var(--t-lg);
+    color: var(--fg);
+  }
+
+  /* Skills, then tech: a label beside each row of chips (above it on phones) */
+  .skills {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+  }
+  .skills div {
+    display: grid;
+    gap: var(--s-2);
+  }
+  @media (min-width: 700px) {
+    .skills div {
+      grid-template-columns: 16ch minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--s-5);
+    }
+  }
+  .skills dd {
+    margin: 0;
+  }
+  .skills ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

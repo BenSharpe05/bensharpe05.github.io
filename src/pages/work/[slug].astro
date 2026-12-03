@@ -5,7 +5,8 @@
  * Order, top to bottom: header (title, with a rule under it), the outcome line as
  * the heading of the demo's concept picture (or under the title if there's no
  * demo), "See it work" and the interactive
- * demo, then the write-up from the project's Markdown/MDX file, a small note,
+ * demo, then the write-up from the project's Markdown/MDX file, "Behind the project" (role,
+ * what I did and learnt, skills), a small note,
  * and a link to the next project. Adding a project = adding a content file;
  * adding a new kind of demo = a component in src/components/demos/ plus one
  * line in DEMOS below.
@@ -15,6 +16,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Button from '@components/Button.astro';
 import Chip from '@components/Chip.astro';
+import MyPart from '@components/project/MyPart.astro';
 import AgentReplay from '@components/demos/AgentReplay.astro';
 import PurchaseOrderAI from '@components/demos/collinson/PurchaseOrderAI.astro';
 import Translation from '@components/demos/translation/Translation.astro';
@@ -93,18 +95,6 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     }
 
     <div class="container">
-        {
-        data.facts.length > 0 && (
-          <dl class="facts">
-            {data.facts.map((f) => (
-              <div>
-                <dt class="eyebrow">{f.label}</dt>
-                <dd>{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )
-      }
       {
         project.body?.trim() && (
           <div class="writeup">
@@ -114,14 +104,18 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       }
 
       {
-        data.tags.length > 0 && (
-          <ul class="tags" aria-label="Technologies">
-            {data.tags.map((t) => (
-              <li>
-                <Chip>{t}</Chip>
-              </li>
-            ))}
-          </ul>
+        data.role ? (
+          <MyPart role={data.role} tech={data.tags} />
+        ) : (
+          data.tags.length > 0 && (
+            <ul class="tags" aria-label="Technologies">
+              {data.tags.map((t) => (
+                <li>
+                  <Chip>{t}</Chip>
+                </li>
+              ))}
+            </ul>
+          )
         )
       }
 
@@ -240,16 +234,6 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     max-width: var(--prose-max);
     font-size: var(--t-lg);
     color: var(--muted);
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-4) var(--s-7);
-    margin: var(--s-6) 0 0;
-  }
-  .facts dd {
-    margin: var(--s-1) 0 0;
-    font-size: var(--t-sm);
   }
 
   .demo {
