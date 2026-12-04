@@ -34,10 +34,10 @@ const projects = defineCollection({
     stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
     /** Project page: who the work was for, shown above the stats, e.g. a client company. */
     client: z.object({ name: z.string(), about: z.string() }).optional(),
-    /** Project page: heading over the concept picture. Defaults to the outcome line. */
+    /** Project page: heading over the concept picture. Defaults to "How it works". */
     leadTitle: z.string().optional(),
     tags: z.array(z.string()).default([]),
-    /** Project page: a short paragraph under the title setting the scene. */
+    /** Project page: the one line under the title saying what it is. Defaults to the outcome line. */
     intro: z.string().optional(),
     /** Project page: buttons under the "Built for" line, e.g. the source code on GitHub. */
     links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),

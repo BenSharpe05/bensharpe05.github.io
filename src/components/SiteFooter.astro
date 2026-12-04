@@ -26,7 +26,7 @@ const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
       </div>
     </div>
 
-    <ul class="links mono" aria-label="Elsewhere">
+    <ul class="links" aria-label="Elsewhere">
       <li><a href={person.linkedin} rel="me">LinkedIn</a></li>
       <li><a href={person.github} rel="me">GitHub</a></li>
       <li><a href="/about/">About</a></li>
@@ -96,9 +96,8 @@ const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
     padding: var(--s-3) 0;
     list-style: none;
     border-top: 1px solid var(--line);
-    font-size: var(--t-xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-size: var(--t-sm); /* same as the top navigation */
+    font-weight: 500;
   }
   .links a {
     display: inline-flex;

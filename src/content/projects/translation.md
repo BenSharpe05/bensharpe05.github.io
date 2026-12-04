@@ -1,8 +1,8 @@
 ---
 title: English to German translation
 outcome: Tested two AI designs at translating. The older one won
-leadTitle: I compared two AI designs for translating English to German. The older one won.
-intro: "The lesson: newer isn't always better. With limited data, the simpler, older design translated more accurately."
+leadTitle: "The lesson: newer isn't always better"
+intro: "I compared two AI designs for translating English to German. The older one won."
 year: 2026
 type: University
 order: 3

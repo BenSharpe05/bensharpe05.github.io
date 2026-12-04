@@ -2,9 +2,9 @@
 /**
  * Project page template: one page per project with `status: live`.
  *
- * Order, top to bottom: header (title, with a rule under it), the outcome line as
- * the heading of the demo's concept picture (or under the title if there's no
- * demo), "See it work" and the interactive
+ * Order, top to bottom: the same opening on every page (title, one line saying what
+ * it is (`intro`, else the outcome), "Built for", then optional buttons and big stats),
+ * the concept picture under `leadTitle`, "See it work" and the interactive
  * demo, then the write-up from the project's Markdown/MDX file, "Behind the project" (role,
  * what I did and learnt, skills), a small note,
  * and a link to the next project. Adding a project = adding a content file;
@@ -55,7 +55,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       <a class="back" href="/#projects"><span aria-hidden="true">←</span> All projects</a>
       <p class="eyebrow">{data.type} · {data.year}</p>
       <h1>{data.title}</h1>
-      {data.intro && <p class="intro">{data.intro}</p>}
+      <p class="intro">{data.intro ?? data.outcome}</p>
       {
         data.client && (
           <p class="client">
@@ -89,14 +89,13 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
           </dl>
         )
       }
-      {!Demo && <p class="outcome">{data.outcome}</p>}
     </header>
 
     {
       data.demo && Demo && (
         <section class="container demo" aria-labelledby="demo-title">
           <Demo>
-            <h2 class="lead-title" slot="lead">{data.leadTitle ?? data.outcome}</h2>
+            <h2 class="lead-title" slot="lead">{data.leadTitle ?? 'How it works'}</h2>
             <div class="demo-head" slot="head">
               <h2 id="demo-title">{data.demo.title}</h2>
               <p>{data.demo.caption}</p>
@@ -164,11 +163,6 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     padding-top: var(--s-6);
     padding-bottom: var(--s-5);
   }
-  .head::after {
-    content: '';
-    margin-top: var(--s-3);
-    border-top: 1px solid var(--line);
-  }
   /* Who it was for, then the headline numbers: read before anything else */
   .client {
     display: flex;
@@ -206,7 +200,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
   }
   .stats dd {
     margin: 0;
-    font-size: var(--t-display);
+    font-size: var(--t-3xl); /* a step below the title, so the title still leads */
     font-weight: 500;
     line-height: var(--lh-tight);
     letter-spacing: var(--tracking-tight);
@@ -214,11 +208,13 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
   .stats dt {
     color: var(--muted);
   }
+  /* Sections are set apart by space, not rules: one big gap between each */
   .lead-title {
+    margin-top: var(--s-7);
     margin-bottom: var(--s-3);
     font-size: var(--t-2xl);
   }
-  /* Back to the list: a clear pill, easy to hit on a phone */
+  /* Back to the list: an action, so a rectangle like every other button */
   .back {
     display: inline-flex;
     align-items: center;
@@ -228,7 +224,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     margin-bottom: var(--s-4);
     padding: 0 var(--s-4);
     border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius);
     font-size: var(--t-sm);
     font-weight: 500;
     color: var(--fg);
@@ -245,11 +241,6 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     line-height: var(--lh-tight);
     letter-spacing: var(--tracking-tight);
   }
-  .outcome {
-    font-size: var(--t-2xl);
-    line-height: var(--lh-snug);
-    max-width: 30ch;
-  }
   .intro {
     max-width: var(--prose-max);
     font-size: var(--t-lg);
@@ -260,11 +251,9 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     display: grid;
     gap: var(--s-4);
   }
-  /* A rule above "See it work", matching the one under the title */
+  /* "See it work": set apart by space, like every section */
   .demo-head {
-    margin-top: var(--s-5);
-    padding-top: var(--s-6);
-    border-top: 1px solid var(--line);
+    margin-top: var(--s-8);
     display: grid;
     gap: var(--s-2);
   }
@@ -284,8 +273,6 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
   }
   .writeup :global(h2) {
     margin: var(--s-8) 0 var(--s-4);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--line);
     font-size: var(--t-2xl);
     color: var(--fg);
   }

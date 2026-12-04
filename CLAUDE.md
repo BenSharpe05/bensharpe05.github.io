@@ -58,7 +58,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 - `src/content/projects/*.md|mdx`: **one file per project**, schema in `src/content.config.ts`.
   `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
   A `live` project gets a page at `/work/<file name>/` from `src/pages/work/[slug].astro`, in the
-  reading order Ben agreed: title, `client` ("Built for" line, every project has one) and optional big `stats` (Order-reading AI opens on these), outcome line (or `leadTitle`), the demo (concept picture, then the "See it work"
+  reading order Ben agreed, the same opening on every page: title, one line saying what it is (`intro`, else `outcome`), `client` ("Built for" line, every project has one), optional `links` buttons and big `stats`; then the concept picture under `leadTitle` (default "How it works"), the demo (concept picture, then the "See it work"
   heading via the demo's `head` slot, then the interactive box), an optional write-up (MDX body;
   `src/components/project/` has `Flow` and `Cards`), then "How it's built" (`build` field, `HowBuilt.astro`: a closed panel of
   technical facts for engineers, optional chart), then "Behind the project" (`role` field, `MyPart.astro`:
@@ -91,6 +91,12 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   even at the cost of detail. One plain sentence of what it is, the result visible without a click,
   very little text. No multi-section write-ups unless Ben asks.
 - Dark only, mono palette, no accent colour: the work supplies the colour.
+- Sections are set apart by space (`--s-8`), not full-width rules (Ben found section/rule/section repetitive,
+  2026-12-04). Rules stay only inside lists and tables.
+- Smallest text is `--t-xs` (12px). Chips use the body font (skills aren't code). Pills only for things
+  you choose (tabs, chips, tags); every action, the back link included, is a rectangle button.
+- Demos rest on their finished result shown quietly (grey text, faint squares), never empty boxes;
+  the play button replays it bright.
 - No dot grid or background texture: Ben tried the cursor dot grid and a dot texture and rejected both
   (2026-12-02). Keep backgrounds plain.
 - `--dim` is decoration only. Text uses `--fg` or `--muted` (both pass WCAG AA on `--bg`).

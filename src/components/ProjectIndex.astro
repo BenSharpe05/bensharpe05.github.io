@@ -95,8 +95,7 @@ const PREVIEWS = {
     align-items: baseline;
     flex-wrap: wrap;
     gap: var(--s-3) var(--s-5);
-    padding-top: var(--s-6);
-    border-top: 1px solid var(--line);
+    padding-top: var(--s-6); /* set apart from the hero by space, not a rule */
   }
   h2 {
     font-size: var(--t-xl);
@@ -182,7 +181,7 @@ const PREVIEWS = {
     letter-spacing: 0;
   }
   .tp {
-    font-size: 0.72rem;
+    font-size: var(--t-xs);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -237,7 +236,7 @@ const PREVIEWS = {
     animation: pv-in var(--dur-slow) var(--ease-out);
   }
   .pv-label {
-    font-size: 0.68rem;
+    font-size: var(--t-xs);
   }
   .pv-art {
     display: grid;

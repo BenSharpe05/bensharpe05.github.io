@@ -208,7 +208,7 @@ import Concept from './OrderPlannerConcept.astro';
     min-height: 44px;
     padding: 0 var(--s-4);
     border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-pill); /* pills are for choices (the email tabs) */
     background: transparent;
     color: var(--muted);
     font-size: var(--t-sm);
@@ -231,6 +231,7 @@ import Concept from './OrderPlannerConcept.astro';
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
+    border-radius: var(--radius); /* an action, so a rectangle like every button */
     color: var(--fg);
   }
   .again:hover {
