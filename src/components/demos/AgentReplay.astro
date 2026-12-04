@@ -12,12 +12,18 @@
 import { RUNS } from '@data/order-planner/runs';
 import Plan from './ReplayPlan.astro';
 import Concept from './OrderPlannerConcept.astro';
+
+interface Props {
+  /** Show the concept picture above the demo (default). Off when a page places it elsewhere. */
+  concept?: boolean;
+}
+const { concept = true } = Astro.props;
 ---
 
 {/* The page's outcome line, as the heading of the concept picture */}
 <slot name="lead" />
 
-<Concept />
+{concept && <Concept />}
 
 {/* The page puts the demo's heading here, between the concept picture and the box */}
 <slot name="head" />

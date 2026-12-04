@@ -17,20 +17,26 @@ interface Props {
     skills: string[];
   };
   tech: string[];
+  /** Leave out the heading block (role and summary), when a page shows it elsewhere. */
+  bare?: boolean;
 }
-const { role, tech } = Astro.props;
+const { role, tech, bare = false } = Astro.props;
 const groups = [
   { label: 'Skills', items: role.skills },
   { label: 'Tech', items: tech },
 ].filter((g) => g.items.length > 0);
 ---
 
-<section class="my-part" aria-labelledby="my-part-title">
+<section class="my-part" aria-labelledby={bare ? undefined : 'my-part-title'} aria-label={bare ? 'Behind the project' : undefined}>
+  {
+    !bare && (
   <div class="head">
     <h2 id="my-part-title" class="eyebrow">Behind the project</h2>
     <p class="role">{role.title}</p>
     <p>{role.summary}</p>
   </div>
+    )
+  }
 
   <ol class="points">
     {
