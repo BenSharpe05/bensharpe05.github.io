@@ -140,6 +140,15 @@ const { label, input, hub, output } = Astro.props;
     font-size: var(--t-xs);
     color: var(--muted);
   }
+  /* Under a card, the words line up with the card's left edge, like the rest of the site */
+  .email .label,
+  .plan .label {
+    justify-self: stretch;
+    width: 100%;
+    max-width: 240px;
+    margin-inline: auto;
+    text-align: left;
+  }
   .label strong {
     font-size: var(--t-sm);
     font-weight: 500;
