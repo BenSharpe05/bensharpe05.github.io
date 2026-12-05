@@ -36,6 +36,19 @@ Top to bottom (template: `src/pages/work/[slug].astro`):
 **A project with no demo worth building** skips parts 2 and 3 and still looks complete. If it
 has one strong picture or result, it can go in the overview band instead of a demo.
 
+## The home page
+
+Clarity matters most here, so it stays simple (Ben, 2026-12-05):
+
+- **Headline first:** the claim ("My AI system saves a tile business 10 hours of admin a week.")
+  is the big white headline (`--t-4xl`); Ben's name is a label above it.
+- **Proof on the first screen:** the first project in the list is featured beside the headline,
+  with its big numbers and "Open the project →".
+- **Projects on a shaded band**, like the project pages. Each project is a card with a visible
+  edge, year and type, title, outcome, its headline number (`stat`) and "Open →", so it reads as
+  clickable without hover. Every new project should have a `stat`.
+- The hover preview panel shows on wide screens only; phones go straight to the list.
+
 ## Rhythm: width and background, not lines
 
 - Sections are separated by **space** (`--s-8` between sections) and by **alternating shaded

@@ -25,7 +25,7 @@ const projects = defineCollection({
      * draft: not shown anywhere.
      */
     status: z.enum(['live', 'coming-soon', 'draft']).default('draft'),
-    /** Optional headline number, e.g. { value: "~10 hrs", label: "saved a week" }. */
+    /** Home page: the headline number shown on the project's row, e.g. { value: "~10 hrs", label: "of admin saved a week" }. */
     stat: z.object({ value: z.string(), label: z.string() }).optional(),
     /**
      * Project page: big headline numbers under the title, e.g.
