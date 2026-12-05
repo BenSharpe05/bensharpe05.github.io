@@ -46,7 +46,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   full contrast.
 - `src/data/profile.ts`: the CV, word for word from Ben's PDF (minus phone number and the
   "pushing back" bullet), plus contact links. The CV page and footer read it.
-- `src/content/pages/about.md`: the About page's words, all in the frontmatter (claim heading, intro, labelled `parts` on a shaded band, `now` as big numbered cards, then a "Next" card like a project page's; no button row, the footer card has the actions). From Ben's own answers (2026-12-05); don't rewrite them unasked.
+- `src/content/pages/about.md`: the About page's words, all in the frontmatter (claim heading, intro, quick `facts` beside it, labelled `parts` on a shaded band with `**bold**` key phrases and an optional `path` picture, `now` as big numbered cards, then a "Next" card like a project page's; no button row, the footer card has the actions). From Ben's own answers (2026-12-05); don't rewrite them unasked.
 - Pages: `/` (home + index), `/about/`, `/cv/` (one compact dark sheet laid out and worded like the
   PDF CV; Ben rejected a white sheet as jarring and a spaced-out timeline as too long). A CV entry
   can link to its project page (`project` in `profile.ts`, shown under the bullets; Collinson has one). "Download

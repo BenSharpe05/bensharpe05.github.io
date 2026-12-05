@@ -12,10 +12,24 @@ import { frontmatter } from '../content/pages/about.md';
 interface About {
   heading: string;
   intro: string;
-  parts: { label: string; text: string; link?: { href: string; label: string } }[];
+  facts: { label: string; value: string }[];
+  parts: {
+    label: string;
+    text: string;
+    path?: { when: string; title: string; text: string }[];
+    link?: { href: string; label: string };
+  }[];
   now: { title: string; text: string }[];
 }
 const about = frontmatter as About;
+
+/** Plain text with **bold** key phrases, escaped so the words can't inject HTML. */
+const rich = (s: string) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 ---
 
 <BaseLayout
@@ -24,9 +38,21 @@ const about = frontmatter as About;
 >
   <article>
     <header class="container head">
-      <p class="eyebrow">About</p>
-      <h1>{about.heading}</h1>
-      <p class="intro">{about.intro}</p>
+      <div class="head-text">
+        <p class="eyebrow">About</p>
+        <h1>{about.heading}</h1>
+        <p class="intro">{about.intro}</p>
+      </div>
+      <dl class="facts">
+        {
+          about.facts.map((f) => (
+            <div>
+              <dt class="eyebrow">{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </header>
 
     <section class="band" aria-label="About me">
@@ -36,11 +62,22 @@ const about = frontmatter as About;
             about.parts.map((p) => (
               <li>
                 <h2 class="eyebrow">{p.label}</h2>
-                <div>
-                  <p>{p.text}</p>
+                <div class="part-body">
+                  {p.path && (
+                    <ol class="path">
+                      {p.path.map((step) => (
+                        <li>
+                          <span class="when mono">{step.when}</span>
+                          <b>{step.title}</b>
+                          <span>{step.text}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  <p set:html={rich(p.text)} />
                   {p.link && (
                     <a class="more" href={p.link.href}>
-                      {p.link.label} <span aria-hidden="true">→</span>
+                      {p.link.label}&nbsp;<span aria-hidden="true">→</span>
                     </a>
                   )}
                 </div>
@@ -84,12 +121,44 @@ const about = frontmatter as About;
 </BaseLayout>
 
 <style>
-  /* Opening: same top spacing as a project page */
+  /* Opening: same top spacing as a project page; quick facts beside it on wide screens */
   .head {
     display: grid;
-    gap: var(--s-3);
+    gap: var(--s-6);
     padding-top: var(--s-6);
     padding-bottom: var(--s-7);
+  }
+  @media (min-width: 960px) {
+    .head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: var(--s-8);
+    }
+  }
+  .head-text {
+    display: grid;
+    gap: var(--s-3);
+  }
+  /* Quick facts: the same marker as the big stats on a project page (rule on the left) */
+  .facts {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+  }
+  .facts div {
+    display: grid;
+    gap: var(--s-1);
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--muted);
+  }
+  .facts dt {
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+    font-size: var(--t-xl);
+    font-weight: 500;
+    color: var(--fg);
   }
   h1 {
     max-width: 20ch;
@@ -115,14 +184,14 @@ const about = frontmatter as About;
     list-style: none;
     border-bottom: 1px solid var(--line);
   }
-  .parts li {
+  .parts > li {
     display: grid;
     gap: var(--s-2);
     padding: var(--s-4) 0;
     border-top: 1px solid var(--line);
   }
   @media (min-width: 700px) {
-    .parts li {
+    .parts > li {
       grid-template-columns: 20ch minmax(0, 1fr);
       gap: var(--s-5);
       align-items: baseline;
@@ -134,7 +203,74 @@ const about = frontmatter as About;
   .parts p {
     max-width: 62ch;
     font-size: var(--t-lg);
+    color: var(--muted);
+  }
+  .parts p :global(strong) {
+    font-weight: 500;
     color: var(--fg);
+  }
+  .part-body {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  /* "How I got here" as a path: three steps joined by a line, left to right
+     (top to bottom on phones). Cards on the band use the page colour. */
+  .path {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  @media (min-width: 700px) {
+    .path {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .path li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-1);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+  .path li + li::before {
+    content: '';
+    position: absolute;
+    background: var(--muted);
+  }
+  @media (min-width: 700px) {
+    .path li + li::before {
+      top: 50%;
+      left: calc(-1 * var(--s-3) - 1px);
+      width: var(--s-3);
+      height: 1px;
+    }
+  }
+  @media (max-width: 699px) {
+    .path li + li::before {
+      top: calc(-1 * var(--s-3) - 1px);
+      left: var(--s-5);
+      width: 1px;
+      height: var(--s-3);
+    }
+  }
+  .path .when {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .path b {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .path span:last-child {
+    font-size: var(--t-sm);
+    color: var(--muted);
   }
   .more {
     display: inline-flex;
