@@ -135,8 +135,9 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 
 - The site lives at **https://bensharpe.dev** (bought on Cloudflare Registrar, auto-renew on). Both
   `bensharpe.dev` and `www.bensharpe.dev` are custom domains on the `bensharpe` Worker (Production only).
-  `SITE` in `astro.config.mjs` is the domain; the plain workers.dev address is off (`workers_dev: false`) since
-  launch; PR preview links (`<id>-bensharpe.ben-sharpe.workers.dev`) still work via `preview_urls: true`.
+  `SITE` in `astro.config.mjs` is the domain; the old address `bensharpe.ben-sharpe.workers.dev` 301-forwards to it
+  via `worker/index.js` (the only server code; `run_worker_first`). Keep `workers_dev: true`: turning it
+  off broke PR preview links (`<id>-bensharpe.ben-sharpe.workers.dev`) despite `preview_urls: true`.
 - Search engines are allowed (`public/robots.txt`, no `X-Robots-Tag`), and Lighthouse's SEO score is
   a required check. Pages that must stay out of search pass `noindex` to `BaseLayout`
   (`/design/`, the 404 page) and are left out of `src/pages/sitemap.xml.ts`.

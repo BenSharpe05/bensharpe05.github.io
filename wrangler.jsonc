@@ -1,18 +1,22 @@
-// Cloudflare Workers config. The site is fully static: Cloudflare serves the
-// built files in dist/ directly, no server code runs.
+// Cloudflare Workers config. The site is static: Cloudflare serves the built files in dist/.
+// worker/index.js only forwards the old workers.dev address to bensharpe.dev.
 // The "name" must match the Worker's name in the Cloudflare dashboard.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bensharpe",
   "compatibility_date": "2026-11-01",
+  "main": "worker/index.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Run the forwarding code first on every request, so it can see the old address.
+    "run_worker_first": true,
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
-  // The site lives only at bensharpe.dev (custom domain, set in the dashboard), so the plain
-  // workers.dev address is off. PR preview links stay on: preview_urls is set explicitly.
-  "workers_dev": false,
+  // The workers.dev address must stay on: PR preview links stop working without it
+  // (tried 2026-12-05). worker/index.js forwards its visitors to bensharpe.dev instead.
+  "workers_dev": true,
   "preview_urls": true,
   // Needed by `npx wrangler preview`, which builds a preview link for each pull request.
   "previews": {}
