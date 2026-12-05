@@ -1,7 +1,7 @@
 ---
 # The About page's words. Edit freely: keep the quotes around each piece of text.
 # heading: the big line at the top. intro: the line under it.
-# parts: the labelled rows, in order. now: what Ben is working on at the moment.
+# parts: the labelled rows, in order. now: the numbered cards of what Ben is working on.
 heading: "I build what solves the problem. Usually, that's AI."
 intro: "I'm Ben, a final-year Computer Science (Artificial Intelligence) student at Heriot-Watt University in Edinburgh."
 parts:
@@ -15,6 +15,8 @@ parts:
   - label: "What I'm looking for"
     text: "A team where using LLMs is encouraged, and where I get close to the real business outcomes, not just the code."
 now:
-  - "Building what I hope will be the world's first Catan bot to play at human strength."
-  - "Writing my thesis on using LLMs to design evaluation functions for game-playing AI, with Catan as the testbed."
+  - title: "A Catan bot"
+    text: "Building what I hope will be the world's first Catan bot to play at human strength."
+  - title: "My thesis"
+    text: "Using LLMs to design evaluation functions for game-playing AI, with Catan as the testbed."
 ---

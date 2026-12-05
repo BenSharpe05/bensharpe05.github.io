@@ -2,18 +2,18 @@
 /**
  * About: the words come from src/content/pages/about.md (frontmatter), so they can be
  * edited without touching any code. Experience and education live on the CV.
- * Layout: opening (eyebrow, claim heading, intro line), labelled rows like the
- * "Behind the project" section, then a shaded "Now" band, then next steps.
+ * Same frame as a project page: opening, a shaded band of labelled rows (like
+ * "Behind the project"), then the "Now" cards with big numbers, then a next card
+ * (same card as "Next project"). No button row: the footer card carries the actions.
  */
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Button from '@components/Button.astro';
 import { frontmatter } from '../content/pages/about.md';
 
 interface About {
   heading: string;
   intro: string;
   parts: { label: string; text: string; link?: { href: string; label: string } }[];
-  now: string[];
+  now: { title: string; text: string }[];
 }
 const about = frontmatter as About;
 ---
@@ -22,70 +22,95 @@ const about = frontmatter as About;
   title="About"
   description="About Ben Sharpe: a final-year AI student at Heriot-Watt who builds AI systems for real businesses."
 >
-  <article class="about">
-    <header class="container opening">
+  <article>
+    <header class="container head">
       <p class="eyebrow">About</p>
       <h1>{about.heading}</h1>
       <p class="intro">{about.intro}</p>
     </header>
 
-    <div class="container">
-      <ol class="parts">
+    <section class="band" aria-label="About me">
+      <div class="container">
+        <ol class="parts">
+          {
+            about.parts.map((p) => (
+              <li>
+                <h2 class="eyebrow">{p.label}</h2>
+                <div>
+                  <p>{p.text}</p>
+                  {p.link && (
+                    <a class="more" href={p.link.href}>
+                      {p.link.label} <span aria-hidden="true">→</span>
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="container now" aria-labelledby="now-title">
+      <h2 id="now-title">What I'm working on now</h2>
+      <ol class="now-list">
         {
-          about.parts.map((p) => (
+          about.now.map((n, i) => (
             <li>
-              <h2 class="eyebrow">{p.label}</h2>
-              <div>
-                <p>{p.text}</p>
-                {p.link && (
-                  <a class="more" href={p.link.href}>
-                    {p.link.label} →
-                  </a>
-                )}
-              </div>
+              <span class="num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3>{n.title}</h3>
+              <p>{n.text}</p>
             </li>
           ))
         }
       </ol>
-    </div>
-
-    <section class="band" aria-labelledby="now-title">
-      <div class="container now">
-        <h2 id="now-title" class="eyebrow">Now</h2>
-        <ul>{about.now.map((n) => <li>{n}</li>)}</ul>
-      </div>
     </section>
 
-    <div class="container next">
-      <Button href="/cv/">View my CV</Button>
-      <Button href="/#projects" variant="ghost">See my projects</Button>
+    <div class="container">
+      <nav class="next" aria-label="Next">
+        <a class="next-link" href="/#projects">
+          <span class="next-label mono">Next</span>
+          <span class="next-text">
+            <span class="next-title">See my projects</span>
+            <span class="next-outcome">Each one has a demo you can try.</span>
+          </span>
+          <span class="next-go">Open <span aria-hidden="true">→</span></span>
+        </a>
+      </nav>
     </div>
   </article>
 </BaseLayout>
 
 <style>
-  .opening {
+  /* Opening: same top spacing as a project page */
+  .head {
     display: grid;
-    gap: var(--s-4);
-    padding-top: var(--s-8);
+    gap: var(--s-3);
+    padding-top: var(--s-6);
+    padding-bottom: var(--s-7);
   }
   h1 {
-    max-width: 22ch;
+    max-width: 20ch;
     font-size: var(--t-4xl);
     line-height: var(--lh-snug);
     letter-spacing: var(--tracking-tight);
   }
   .intro {
-    max-width: var(--prose-max);
+    max-width: 760px;
     font-size: var(--t-lg);
     color: var(--muted);
   }
 
-  /* Labelled rows: label on the left, passage on the right (label above on phones).
-     Same pattern as "Behind the project" on the project pages. */
+  /* Shaded band: labelled rows, the same pattern as "Behind the project" */
+  .band {
+    padding: var(--s-7) 0;
+    background: var(--surface);
+  }
   .parts {
     max-width: 920px;
-    margin: var(--s-8) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
     border-bottom: 1px solid var(--line);
@@ -93,7 +118,7 @@ const about = frontmatter as About;
   .parts li {
     display: grid;
     gap: var(--s-2);
-    padding: var(--s-5) 0;
+    padding: var(--s-4) 0;
     border-top: 1px solid var(--line);
   }
   @media (min-width: 700px) {
@@ -124,40 +149,104 @@ const about = frontmatter as About;
     color: var(--fg);
   }
 
-  /* "Now": a full-width shaded band, like the bands on the project pages */
-  .band {
-    margin-top: var(--s-8);
-    padding: var(--s-7) 0;
-    background: var(--surface);
-  }
+  /* Now: numbered cards, big number first so each reads at a glance */
   .now {
     display: grid;
-    gap: var(--s-4);
+    gap: var(--s-5);
+    margin-top: var(--s-8);
   }
-  @media (min-width: 700px) {
-    .now {
-      grid-template-columns: 20ch minmax(0, 1fr);
-      gap: var(--s-5);
-      align-items: baseline;
-    }
+  .now h2 {
+    font-size: var(--t-2xl);
   }
-  .now ul {
+  .now-list {
     display: grid;
-    gap: var(--s-3);
-    max-width: 62ch;
+    gap: var(--s-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .now li {
-    font-size: var(--t-lg);
+  @media (min-width: 700px) {
+    .now-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .now-list li {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .num {
+    margin-bottom: var(--s-3);
+    font-size: var(--t-display);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
     color: var(--fg);
   }
+  .now-list h3 {
+    font-size: var(--t-xl);
+    font-weight: 500;
+  }
+  .now-list p {
+    font-size: var(--t-lg);
+    color: var(--muted);
+  }
 
+  /* Next: the same card as "Next project" on a project page */
   .next {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    margin-top: var(--s-7);
+    margin-top: var(--s-8);
+  }
+  .next-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    color: var(--muted);
+    text-decoration: none;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .next-link:hover,
+  .next-link:focus-visible {
+    border-color: var(--fg);
+    background: var(--raise);
+  }
+  .next-label {
+    grid-column: 1 / -1;
+    font-size: var(--t-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .next-text {
+    display: grid;
+    gap: 2px;
+  }
+  .next-title {
+    font-size: var(--t-xl);
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .next-outcome {
+    font-size: var(--t-sm);
+  }
+  .next-go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .next-link:hover .next-title,
+  .next-link:focus-visible .next-title {
+    text-decoration: underline;
   }
 </style>
