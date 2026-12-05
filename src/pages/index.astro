@@ -85,11 +85,13 @@ const featured = (await getCollection('projects', ({ data }) => data.status === 
   /* Who: the name as a label above the claim */
   .who {
     display: grid;
-    gap: var(--s-1);
+    gap: var(--s-2);
   }
   .who strong {
-    font-size: var(--t-lg);
+    font-size: var(--t-3xl);
     font-weight: 500;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
   }
   .who span {
     font-size: var(--t-xs);

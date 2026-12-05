@@ -41,13 +41,20 @@ has one strong picture or result, it can go in the overview band instead of a de
 Clarity matters most here, so it stays simple (Ben, 2026-12-05):
 
 - **Headline first:** the claim ("My AI system saves a tile business 10 hours of admin a week.")
-  is the big white headline (`--t-4xl`); Ben's name is a label above it.
+  is the big white headline (`--t-4xl`); Ben's name sits above it at `--t-3xl` (Ben found a
+  smaller label too small), with the role line under the name.
 - **Proof on the first screen:** the first project in the list is featured beside the headline,
   with its big numbers and "Open the project →".
 - **Projects on a shaded band**, like the project pages. Each project is a card with a visible
   edge, year and type, title, outcome, its headline number (`stat`) and "Open →", so it reads as
   clickable without hover. Every new project should have a `stat`.
 - The hover preview panel shows on wide screens only; phones go straight to the list.
+
+## Footer
+
+Every page ends on the same closing card (contact invite, email and CV buttons) in the shape of
+the home page's featured card, then one quiet row: small print on the left, links on the right.
+No divider lines.
 
 ## Rhythm: width and background, not lines
 
