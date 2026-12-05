@@ -1,9 +1,20 @@
 ---
-# The About page's words. Edit freely: plain text, one blank line between paragraphs.
-# **bold** and [links](https://example.com) work too. The heading is set below.
-heading: About me
+# The About page's words. Edit freely: keep the quotes around each piece of text.
+# heading: the big line at the top. intro: the line under it.
+# parts: the labelled rows, in order. now: what Ben is working on at the moment.
+heading: "I build what solves the problem. Usually, that's AI."
+intro: "I'm Ben, a final-year Computer Science (Artificial Intelligence) student at Heriot-Watt University in Edinburgh."
+parts:
+  - label: "What I do"
+    text: "I'm drawn to outcomes: solutions that make sense for the business. They use AI when AI is the best way to get there. Never coding for the sake of coding."
+  - label: "How I got here"
+    text: "Computer science at school, then a degree in Artificial Intelligence, then building an AI system for Collinson Ceramics that their staff use every day."
+    link: { href: "/work/collinson-ceramics/", label: "See the Collinson project" }
+  - label: "How I work"
+    text: "Thorough and meticulous, with a focus on quality. I keep things as simple as they can be."
+  - label: "What I'm looking for"
+    text: "A team where using LLMs is encouraged, and where I get close to the real business outcomes, not just the code."
+now:
+  - "Building what I hope will be the world's first Catan bot to play at human strength."
+  - "Writing my thesis on using LLMs to design evaluation functions for game-playing AI, with Catan as the testbed."
 ---
-
-I'm Ben, a final-year Computer Science (Artificial Intelligence) student at Heriot-Watt University in Edinburgh.
-
-_Placeholder: Ben will write this page._

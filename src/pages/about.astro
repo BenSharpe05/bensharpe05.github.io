@@ -1,24 +1,62 @@
 ---
 /**
- * About: the words come from src/content/pages/about.md, so they can be
+ * About: the words come from src/content/pages/about.md (frontmatter), so they can be
  * edited without touching any code. Experience and education live on the CV.
+ * Layout: opening (eyebrow, claim heading, intro line), labelled rows like the
+ * "Behind the project" section, then a shaded "Now" band, then next steps.
  */
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Button from '@components/Button.astro';
-import { Content, frontmatter } from '../content/pages/about.md';
+import { frontmatter } from '../content/pages/about.md';
+
+interface About {
+  heading: string;
+  intro: string;
+  parts: { label: string; text: string; link?: { href: string; label: string } }[];
+  now: string[];
+}
+const about = frontmatter as About;
 ---
 
 <BaseLayout
   title="About"
   description="About Ben Sharpe: a final-year AI student at Heriot-Watt who builds AI systems for real businesses."
 >
-  <article class="container about">
-    <p class="eyebrow">About</p>
-    <h1>{frontmatter.heading}</h1>
-    <div class="prose">
-      <Content />
+  <article class="about">
+    <header class="container opening">
+      <p class="eyebrow">About</p>
+      <h1>{about.heading}</h1>
+      <p class="intro">{about.intro}</p>
+    </header>
+
+    <div class="container">
+      <ol class="parts">
+        {
+          about.parts.map((p) => (
+            <li>
+              <h2 class="eyebrow">{p.label}</h2>
+              <div>
+                <p>{p.text}</p>
+                {p.link && (
+                  <a class="more" href={p.link.href}>
+                    {p.link.label} →
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
     </div>
-    <div class="next">
+
+    <section class="band" aria-labelledby="now-title">
+      <div class="container now">
+        <h2 id="now-title" class="eyebrow">Now</h2>
+        <ul>{about.now.map((n) => <li>{n}</li>)}</ul>
+      </div>
+    </section>
+
+    <div class="container next">
       <Button href="/cv/">View my CV</Button>
       <Button href="/#projects" variant="ghost">See my projects</Button>
     </div>
@@ -26,32 +64,100 @@ import { Content, frontmatter } from '../content/pages/about.md';
 </BaseLayout>
 
 <style>
-  .about {
+  .opening {
     display: grid;
     gap: var(--s-4);
     padding-top: var(--s-8);
   }
   h1 {
     max-width: 22ch;
-    font-size: var(--t-3xl);
+    font-size: var(--t-4xl);
     line-height: var(--lh-snug);
     letter-spacing: var(--tracking-tight);
   }
-  .prose {
-    display: grid;
-    gap: var(--s-4);
+  .intro {
     max-width: var(--prose-max);
-    margin-top: var(--s-2);
     font-size: var(--t-lg);
     color: var(--muted);
   }
-  .prose :global(p) {
-    margin: 0;
+
+  /* Labelled rows: label on the left, passage on the right (label above on phones).
+     Same pattern as "Behind the project" on the project pages. */
+  .parts {
+    max-width: 920px;
+    margin: var(--s-8) 0 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line);
   }
+  .parts li {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-5) 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 700px) {
+    .parts li {
+      grid-template-columns: 20ch minmax(0, 1fr);
+      gap: var(--s-5);
+      align-items: baseline;
+    }
+  }
+  .parts h2 {
+    color: var(--muted);
+  }
+  .parts p {
+    max-width: 62ch;
+    font-size: var(--t-lg);
+    color: var(--fg);
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--t-sm);
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .more:hover {
+    color: var(--fg);
+  }
+
+  /* "Now": a full-width shaded band, like the bands on the project pages */
+  .band {
+    margin-top: var(--s-8);
+    padding: var(--s-7) 0;
+    background: var(--surface);
+  }
+  .now {
+    display: grid;
+    gap: var(--s-4);
+  }
+  @media (min-width: 700px) {
+    .now {
+      grid-template-columns: 20ch minmax(0, 1fr);
+      gap: var(--s-5);
+      align-items: baseline;
+    }
+  }
+  .now ul {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 62ch;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .now li {
+    font-size: var(--t-lg);
+    color: var(--fg);
+  }
+
   .next {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-3);
-    margin-top: var(--s-5);
+    margin-top: var(--s-7);
   }
 </style>
