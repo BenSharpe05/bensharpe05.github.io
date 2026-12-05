@@ -2,14 +2,18 @@
 /**
  * Project page template: one page per project with `status: live`.
  *
- * Order, top to bottom: the same opening on every page (title, one line saying what
- * it is (`intro`, else the outcome), "Built for", then optional buttons and big stats),
- * the concept picture under `leadTitle`, "See it work" and the interactive
- * demo, then the write-up from the project's Markdown/MDX file, "Behind the project" (role,
- * what I did and learnt, skills), a small note,
- * and a link to the next project. Adding a project = adding a content file;
- * adding a new kind of demo = a component in src/components/demos/ plus one
- * line in DEMOS below.
+ * The frame is the same on every project page; only the middle is unique
+ * (see docs/design-language.md). Top to bottom:
+ *  1. Opening (narrow): title, one line saying what it is (`intro`, else the outcome),
+ *     "Built for", optional buttons and big stats.
+ *  2. Overview band (full width, shaded): the project's concept picture under `leadTitle`.
+ *  3. Demo (full width): "See it work" and the project's interactive demo(s).
+ *  4. Reading column (narrow): the optional write-up, then "How it's built".
+ *  5. Behind band (full width, shaded): "Behind the project" and the small note.
+ *  6. Next project.
+ * A project without a demo skips 2 and 3. Adding a project = adding a content file;
+ * adding a new kind of demo = an overview and a demo component in src/components/demos/
+ * plus one line in DEMOS below.
  */
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
@@ -19,8 +23,11 @@ import Chip from '@components/Chip.astro';
 import MyPart from '@components/project/MyPart.astro';
 import HowBuilt from '@components/project/HowBuilt.astro';
 import AgentReplay from '@components/demos/AgentReplay.astro';
+import OrderPlannerConcept from '@components/demos/OrderPlannerConcept.astro';
 import PurchaseOrderAI from '@components/demos/collinson/PurchaseOrderAI.astro';
+import SystemOverview from '@components/demos/collinson/SystemOverview.astro';
 import Translation from '@components/demos/translation/Translation.astro';
+import ModelsOverview from '@components/demos/translation/ModelsOverview.astro';
 
 export const getStaticPaths = (async () => {
   const live = (await getCollection('projects', ({ data }) => data.status === 'live')).sort(
@@ -37,16 +44,17 @@ interface Props {
   next: CollectionEntry<'projects'> | undefined;
 }
 
+/** Each kind of demo: its overview (on the shaded band) and the demo itself. */
 const DEMOS = {
-  'agent-replay': AgentReplay,
-  'po-ai': PurchaseOrderAI,
-  translation: Translation,
+  'agent-replay': { Overview: OrderPlannerConcept, Demo: AgentReplay },
+  'po-ai': { Overview: SystemOverview, Demo: PurchaseOrderAI },
+  translation: { Overview: ModelsOverview, Demo: Translation },
 } as const;
 
 const { project, next } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
-const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
+const parts = data.demo ? DEMOS[data.demo.kind] : undefined;
 ---
 
 <BaseLayout title={data.title} description={`${data.title}: ${data.outcome}.`} image={`/social/${project.id}.png`}>
@@ -92,20 +100,28 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     </header>
 
     {
-      data.demo && Demo && (
-        <section class="container demo" aria-labelledby="demo-title">
-          <Demo>
-            <h2 class="lead-title" slot="lead">{data.leadTitle ?? 'How it works'}</h2>
-            <div class="demo-head" slot="head">
-              <h2 id="demo-title">{data.demo.title}</h2>
-              <p>{data.demo.caption}</p>
+      data.demo && parts && (
+        <>
+          <section class="band band-overview" aria-labelledby="overview-title">
+            <div class="container">
+              <h2 id="overview-title" class="lead-title">{data.leadTitle ?? 'How it works'}</h2>
+              <parts.Overview />
             </div>
-          </Demo>
-        </section>
+          </section>
+
+          <section class="container demo" aria-labelledby="demo-title">
+            <parts.Demo>
+              <div class="demo-head" slot="head">
+                <h2 id="demo-title">{data.demo.title}</h2>
+                <p>{data.demo.caption}</p>
+              </div>
+            </parts.Demo>
+          </section>
+        </>
       )
     }
 
-    <div class="container">
+    <div class="container reading">
       {
         project.body?.trim() && (
           <div class="writeup">
@@ -115,25 +131,32 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       }
 
       {data.build && <HowBuilt build={data.build} />}
+    </div>
 
-      {
-        data.role ? (
-          <MyPart role={data.role} tech={data.tags} />
-        ) : (
-          data.tags.length > 0 && (
-            <ul class="tags" aria-label="Technologies">
-              {data.tags.map((t) => (
-                <li>
-                  <Chip>{t}</Chip>
-                </li>
-              ))}
-            </ul>
-          )
-        )
-      }
+    {
+      (data.role || data.tags.length > 0 || data.note) && (
+        <section class="band behind" aria-label="Behind the project">
+          <div class="container reading">
+            {data.role ? (
+              <MyPart role={data.role} tech={data.tags} />
+            ) : (
+              data.tags.length > 0 && (
+                <ul class="tags" aria-label="Technologies">
+                  {data.tags.map((t) => (
+                    <li>
+                      <Chip>{t}</Chip>
+                    </li>
+                  ))}
+                </ul>
+              )
+            )}
+            {data.note && <p class="note">{data.note}</p>}
+          </div>
+        </section>
+      )
+    }
 
-      {data.note && <p class="note">{data.note}</p>}
-
+    <div class="container">
       <nav class="next" aria-label="Next project">
         {
           next ? (
@@ -157,11 +180,39 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
 </BaseLayout>
 
 <style>
+  /* 1. The opening: kept to a reading width, left-aligned */
   .head {
     display: grid;
     gap: var(--s-3);
     padding-top: var(--s-6);
-    padding-bottom: var(--s-5);
+    padding-bottom: var(--s-7);
+  }
+  .head > :not(h1, .stats) {
+    max-width: 760px; /* the title and the big numbers may run wider */
+  }
+
+  /* Full-width shaded bands (2 and 5): rhythm from background, not divider lines */
+  .band {
+    padding-block: var(--s-7);
+    background: var(--surface);
+  }
+  .band-overview .container {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .behind {
+    margin-top: var(--s-8);
+  }
+  .behind :global(.my-part) {
+    margin-top: 0;
+  }
+
+  /* 4 and 5: reading text sits in a narrower column, kept to the left edge */
+  .reading > :global(*) {
+    max-width: 760px;
+  }
+  .reading :global(.how) {
+    margin-top: var(--s-8);
   }
   /* Who it was for, then the headline numbers: read before anything else */
   .client {
@@ -208,10 +259,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
   .stats dt {
     color: var(--muted);
   }
-  /* Sections are set apart by space, not rules: one big gap between each */
   .lead-title {
-    margin-top: var(--s-7);
-    margin-bottom: var(--s-3);
     font-size: var(--t-2xl);
   }
   /* Back to the list: an action, so a rectangle like every other button */
@@ -251,14 +299,14 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     display: grid;
     gap: var(--s-4);
   }
-  /* "See it work": set apart by space, like every section */
+  /* 3. "See it work": the main event, so the biggest section heading */
   .demo-head {
     margin-top: var(--s-8);
     display: grid;
     gap: var(--s-2);
   }
   .demo-head h2 {
-    font-size: var(--t-2xl);
+    font-size: var(--t-3xl);
   }
   .demo-head p {
     max-width: var(--prose-max);

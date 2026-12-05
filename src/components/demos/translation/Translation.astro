@@ -1,20 +1,15 @@
 ---
 /**
- * The translation project page's demos, in reading order:
- *  1. ModelsOverview: the whole project at a glance (two models, one score each);
+ * The translation project page's demos, in reading order
+ * (its overview, ModelsOverview, sits on the page's band above them):
  *  2. "See it work" (heading from the page): AttentionDemo, real attention
  *     weights from the Bi-LSTM, written out word by word;
  *  3. "What the score missed": ScoreMissed, one example from the error analysis.
  * Results only: the coursework code and models stay private.
  */
-import ModelsOverview from './ModelsOverview.astro';
 import AttentionDemo from './AttentionDemo.astro';
 import ScoreMissed from './ScoreMissed.astro';
 ---
-
-<slot name="lead" />
-
-<ModelsOverview />
 
 <slot name="head" />
 
@@ -35,7 +30,7 @@ import ScoreMissed from './ScoreMissed.astro';
     margin-top: var(--s-8);
   }
   h2 {
-    font-size: var(--t-2xl);
+    font-size: var(--t-3xl);
   }
   p {
     max-width: var(--prose-max);

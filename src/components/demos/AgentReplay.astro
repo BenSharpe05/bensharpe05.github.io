@@ -1,7 +1,7 @@
 ---
 /**
- * AgentReplay: the Order Planner demo. A concept picture on top (messy email ->
- * agent -> plan), then the real thing: pick an example email and press
+ * AgentReplay: the Order Planner demo ("See it work"). Its concept picture
+ * (OrderPlannerConcept) is the page's overview, shown on the band above. Pick an example email and press
  * "Play the run" to watch the agent's real recorded steps tick in, followed by
  * the checked plan it produced.
  *
@@ -11,21 +11,9 @@
  */
 import { RUNS } from '@data/order-planner/runs';
 import Plan from './ReplayPlan.astro';
-import Concept from './OrderPlannerConcept.astro';
-
-interface Props {
-  /** Show the concept picture above the demo (default). Off when a page places it elsewhere. */
-  concept?: boolean;
-}
-const { concept = true } = Astro.props;
 ---
 
-{/* The page's outcome line, as the heading of the concept picture */}
-<slot name="lead" />
-
-{concept && <Concept />}
-
-{/* The page puts the demo's heading here, between the concept picture and the box */}
+{/* The page puts the demo's heading ("See it work") here */}
 <slot name="head" />
 
 <section class="replay" data-replay aria-label="Order Planner demo">

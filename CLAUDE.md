@@ -58,8 +58,8 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 - `src/content/projects/*.md|mdx`: **one file per project**, schema in `src/content.config.ts`.
   `status: live | coming-soon | draft`. Adding a project means adding a file; the index scales.
   A `live` project gets a page at `/work/<file name>/` from `src/pages/work/[slug].astro`, in the
-  reading order Ben agreed, the same opening on every page: title, one line saying what it is (`intro`, else `outcome`), `client` ("Built for" line, every project has one), optional `links` buttons and big `stats`; then the concept picture under `leadTitle` (default "How it works"), the demo (concept picture, then the "See it work"
-  heading via the demo's `head` slot, then the interactive box), an optional write-up (MDX body;
+  frame in `docs/design-language.md`: opening (title, one line saying what it is (`intro`, else `outcome`), `client` ("Built for" line, every project has one), optional `links` buttons and big `stats`); a shaded band with the overview picture under `leadTitle` (default "How it works"); the demo ("See it work"
+  heading via the demo's `head` slot, then the interactive box; each demo kind in `DEMOS` names its `Overview` and `Demo` components), an optional write-up (MDX body;
   `src/components/project/` has `Flow` and `Cards`), then "How it's built" (`build` field, `HowBuilt.astro`: a closed panel of
   technical facts for engineers, optional chart), then "Behind the project" (`role` field, `MyPart.astro`:
   personal, first person: role/job title as on the CV + one line of context, up to five labelled
@@ -86,6 +86,10 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   (noindex, unlinked). Update it when the design system changes.
 
 ## Design rules (Graphite)
+
+- **Read `docs/design-language.md` first.** Core rule (Ben, 2026-12-04): every project page has the
+  same frame (opening, shaded overview band, demo, reading column, shaded "Behind the project" band,
+  next project); only the middle (overview picture and demo) is unique per project.
 
 - **Clarity first (Ben's rule):** every page must be understood at a glance by a skimming recruiter,
   even at the cost of detail. One plain sentence of what it is, the result visible without a click,
