@@ -27,7 +27,7 @@ showing.
 | `npm run check:privacy` | Fail on secrets, phone numbers, private files, forbidden names |
 | `npm run check:links` | Fail on broken internal links (run after build) |
 | `npm run verify` | All of the above, in CI order |
-| `node scripts/social-cards.mjs` | Remake the link-preview pictures in `public/social/` (run after changing a project's title or outcome, or adding a project) |
+| `node scripts/social-cards.mjs` | Remake the link-preview pictures in `public/social/` (name, outcome line and the three `stats`). Run after changing a project's title, outcome or stats, or adding a project, then bump `SOCIAL_VERSION` in `BaseLayout.astro` so apps drop their cached copy |
 
 CI (`.github/workflows/ci.yml`) runs all of these plus Lighthouse (`lighthouserc.json`:
 performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on red.
@@ -131,10 +131,11 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   show a credit line on the page.
 - No phone number anywhere (the web CV omits it). Email is shown but obfuscated from bots.
 
-## Before launch (milestone 6)
+## Launch (done 2026-12-05)
 
-- Set `SITE` in `astro.config.mjs` to the custom domain.
-- Replace `public/robots.txt` with an allow-all version, remove `X-Robots-Tag: noindex` from
-  `public/_headers`, and make the Lighthouse SEO assertion an `error` (it's a warning now because
-  the site is deliberately not crawlable).
-- Attach the custom domain to the `bensharpe` Worker in Cloudflare.
+- The site lives at **https://bensharpe.dev** (bought on Cloudflare Registrar, auto-renew on). Both
+  `bensharpe.dev` and `www.bensharpe.dev` are custom domains on the `bensharpe` Worker (Production only).
+  `SITE` in `astro.config.mjs` is the domain; the workers.dev address stays on for PR previews.
+- Search engines are allowed (`public/robots.txt`, no `X-Robots-Tag`), and Lighthouse's SEO score is
+  a required check. Pages that must stay out of search pass `noindex` to `BaseLayout`
+  (`/design/`, the 404 page) and are left out of `src/pages/sitemap.xml.ts`.

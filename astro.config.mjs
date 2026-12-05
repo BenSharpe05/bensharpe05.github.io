@@ -2,10 +2,10 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 
-// The public address of the site, used for canonical links and social cards.
-// Change this to the custom domain (e.g. https://bensharpe.dev) at launch.
-// Until launch it's the free workers.dev address from Cloudflare.
-const SITE = process.env.SITE_URL ?? 'https://bensharpe.ben-sharpe.workers.dev';
+// The public address of the site, used for canonical links, the sitemap and link previews.
+// Preview copies on workers.dev point their canonical links here, so search engines
+// list only bensharpe.dev.
+const SITE = process.env.SITE_URL ?? 'https://bensharpe.dev';
 
 export default defineConfig({
   site: SITE,
