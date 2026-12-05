@@ -90,3 +90,18 @@ No divider lines.
 See `CLAUDE.md` (Design rules, Privacy rules) for the rest: dark mono palette with no accent
 colour, no dot grids or textures, clarity first, 44px tap targets, no horizontal scroll at 360px,
 reduced motion respected.
+
+## The CV page
+
+Agreed with Ben on 2026-12-05 (mockup "D", a mix of a sidebar and cards). The words are his PDF
+CV word for word; only the presentation is the site's.
+
+- **Opening:** "CV" label, the name, and the Download PDF button beside it. No contact links
+  (the footer card has them).
+- **Shaded band** of three figures lifted from the CV's own words, marked like a project's stats.
+- **Short sticky sidebar** (jump links and skills). It must fit on one screen: Ben disliked a
+  sidebar so tall that its end only showed at the bottom of the page. Phones drop the jump links
+  and put skills below the CV.
+- **Every entry is a card** (dates top right), in one column; clubs sit three across. Plain text
+  in a right-hand column looked like it floated.
+- Ends on the same "Next" card as the About page.

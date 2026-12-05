@@ -39,7 +39,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 - `src/styles/global.css`: fonts, reset, shared utility classes (`.container`, `.eyebrow`, `.mono`, `.lead`).
 - `src/layouts/BaseLayout.astro`: page shell (meta tags, header, footer, skip link).
 - `src/components/`: `Button`, `Chip`, `ProjectIndex` (list + live
-  preview panel), `Timeline`, `EmailLink` (assembles the email in the browser), header/footer.
+  preview panel), `CvEntry` (one CV entry as a card), `EmailLink` (assembles the email in the browser), header/footer.
 - `src/components/previews/`: one animated preview per project, picked by `preview.kind` in the
   project's Markdown. CSS-only; they rest on their finished state and play once when a row is
   hovered (nothing moves while the visitor is idle). Reveal with wipes, not fades, so text keeps
@@ -47,8 +47,12 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
 - `src/data/profile.ts`: the CV, word for word from Ben's PDF (minus phone number and the
   "pushing back" bullet), plus contact links. The CV page and footer read it.
 - `src/content/pages/about.md`: the About page's words, all in the frontmatter (claim heading, intro, quick `facts` beside it, labelled `parts` on a shaded band with `**bold**` key phrases and an optional `path` picture, `now` as big numbered cards, then a "Next" card like a project page's; no button row, the footer card has the actions). From Ben's own answers (2026-12-05); don't rewrite them unasked.
-- Pages: `/` (home + index), `/about/`, `/cv/` (one compact dark sheet laid out and worded like the
-  PDF CV; Ben rejected a white sheet as jarring and a spaced-out timeline as too long). A CV entry
+- Pages: `/` (home + index), `/about/`, `/cv/` (design agreed with Ben 2026-12-05, mockup "D": opening with
+  name + Download PDF button only (Ben removed the contact links), a shaded band of three figures from the CV,
+  then a short sticky sidebar (jump links + skills; it must fit on one screen, Ben disliked a tall one) beside
+  every entry as a card (Ben liked the cards; plain text in a right column "floated awkwardly"), then a "Next"
+  card. Work experience comes first. Earlier rejected: a white sheet (jarring), a spaced-out timeline (too long),
+  a PDF-style dark sheet (looked like another site)). A CV entry
   can link to its project page (`project` in `profile.ts`, shown under the bullets; Collinson has one). "Download
   PDF" serves `public/Ben-Sharpe-CV.pdf`, Ben's own CV with the phone number removed. Check any
   new copy of that PDF for a phone number by hand: the privacy check doesn't read PDFs.
