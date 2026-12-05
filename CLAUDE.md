@@ -45,8 +45,7 @@ performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on
   hovered (nothing moves while the visitor is idle). Reveal with wipes, not fades, so text keeps
   full contrast.
 - `src/data/profile.ts`: the CV, word for word from Ben's PDF (minus phone number and the
-  "pushing back" bullet), plus contact links. The web CV header also shows GitHub (added 2026-12-05;
-  Ben to add it to his PDF too). The CV page and footer read it.
+  "pushing back" bullet), plus contact links. The CV page and footer read it.
 - `src/content/pages/about.md`: the About page's words. Ben writes these; don't rewrite them unasked.
 - Pages: `/` (home + index), `/about/`, `/cv/` (one compact dark sheet laid out and worded like the
   PDF CV; Ben rejected a white sheet as jarring and a spaced-out timeline as too long). A CV entry

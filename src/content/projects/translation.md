@@ -8,8 +8,8 @@ type: University
 order: 3
 status: live
 stat:
-  value: 13% higher
-  label: score for the older design (32.7 vs 28.9)
+  value: 32.7 vs 28.9
+  label: BLEU score, older vs newer design
 preview:
   kind: attention
   caption: "My AI translating English into German, one word at a time."
