@@ -2,14 +2,18 @@
 /**
  * Project page template: one page per project with `status: live`.
  *
- * Order, top to bottom: header (title, with a rule under it), the outcome line as
- * the heading of the demo's concept picture (or under the title if there's no
- * demo), "See it work" and the interactive
- * demo, then the write-up from the project's Markdown/MDX file, "Behind the project" (role,
- * what I did and learnt, skills), a small note,
- * and a link to the next project. Adding a project = adding a content file;
- * adding a new kind of demo = a component in src/components/demos/ plus one
- * line in DEMOS below.
+ * The frame is the same on every project page; only the middle is unique
+ * (see docs/design-language.md). Top to bottom:
+ *  1. Opening (narrow): title, one line saying what it is (`intro`, else the outcome),
+ *     "Built for", optional buttons and big stats.
+ *  2. Overview band (full width, shaded): the project's concept picture under `leadTitle`.
+ *  3. Demo (full width): "See it work" and the project's interactive demo(s).
+ *  4. Reading column (narrow): the optional write-up, then "How it's built".
+ *  5. Behind band (full width, shaded): "Behind the project" and the small note.
+ *  6. Next project.
+ * A project without a demo skips 2 and 3. Adding a project = adding a content file;
+ * adding a new kind of demo = an overview and a demo component in src/components/demos/
+ * plus one line in DEMOS below.
  */
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
@@ -19,8 +23,11 @@ import Chip from '@components/Chip.astro';
 import MyPart from '@components/project/MyPart.astro';
 import HowBuilt from '@components/project/HowBuilt.astro';
 import AgentReplay from '@components/demos/AgentReplay.astro';
+import OrderPlannerConcept from '@components/demos/OrderPlannerConcept.astro';
 import PurchaseOrderAI from '@components/demos/collinson/PurchaseOrderAI.astro';
+import SystemOverview from '@components/demos/collinson/SystemOverview.astro';
 import Translation from '@components/demos/translation/Translation.astro';
+import ModelsOverview from '@components/demos/translation/ModelsOverview.astro';
 
 export const getStaticPaths = (async () => {
   const live = (await getCollection('projects', ({ data }) => data.status === 'live')).sort(
@@ -37,16 +44,17 @@ interface Props {
   next: CollectionEntry<'projects'> | undefined;
 }
 
+/** Each kind of demo: its overview (on the shaded band) and the demo itself. */
 const DEMOS = {
-  'agent-replay': AgentReplay,
-  'po-ai': PurchaseOrderAI,
-  translation: Translation,
+  'agent-replay': { Overview: OrderPlannerConcept, Demo: AgentReplay },
+  'po-ai': { Overview: SystemOverview, Demo: PurchaseOrderAI },
+  translation: { Overview: ModelsOverview, Demo: Translation },
 } as const;
 
 const { project, next } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
-const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
+const parts = data.demo ? DEMOS[data.demo.kind] : undefined;
 ---
 
 <BaseLayout title={data.title} description={`${data.title}: ${data.outcome}.`} image={`/social/${project.id}.png`}>
@@ -55,7 +63,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       <a class="back" href="/#projects"><span aria-hidden="true">←</span> All projects</a>
       <p class="eyebrow">{data.type} · {data.year}</p>
       <h1>{data.title}</h1>
-      {data.intro && <p class="intro">{data.intro}</p>}
+      <p class="intro">{data.intro ?? data.outcome}</p>
       {
         data.client && (
           <p class="client">
@@ -89,24 +97,31 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
           </dl>
         )
       }
-      {!Demo && <p class="outcome">{data.outcome}</p>}
     </header>
 
     {
-      data.demo && Demo && (
-        <section class="container demo" aria-labelledby="demo-title">
-          <Demo>
-            <h2 class="lead-title" slot="lead">{data.leadTitle ?? data.outcome}</h2>
-            <div class="demo-head" slot="head">
-              <h2 id="demo-title">{data.demo.title}</h2>
-              <p>{data.demo.caption}</p>
+      data.demo && parts && (
+        <>
+          <section class="band band-overview" aria-labelledby="overview-title">
+            <div class="container">
+              <h2 id="overview-title" class="lead-title">{data.leadTitle ?? 'How it works'}</h2>
+              <parts.Overview />
             </div>
-          </Demo>
-        </section>
+          </section>
+
+          <section class="container demo" aria-labelledby="demo-title">
+            <parts.Demo>
+              <div class="demo-head" slot="head">
+                <h2 id="demo-title">{data.demo.title}</h2>
+                <p>{data.demo.caption}</p>
+              </div>
+            </parts.Demo>
+          </section>
+        </>
       )
     }
 
-    <div class="container">
+    <div class="container reading">
       {
         project.body?.trim() && (
           <div class="writeup">
@@ -116,25 +131,32 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
       }
 
       {data.build && <HowBuilt build={data.build} />}
+    </div>
 
-      {
-        data.role ? (
-          <MyPart role={data.role} tech={data.tags} />
-        ) : (
-          data.tags.length > 0 && (
-            <ul class="tags" aria-label="Technologies">
-              {data.tags.map((t) => (
-                <li>
-                  <Chip>{t}</Chip>
-                </li>
-              ))}
-            </ul>
-          )
-        )
-      }
+    {
+      (data.role || data.tags.length > 0 || data.note) && (
+        <section class="band behind" aria-label="Behind the project">
+          <div class="container reading">
+            {data.role ? (
+              <MyPart role={data.role} tech={data.tags} />
+            ) : (
+              data.tags.length > 0 && (
+                <ul class="tags" aria-label="Technologies">
+                  {data.tags.map((t) => (
+                    <li>
+                      <Chip>{t}</Chip>
+                    </li>
+                  ))}
+                </ul>
+              )
+            )}
+            {data.note && <p class="note">{data.note}</p>}
+          </div>
+        </section>
+      )
+    }
 
-      {data.note && <p class="note">{data.note}</p>}
-
+    <div class="container">
       <nav class="next" aria-label="Next project">
         {
           next ? (
@@ -144,7 +166,15 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
                 <span class="next-title">{next.data.title}</span>
                 <span class="next-outcome">{next.data.outcome}</span>
               </span>
-              <span class="next-go" aria-hidden="true">→</span>
+              {next.data.stat && (
+                <span class="next-stat">
+                  <b>{next.data.stat.value}</b>
+                  <small>{next.data.stat.label}</small>
+                </span>
+              )}
+              <span class="next-go">
+                Open <span aria-hidden="true">→</span>
+              </span>
             </a>
           ) : (
             <Button href="/#projects" variant="ghost">
@@ -158,16 +188,39 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
 </BaseLayout>
 
 <style>
+  /* 1. The opening: kept to a reading width, left-aligned */
   .head {
     display: grid;
     gap: var(--s-3);
     padding-top: var(--s-6);
-    padding-bottom: var(--s-5);
+    padding-bottom: var(--s-7);
   }
-  .head::after {
-    content: '';
-    margin-top: var(--s-3);
-    border-top: 1px solid var(--line);
+  .head > :not(h1, .stats) {
+    max-width: 760px; /* the title and the big numbers may run wider */
+  }
+
+  /* Full-width shaded bands (2 and 5): rhythm from background, not divider lines */
+  .band {
+    padding-block: var(--s-7);
+    background: var(--surface);
+  }
+  .band-overview .container {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .behind {
+    margin-top: var(--s-8);
+  }
+  .behind :global(.my-part) {
+    margin-top: 0;
+  }
+
+  /* 4 and 5: reading text sits in a narrower column, kept to the left edge */
+  .reading > :global(*) {
+    max-width: 760px;
+  }
+  .reading :global(.how) {
+    margin-top: var(--s-8);
   }
   /* Who it was for, then the headline numbers: read before anything else */
   .client {
@@ -206,7 +259,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
   }
   .stats dd {
     margin: 0;
-    font-size: var(--t-display);
+    font-size: var(--t-3xl); /* a step below the title, so the title still leads */
     font-weight: 500;
     line-height: var(--lh-tight);
     letter-spacing: var(--tracking-tight);
@@ -215,10 +268,9 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     color: var(--muted);
   }
   .lead-title {
-    margin-bottom: var(--s-3);
     font-size: var(--t-2xl);
   }
-  /* Back to the list: a clear pill, easy to hit on a phone */
+  /* Back to the list: an action, so a rectangle like every other button */
   .back {
     display: inline-flex;
     align-items: center;
@@ -228,7 +280,7 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     margin-bottom: var(--s-4);
     padding: 0 var(--s-4);
     border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius);
     font-size: var(--t-sm);
     font-weight: 500;
     color: var(--fg);
@@ -245,11 +297,6 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     line-height: var(--lh-tight);
     letter-spacing: var(--tracking-tight);
   }
-  .outcome {
-    font-size: var(--t-2xl);
-    line-height: var(--lh-snug);
-    max-width: 30ch;
-  }
   .intro {
     max-width: var(--prose-max);
     font-size: var(--t-lg);
@@ -260,16 +307,14 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     display: grid;
     gap: var(--s-4);
   }
-  /* A rule above "See it work", matching the one under the title */
+  /* 3. "See it work": the main event, so the biggest section heading */
   .demo-head {
-    margin-top: var(--s-5);
-    padding-top: var(--s-6);
-    border-top: 1px solid var(--line);
+    margin-top: var(--s-8);
     display: grid;
     gap: var(--s-2);
   }
   .demo-head h2 {
-    font-size: var(--t-2xl);
+    font-size: var(--t-3xl);
   }
   .demo-head p {
     max-width: var(--prose-max);
@@ -284,8 +329,6 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
   }
   .writeup :global(h2) {
     margin: var(--s-8) 0 var(--s-4);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--line);
     font-size: var(--t-2xl);
     color: var(--fg);
   }
@@ -328,21 +371,29 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     font-size: var(--t-sm);
     color: var(--muted);
   }
-  /* "Next project": a quiet, optional link to keep looking, not a section of its own.
-     One slim row: small label, the title and outcome, an arrow that slides on hover. */
+  /* "Next project": the same card as a project on the home page (visible edge, its
+     headline number, "Open →"), so the site has one way of showing a project link */
   .next {
-    margin-top: var(--s-7);
+    margin-top: var(--s-8);
   }
   .next-link {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: var(--s-1) var(--s-4);
-    padding: var(--s-4) 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    gap: var(--s-3) var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
     color: var(--muted);
     text-decoration: none;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .next-link:hover,
+  .next-link:focus-visible {
+    border-color: var(--fg);
+    background: var(--raise);
   }
   .next-label {
     grid-column: 1 / -1;
@@ -355,30 +406,61 @@ const Demo = data.demo ? DEMOS[data.demo.kind] : undefined;
     gap: 2px;
   }
   .next-title {
-    font-size: var(--t-lg);
+    font-size: var(--t-xl);
     font-weight: 500;
     color: var(--fg);
   }
   .next-outcome {
     font-size: var(--t-sm);
   }
-  .next-go {
+  .next-stat {
     display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    font-size: var(--t-lg);
+    justify-items: end;
+    max-width: 11rem;
+    text-align: right;
+  }
+  .next-stat b {
+    font-size: var(--t-xl);
+    font-weight: 500;
     color: var(--fg);
+    white-space: nowrap;
+  }
+  .next-stat small {
+    font-size: var(--t-xs);
+  }
+  .next-go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .next-go span {
     transition: transform var(--dur) var(--ease-out);
   }
   .next-link:hover .next-title,
   .next-link:focus-visible .next-title {
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
   }
-  .next-link:hover .next-go,
-  .next-link:focus-visible .next-go {
-    transform: translateX(6px);
+  .next-link:hover .next-go span,
+  .next-link:focus-visible .next-go span {
+    transform: translateX(4px);
+  }
+  @media (max-width: 700px) {
+    .next-link {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .next-text {
+      grid-column: 1 / -1;
+    }
+    .next-stat {
+      justify-items: start;
+      text-align: left;
+    }
   }
 </style>
 

@@ -105,19 +105,11 @@ import { MODELS, BLEU_MAX } from '@data/translation/results';
 </script>
 
 <style>
+  /* Sits on the page's shaded band, so no box of its own */
   .overview {
     display: grid;
     gap: var(--s-4);
     margin: 0;
-    padding: var(--s-4);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-  }
-  @media (min-width: 900px) {
-    .overview {
-      padding: var(--s-5);
-    }
   }
   .lanes {
     display: grid;

@@ -1,8 +1,8 @@
 ---
 title: English to German translation
 outcome: Tested two AI designs at translating. The older one won
-leadTitle: I compared two AI designs for translating English to German. The older one won.
-intro: "The lesson: newer isn't always better. With limited data, the simpler, older design translated more accurately."
+leadTitle: "The lesson: newer isn't always better"
+intro: "I compared two AI designs for translating English to German. The older one won."
 year: 2026
 type: University
 order: 3
@@ -13,6 +13,10 @@ stat:
 preview:
   kind: attention
   caption: "My AI translating English into German, one word at a time."
+stats:
+  - { value: "32.7 vs 28.9", label: "translation score, older vs newer design" }
+  - { value: "8", label: "models trained and compared" }
+  - { value: "29,000", label: "sentence pairs to learn from" }
 tags: [PyTorch, NLP, Machine translation, Attention]
 client:
   name: Heriot-Watt University

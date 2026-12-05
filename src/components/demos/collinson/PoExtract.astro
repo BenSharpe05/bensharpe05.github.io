@@ -6,8 +6,8 @@
  * right with how sure the AI is. One smudged quantity scores under 90%, so it
  * is flagged for a person (fixed in the app demo below).
  *
- * At rest: the whole order, and the empty fields waiting on the right (their
- * space is kept, so the box never changes size). Without JavaScript the
+ * At rest: the whole order, and the finished result shown quietly on the right
+ * in grey (so the box never looks empty); Extract replays it, bright. Without JavaScript the
  * values all show. Reduced motion: everything lands at once. All invented.
  */
 import { SAMPLE_PO as po, THRESHOLD, type Read } from '@data/collinson/sample';
@@ -113,7 +113,6 @@ const low = (r: Read) => r.score < THRESHOLD;
 
     <div class="rows">
       <p class="rows-title mono">Tile lines → database rows</p>
-      <p class="hint" aria-hidden="true">Press Extract to fill these in</p>
       <table>
         <thead>
           <tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Sure</th></tr>
@@ -367,7 +366,7 @@ const low = (r: Read) => r.score < THRESHOLD;
     border-radius: var(--radius-pill);
     background: var(--fg);
     color: var(--bg);
-    font-size: 0.66rem;
+    font-size: var(--t-xs);
     line-height: 18px;
   }
 
@@ -444,22 +443,6 @@ const low = (r: Read) => r.score < THRESHOLD;
     font-size: var(--t-xs);
     color: var(--muted);
   }
-  /* Before the first run: say why the table is empty, so it doesn't read as loading */
-  .rows {
-    position: relative;
-  }
-  .hint {
-    position: absolute;
-    inset: auto 0 0;
-    top: calc(var(--t-xs) * 4);
-    display: none;
-    place-items: center;
-    color: var(--muted);
-    font-size: var(--t-sm);
-  }
-  .out[data-state='ready'] .hint {
-    display: grid;
-  }
   .rows-title {
     margin-bottom: var(--s-2);
     font-size: var(--t-xs);
@@ -507,8 +490,14 @@ const low = (r: Read) => r.score < THRESHOLD;
     font-weight: 500;
   }
 
-  /* Values wait (their space kept) until the scan reaches them, then wipe in */
-  .out[data-state='ready'] :is(.val, .score, .field dd),
+  /* Before the first run: the finished result, quiet in grey (still readable) */
+  .out[data-state='ready'] :is(.val, .score),
+  .out[data-state='ready'] .rows .low td,
+  .out[data-state='ready'] .rows .low .score {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  /* Playing: values wait (their space kept) until the scan reaches them, then wipe in */
   .out[data-state='playing'] [data-out]:not(.got) > :is(.val, .score),
   .out[data-state='playing'] [data-out]:not(.got) > dd {
     visibility: hidden;

@@ -124,10 +124,10 @@ const sections: { id: string; title: string; entries: Entry[] }[] = [
 
 
 <style>
+  /* Same width as every other page, so the sheet's edges line up with the logo and footer */
   .wrap {
     display: grid;
     gap: var(--s-5);
-    max-width: calc(860px + 2 * var(--gutter));
     padding-top: var(--s-7);
   }
   .toolbar {
@@ -142,7 +142,8 @@ const sections: { id: string; title: string; entries: Entry[] }[] = [
   .sheet {
     display: grid;
     gap: 14px;
-    padding: clamp(20px, 6vw, 56px) clamp(18px, 6vw, 60px);
+    /* Wide side margins keep the text column the same as the PDF (about 860px) */
+    padding: clamp(20px, 6vw, 56px) clamp(18px, 8vw, 110px);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     background: var(--surface);

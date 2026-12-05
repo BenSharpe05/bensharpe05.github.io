@@ -13,7 +13,8 @@
  * what to notice in this sentence, and hovering or tapping any German word
  * shows its row again.
  *
- * At rest: the English words and an empty grid. The box fits the chosen
+ * At rest: the finished grid and German, shown quietly (faint squares, grey words)
+ * so the box never looks empty; Translate replays it word by word. The box fits the chosen
  * sentence (no dead space); only its bottom edge moves when switching. The
  * text sits beside the grid in a column shared by every sentence (subgrid,
  * hidden sentences keep their width but no height), and every grid has the
@@ -80,7 +81,6 @@ const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
               </span>
             ))}
             <span class="corner" aria-hidden="true" />
-            <span class="hint" aria-hidden="true">Press Translate to fill this in</span>
             {s.de.map((d, i) => (
               <>
                 {s.w[i]!.map((x, j) => (
@@ -375,24 +375,6 @@ const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
     color: var(--muted);
     position: relative;
   }
-  /* Before the first run: say why the grid is empty, so it doesn't read as loading */
-  .hint {
-    position: absolute;
-    top: calc(var(--head) + var(--s-1));
-    right: calc(var(--label) + var(--s-2));
-    bottom: 0;
-    left: 0;
-    display: none;
-    place-items: center;
-    padding: var(--s-3);
-    font-family: var(--f-body);
-    font-size: var(--t-sm);
-    text-align: center;
-    color: var(--fg);
-  }
-  [data-state='ready'] .hint {
-    display: grid;
-  }
   .col {
     justify-self: center;
     align-self: end;
@@ -426,16 +408,20 @@ const headCh = Math.max(...sentences.flatMap((s) => s.en.map((e) => e.length)));
     outline-offset: 2px;
   }
 
-  /* Before the run: rows wait empty (the space is kept) */
-  [data-state='ready'] .row,
+  /* Before the first run: the finished result, quiet (faint squares, grey German) */
+  [data-state='ready'] .c {
+    opacity: calc(var(--a) * 0.35);
+  }
+  [data-state='ready'] .de {
+    color: var(--muted);
+  }
+  /* Playing: rows wait empty (the space is kept) until written */
   [data-state='playing'] .row:not(.written) {
     visibility: hidden;
   }
-  [data-state='ready'] .c,
   [data-state='playing'] .c:not(.written) {
     opacity: 0.04;
   }
-  [data-state='ready'] .dw,
   [data-state='playing'] .dw:not(.written) {
     visibility: hidden;
   }

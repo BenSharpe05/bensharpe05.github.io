@@ -37,13 +37,14 @@ const weight = (i: number, j: number) => Math.pow(w[i]![j]!, 0.7);
     display: grid;
     gap: 3px;
     width: 100%;
-    max-width: 260px;
-    font-size: 0.66rem;
+    max-width: 300px;
+    font-size: var(--t-xs);
     color: var(--muted);
   }
   .row {
     display: grid;
-    grid-template-columns: 84px repeat(var(--cols), minmax(0, 1fr));
+    /* Room for the longest German word ("Menschenmenge", 13 letters) at 12px mono */
+    grid-template-columns: calc(13ch + 6px) repeat(var(--cols), minmax(0, 1fr));
     gap: 2px;
     align-items: center;
   }
@@ -69,7 +70,7 @@ const weight = (i: number, j: number) => Math.pow(w[i]![j]!, 0.7);
   }
   .cap {
     margin-top: var(--s-1);
-    font-size: 0.68rem;
+    font-size: var(--t-xs);
   }
   /* Before its turn a row waits dimmed; on its turn its label flashes bright */
   @keyframes row-focus {
