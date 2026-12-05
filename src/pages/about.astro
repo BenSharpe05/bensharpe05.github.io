@@ -1,57 +1,388 @@
 ---
 /**
- * About: the words come from src/content/pages/about.md, so they can be
+ * About: the words come from src/content/pages/about.md (frontmatter), so they can be
  * edited without touching any code. Experience and education live on the CV.
+ * Same frame as a project page: opening, a shaded band of labelled rows (like
+ * "Behind the project"), then the "Now" cards with big numbers, then a next card
+ * (same card as "Next project"). No button row: the footer card carries the actions.
  */
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Button from '@components/Button.astro';
-import { Content, frontmatter } from '../content/pages/about.md';
+import { frontmatter } from '../content/pages/about.md';
+
+interface About {
+  heading: string;
+  intro: string;
+  facts: { label: string; value: string }[];
+  parts: {
+    label: string;
+    text: string;
+    path?: { when: string; title: string; text: string }[];
+    link?: { href: string; label: string };
+  }[];
+  now: { title: string; text: string }[];
+}
+const about = frontmatter as About;
+
+/** Plain text with **bold** key phrases, escaped so the words can't inject HTML. */
+const rich = (s: string) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 ---
 
 <BaseLayout
   title="About"
   description="About Ben Sharpe: a final-year AI student at Heriot-Watt who builds AI systems for real businesses."
 >
-  <article class="container about">
-    <p class="eyebrow">About</p>
-    <h1>{frontmatter.heading}</h1>
-    <div class="prose">
-      <Content />
-    </div>
-    <div class="next">
-      <Button href="/cv/">View my CV</Button>
-      <Button href="/#projects" variant="ghost">See my projects</Button>
+  <article>
+    <header class="container head">
+      <div class="head-text">
+        <p class="eyebrow">About</p>
+        <h1>{about.heading}</h1>
+        <p class="intro">{about.intro}</p>
+      </div>
+      <dl class="facts">
+        {
+          about.facts.map((f) => (
+            <div>
+              <dt class="eyebrow">{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </header>
+
+    <section class="band" aria-label="About me">
+      <div class="container">
+        <ol class="parts">
+          {
+            about.parts.map((p) => (
+              <li>
+                <h2 class="eyebrow">{p.label}</h2>
+                <div class="part-body">
+                  {p.path && (
+                    <ol class="path">
+                      {p.path.map((step) => (
+                        <li>
+                          <span class="when mono">{step.when}</span>
+                          <b>{step.title}</b>
+                          <span>{step.text}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  <p set:html={rich(p.text)} />
+                  {p.link && (
+                    <a class="more" href={p.link.href}>
+                      {p.link.label}&nbsp;<span aria-hidden="true">→</span>
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="container now" aria-labelledby="now-title">
+      <h2 id="now-title">What I'm working on now</h2>
+      <ol class="now-list">
+        {
+          about.now.map((n, i) => (
+            <li>
+              <span class="num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3>{n.title}</h3>
+              <p>{n.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <div class="container">
+      <nav class="next" aria-label="Next">
+        <a class="next-link" href="/#projects">
+          <span class="next-label mono">Next</span>
+          <span class="next-text">
+            <span class="next-title">See my projects</span>
+            <span class="next-outcome">Each one has a demo you can try.</span>
+          </span>
+          <span class="next-go">Open <span aria-hidden="true">→</span></span>
+        </a>
+      </nav>
     </div>
   </article>
 </BaseLayout>
 
 <style>
-  .about {
+  /* Opening: same top spacing as a project page; quick facts beside it on wide screens */
+  .head {
+    display: grid;
+    gap: var(--s-6);
+    padding-top: var(--s-6);
+    padding-bottom: var(--s-7);
+  }
+  @media (min-width: 960px) {
+    .head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: var(--s-8);
+    }
+  }
+  .head-text {
+    display: grid;
+    gap: var(--s-3);
+  }
+  /* Quick facts: the same marker as the big stats on a project page (rule on the left) */
+  .facts {
     display: grid;
     gap: var(--s-4);
-    padding-top: var(--s-8);
+    margin: 0;
+  }
+  .facts div {
+    display: grid;
+    gap: var(--s-1);
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--muted);
+  }
+  .facts dt {
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+    font-size: var(--t-xl);
+    font-weight: 500;
+    color: var(--fg);
   }
   h1 {
-    max-width: 22ch;
-    font-size: var(--t-3xl);
+    max-width: 20ch;
+    font-size: var(--t-4xl);
     line-height: var(--lh-snug);
     letter-spacing: var(--tracking-tight);
   }
-  .prose {
-    display: grid;
-    gap: var(--s-4);
-    max-width: var(--prose-max);
-    margin-top: var(--s-2);
+  .intro {
+    max-width: 760px;
     font-size: var(--t-lg);
     color: var(--muted);
   }
-  .prose :global(p) {
-    margin: 0;
+
+  /* Shaded band: labelled rows, the same pattern as "Behind the project" */
+  .band {
+    padding: var(--s-7) 0;
+    background: var(--surface);
   }
-  .next {
-    display: flex;
-    flex-wrap: wrap;
+  .parts {
+    max-width: 920px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .parts > li {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 700px) {
+    .parts > li {
+      grid-template-columns: 20ch minmax(0, 1fr);
+      gap: var(--s-5);
+      align-items: baseline;
+    }
+  }
+  .parts h2 {
+    color: var(--muted);
+  }
+  .parts p {
+    max-width: 62ch;
+    font-size: var(--t-lg);
+    color: var(--muted);
+  }
+  .parts p :global(strong) {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .part-body {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  /* "How I got here" as a path: three steps joined by a line, left to right
+     (top to bottom on phones). Cards on the band use the page colour. */
+  .path {
+    display: grid;
     gap: var(--s-3);
-    margin-top: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  @media (min-width: 700px) {
+    .path {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .path li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-1);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+  .path li + li::before {
+    content: '';
+    position: absolute;
+    background: var(--muted);
+  }
+  @media (min-width: 700px) {
+    .path li + li::before {
+      top: 50%;
+      left: calc(-1 * var(--s-3) - 1px);
+      width: var(--s-3);
+      height: 1px;
+    }
+  }
+  @media (max-width: 699px) {
+    .path li + li::before {
+      top: calc(-1 * var(--s-3) - 1px);
+      left: var(--s-5);
+      width: 1px;
+      height: var(--s-3);
+    }
+  }
+  .path .when {
+    font-size: var(--t-xs);
+    color: var(--muted);
+  }
+  .path b {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .path span:last-child {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--t-sm);
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .more:hover {
+    color: var(--fg);
+  }
+
+  /* Now: numbered cards, big number first so each reads at a glance */
+  .now {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: var(--s-8);
+  }
+  .now h2 {
+    font-size: var(--t-2xl);
+  }
+  .now-list {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 700px) {
+    .now-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .now-list li {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .num {
+    margin-bottom: var(--s-3);
+    font-size: var(--t-display);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--fg);
+  }
+  .now-list h3 {
+    font-size: var(--t-xl);
+    font-weight: 500;
+  }
+  .now-list p {
+    font-size: var(--t-lg);
+    color: var(--muted);
+  }
+
+  /* Next: the same card as "Next project" on a project page */
+  .next {
+    margin-top: var(--s-8);
+  }
+  .next-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    color: var(--muted);
+    text-decoration: none;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .next-link:hover,
+  .next-link:focus-visible {
+    border-color: var(--fg);
+    background: var(--raise);
+  }
+  .next-label {
+    grid-column: 1 / -1;
+    font-size: var(--t-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .next-text {
+    display: grid;
+    gap: 2px;
+  }
+  .next-title {
+    font-size: var(--t-xl);
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .next-outcome {
+    font-size: var(--t-sm);
+  }
+  .next-go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .next-link:hover .next-title,
+  .next-link:focus-visible .next-title {
+    text-decoration: underline;
   }
 </style>
