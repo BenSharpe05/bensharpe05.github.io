@@ -47,13 +47,13 @@ const jump = [
   <header class="container head">
     <p class="eyebrow">CV</p>
     <h1>{person.name}</h1>
-    <p class="contact">
+    {variant !== 'd' && (<p class="contact">
       <span>{person.location}</span>
       <EmailLink show="address">Email</EmailLink>
       <a href={person.linkedin}>linkedin.com/in/bensharpe05</a>
-    </p>
+    </p>)}
     {
-      hasPdf && (
+      hasPdf && variant !== 'd' && (
         <p class="actions">
           <Button href={`/${PDF}`} download>
             Download PDF
@@ -115,6 +115,11 @@ const jump = [
               </div>
             ))}
           </section>
+          {hasPdf && (
+            <a class="pdf" href={`/${PDF}`} download>
+              Download as PDF <span aria-hidden="true">↓</span>
+            </a>
+          )}
         </aside>
       )
     }
@@ -448,6 +453,21 @@ const jump = [
     .cv-d .aside nav {
       display: none;
     }
+  }
+  .cv-d .head {
+    padding-bottom: var(--s-6);
+  }
+  .pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    width: fit-content;
+    min-height: 44px;
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .pdf:hover {
+    color: var(--fg);
   }
   .jump {
     display: grid;
