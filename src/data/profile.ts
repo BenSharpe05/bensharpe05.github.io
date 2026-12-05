@@ -16,7 +16,7 @@ export const person = {
   linkedin: 'https://www.linkedin.com/in/bensharpe05',
   github: 'https://github.com/BenSharpe05',
   /** This website's own code. */
-  siteRepo: 'https://github.com/BenSharpe05/bensharpe05.github.io',
+  siteRepo: 'https://github.com/BenSharpe05/portfolio',
 };
 
 /** One CV entry: "**name** | *detail*" on the left, "place | **when**" on the right. */
