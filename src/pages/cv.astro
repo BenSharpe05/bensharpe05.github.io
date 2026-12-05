@@ -151,6 +151,14 @@ const jump = [
     align-items: center;
     gap: var(--s-4) var(--s-5);
   }
+  /* Below this width the button always sits under the name. Letting it wrap on its own
+     made the page jump when the web font loaded (the name's width changes). */
+  @media (max-width: 699px) {
+    .title-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
   h1 {
     margin-left: var(--display-inset);
     font-size: var(--t-display);
