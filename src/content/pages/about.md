@@ -8,7 +8,7 @@ parts:
   - label: "What I do"
     text: "I'm drawn to outcomes: solutions that make sense for the business. They use AI when AI is the best way to get there. Never coding for the sake of coding."
   - label: "How I got here"
-    text: "Computer science caught my interest at school, which led me to a degree in Artificial Intelligence. Then Collinson Ceramics brought me in to build an AI system, which their staff now use every day."
+    text: "Studying Higher Level Computer Science for the IB at school led me to a degree in Artificial Intelligence. Then Collinson Ceramics brought me in to build an AI system, which their staff now use every day."
     link: { href: "/work/collinson-ceramics/", label: "See the Collinson project" }
   - label: "How I work"
     text: "Thorough and meticulous, with a focus on quality. I keep things as simple as they can be."
