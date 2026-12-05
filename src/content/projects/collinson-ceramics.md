@@ -1,6 +1,6 @@
 ---
 title: Order-reading AI
-outcome: Saves a tile business owner around 10 hours of admin a week
+outcome: Reads supplier orders from email into the staff's planning app
 year: 2025
 type: Client
 order: 1

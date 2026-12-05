@@ -47,7 +47,8 @@ Clarity matters most here, so it stays simple (Ben, 2026-12-05):
   with its big numbers and "Open the project →".
 - **Projects on a shaded band**, like the project pages. Each project is a card with a visible
   edge, year and type, title, outcome, its headline number (`stat`) and "Open →", so it reads as
-  clickable without hover. Every new project should have a `stat`.
+  clickable without hover. Every new project should have a `stat`. The card's line (`outcome`) says *what the project does*;
+  the number says *the result*. Don't repeat the number in the line (Ben, 2026-12-05).
 - The hover preview panel shows on wide screens only; phones go straight to the list.
 
 ## Footer
