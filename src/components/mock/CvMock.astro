@@ -46,7 +46,20 @@ const jump = [
 <article class:list={['cv', `cv-${variant}`]}>
   <header class="container head">
     <p class="eyebrow">CV</p>
-    <h1>{person.name}</h1>
+    {
+      variant === 'd' ? (
+        <div class="title-row">
+          <h1>{person.name}</h1>
+          {hasPdf && (
+            <Button href={`/${PDF}`} download>
+              Download PDF
+            </Button>
+          )}
+        </div>
+      ) : (
+        <h1>{person.name}</h1>
+      )
+    }
     {variant !== 'd' && (<p class="contact">
       <span>{person.location}</span>
       <EmailLink show="address">Email</EmailLink>
@@ -115,11 +128,6 @@ const jump = [
               </div>
             ))}
           </section>
-          {hasPdf && (
-            <a class="pdf" href={`/${PDF}`} download>
-              Download as PDF <span aria-hidden="true">↓</span>
-            </a>
-          )}
         </aside>
       )
     }
@@ -457,17 +465,13 @@ const jump = [
   .cv-d .head {
     padding-bottom: var(--s-6);
   }
-  .pdf {
-    display: inline-flex;
+  /* d: name on the left, Download PDF on the right, sharing a baseline area */
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
-    gap: var(--s-2);
-    width: fit-content;
-    min-height: 44px;
-    font-size: var(--t-sm);
-    color: var(--muted);
-  }
-  .pdf:hover {
-    color: var(--fg);
+    gap: var(--s-4) var(--s-5);
   }
   .jump {
     display: grid;
