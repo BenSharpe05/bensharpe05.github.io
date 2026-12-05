@@ -20,9 +20,9 @@ product, Pages, is now labelled "legacy", so we don't use it.
 3. Click **Connect GitHub**. Don't click "Continue to Pages" at the bottom.
 4. A GitHub window opens:
    - Choose your account (**BenSharpe05**).
-   - Choose **Only select repositories** and pick **bensharpe05.github.io**.
+   - Choose **Only select repositories** and pick **portfolio**.
    - Click **Install & Authorize**.
-5. Back in Cloudflare, select **bensharpe05.github.io** from the list.
+5. Back in Cloudflare, select **portfolio** from the list.
 
 ## 3. Build settings
 
