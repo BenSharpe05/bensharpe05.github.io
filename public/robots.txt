@@ -1,6 +1,5 @@
-# The site is not launched yet, so ask search engines not to index it.
-# At launch (milestone 6), replace this file with:
-#   User-agent: *
-#   Allow: /
+# Search engines may read every page.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://bensharpe.dev/sitemap.xml

@@ -1,6 +1,6 @@
 # Ben Sharpe · portfolio site
 
-The code behind **[bensharpe.ben-sharpe.workers.dev](https://bensharpe.ben-sharpe.workers.dev)**, the portfolio of Ben Sharpe, a final-year Computer Science (Artificial Intelligence) student at Heriot-Watt University, graduating in 2027.
+The code behind **[bensharpe.dev](https://bensharpe.dev)**, the portfolio of Ben Sharpe, a final-year Computer Science (Artificial Intelligence) student at Heriot-Watt University, graduating in 2027.
 
 Each project page leads with an interactive demo you can play in the browser:
 

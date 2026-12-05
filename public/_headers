@@ -1,12 +1,9 @@
 # Response headers Cloudflare adds to every page.
-# X-Robots-Tag keeps every address out of search results until launch.
-# Remove that line at launch (milestone 6), together with the robots.txt block.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   X-Frame-Options: DENY
-  X-Robots-Tag: noindex
 
 # Built assets have content hashes in their names, so they can be cached forever.
 /_astro/*
