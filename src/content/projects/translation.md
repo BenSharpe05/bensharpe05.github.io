@@ -13,6 +13,10 @@ stat:
 preview:
   kind: attention
   caption: "My AI translating English into German, one word at a time."
+stats:
+  - { value: "32.7 vs 28.9", label: "translation score, older vs newer design" }
+  - { value: "8", label: "models trained and compared" }
+  - { value: "29,000", label: "sentence pairs to learn from" }
 tags: [PyTorch, NLP, Machine translation, Attention]
 client:
   name: Heriot-Watt University
