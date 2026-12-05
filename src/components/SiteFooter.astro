@@ -26,25 +26,24 @@ const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
       </div>
     </div>
 
-    <ul class="links mono" aria-label="Elsewhere">
-      <li><a href={person.linkedin} rel="me">LinkedIn</a></li>
-      <li><a href={person.github} rel="me">GitHub</a></li>
-      <li><a href="/about/">About</a></li>
-    </ul>
-
-    <div class="small">
-      <p class="mono muted">© {year} Ben Sharpe · {person.location}</p>
-      <p class="mono muted">
-        Built with Astro · <a class="code" href={person.siteRepo} aria-label="This site's code on GitHub">code on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
-      </p>
+    <div class="bottom">
+      <p class="muted">© {year} Ben Sharpe · {person.location}</p>
+      <ul class="links" aria-label="Elsewhere">
+        <li><a href={person.linkedin} rel="me">LinkedIn</a></li>
+        <li><a href={person.github} rel="me">GitHub</a></li>
+        <li><a href="/about/">About</a></li>
+        <li>
+          <a href={person.siteRepo} aria-label="This site's code on GitHub">Site code&nbsp;<span aria-hidden="true">↗</span></a>
+        </li>
+      </ul>
     </div>
   </div>
 </footer>
 
 <style>
+  /* The closing card: same shape as the home page's featured card, no divider lines */
   .site-footer {
-    margin-top: var(--s-9);
-    border-top: 1px solid var(--line);
+    margin-top: var(--s-8);
   }
   .invite {
     display: flex;
@@ -52,15 +51,24 @@ const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
     justify-content: space-between;
     align-items: end;
     gap: var(--s-5) var(--s-6);
-    padding-block: var(--s-7) var(--s-6);
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  @media (max-width: 560px) {
+    .invite {
+      padding: var(--s-5);
+    }
   }
   .text {
     display: grid;
     gap: var(--s-2);
   }
   h2 {
-    font-size: var(--t-2xl);
-    letter-spacing: -0.01em;
+    font-size: var(--t-3xl);
+    line-height: var(--lh-snug);
+    letter-spacing: var(--tracking-tight);
   }
   .actions {
     display: flex;
@@ -88,17 +96,24 @@ const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
     background: transparent;
     color: var(--fg);
   }
+  /* One quiet row under the card: small print on the left, links on the right */
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    padding-block: var(--s-4) var(--s-6);
+    font-size: var(--t-sm);
+  }
   .links {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--s-5);
     margin: 0;
-    padding: var(--s-3) 0;
+    padding: 0;
     list-style: none;
-    border-top: 1px solid var(--line);
-    font-size: var(--t-xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-weight: 500; /* same as the top navigation */
   }
   .links a {
     display: inline-flex;
@@ -110,25 +125,5 @@ const onCv = Astro.url.pathname.replace(/\/$/, '') === '/cv';
   }
   .links a:hover {
     color: var(--fg);
-  }
-  .code {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--muted);
-    text-underline-offset: 4px;
-    transition: color var(--dur) var(--ease-out);
-  }
-  .code:hover {
-    color: var(--fg);
-  }
-  .small {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--s-2) var(--s-5);
-    padding-block: var(--s-4) var(--s-6);
-    font-size: var(--t-xs);
   }
 </style>

@@ -36,10 +36,7 @@ const steps = [
                 </svg>
               </span>
               <span class="text">
-                <span class="label">
-                  {s.label}
-                  {s.href && <span class="jump" aria-hidden="true"> ↓</span>}
-                </span>
+                <span class="label">{s.label}</span>
                 <span class="tool mono">{s.tool}</span>
               </span>
             </Tag>
@@ -134,16 +131,11 @@ const steps = [
     font-size: var(--t-xs);
     color: var(--muted);
   }
-  .jump {
-    color: var(--muted);
-    transition: color var(--dur) var(--ease-out);
-  }
   .link:hover .icon,
   .link:focus-visible .icon {
     border-color: var(--fg);
     background: var(--raise);
   }
-  .link:hover .jump,
   .link:hover .label {
     color: var(--fg);
   }

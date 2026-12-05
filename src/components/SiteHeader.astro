@@ -76,7 +76,7 @@ const links = [
   }
   ul {
     display: flex;
-    gap: var(--s-4);
+    gap: var(--s-5);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -92,16 +92,23 @@ const links = [
     position: relative;
     align-items: center;
     min-height: 44px; /* comfortable tap target */
-    font-family: var(--f-mono);
-    font-size: var(--t-xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-size: var(--t-sm);
+    font-weight: 500;
     color: var(--muted);
-    text-decoration: none;
-    transition: color var(--dur) var(--ease-out);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    transition:
+      color var(--dur) var(--ease-out),
+      text-decoration-color var(--dur) var(--ease-out);
   }
-  nav a:hover,
+  nav a:hover {
+    color: var(--fg);
+  }
+  /* The page you're on: bright and underlined */
   nav a[aria-current='page'] {
     color: var(--fg);
+    text-decoration-color: var(--fg);
   }
 </style>

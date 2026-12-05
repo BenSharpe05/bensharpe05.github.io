@@ -1,64 +1,189 @@
 ---
+/**
+ * Home: the headline claim with a featured project beside it (the first project in the
+ * list, with its big numbers), then the project list on a shaded band.
+ * Layout rules: docs/design-language.md.
+ */
+import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Button from '@components/Button.astro';
 import ProjectIndex from '@components/ProjectIndex.astro';
+
+const featured = (await getCollection('projects', ({ data }) => data.status === 'live')).sort(
+  (a, b) => a.data.order - b.data.order,
+)[0];
 ---
 
 <BaseLayout>
   <section class="hero">
-    <div class="container hero-text">
-      <p class="kicker mono">AI Engineer · Final-year student, graduating 2027 · Edinburgh</p>
-      <h1>Ben Sharpe</h1>
-      <p class="line">My AI system saves a tile business 10 hours of admin a week.</p>
-      <div class="cta">
-        <Button href="#projects">See my projects</Button>
-        <Button href="/cv/" variant="ghost">View CV</Button>
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="who">
+          <strong>Ben Sharpe</strong>
+          <span class="mono">AI Engineer · Final-year student, graduating 2027 · Edinburgh</span>
+        </p>
+        <h1>My AI system saves a tile business 10 hours of admin a week.</h1>
+        <div class="cta">
+          <Button href="#projects">See my projects</Button>
+          <Button href="/cv/" variant="ghost">View CV</Button>
+        </div>
       </div>
+
+      {
+        featured && (
+          <a class="featured" href={`/work/${featured.id}/`}>
+            <span class="eyebrow">Featured project · {featured.data.type}</span>
+            <span class="f-title">{featured.data.title}</span>
+            {featured.data.client && (
+              <span class="f-for">
+                Built for <strong>{featured.data.client.name}</strong>
+              </span>
+            )}
+            {featured.data.stats.length > 0 && (
+              <span class="f-stats">
+                {featured.data.stats.map((s) => (
+                  <span class="f-stat">
+                    <b>{s.value}</b>
+                    <small>{s.label}</small>
+                  </span>
+                ))}
+              </span>
+            )}
+            <span class="f-go">
+              Open the project <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        )
+      }
     </div>
   </section>
 
-  <div class="container">
-    <ProjectIndex />
+  <div class="band">
+    <div class="container">
+      <ProjectIndex />
+    </div>
   </div>
 </BaseLayout>
 
 <style>
-  .hero {
-    position: relative;
-    overflow: hidden;
+  .hero-grid {
+    display: grid;
+    gap: var(--s-6);
+    padding-block: var(--s-7) var(--s-8);
+  }
+  @media (min-width: 1000px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: var(--s-7);
+      align-items: center;
+    }
   }
   .hero-text {
-    position: relative;
-    z-index: 1;
     display: grid;
-    gap: var(--s-4);
-    padding-block: var(--s-7);
+    gap: var(--s-5);
   }
-  .kicker {
-    font-size: var(--t-xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+  /* Who: the name as a label above the claim */
+  .who {
+    display: grid;
+    gap: var(--s-2);
   }
-  h1 {
-    margin-left: var(--display-inset);
-    font-size: var(--t-display);
+  .who strong {
+    font-size: var(--t-3xl);
+    font-weight: 500;
     line-height: var(--lh-tight);
     letter-spacing: var(--tracking-tight);
   }
-  .line {
-    max-width: 40rem;
-    font-size: var(--t-lg);
+  .who span {
+    font-size: var(--t-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
     color: var(--muted);
   }
-  @media (min-width: 560px) {
-    .line {
-      white-space: nowrap;
-    }
+  /* The claim is the headline: what a recruiter should remember */
+  h1 {
+    max-width: 20ch;
+    font-size: var(--t-4xl);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
   }
   .cta {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-3);
-    margin-top: var(--s-2);
+  }
+
+  /* The featured project: proof on the first screen */
+  .featured {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--fg);
+    text-decoration: none;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .featured:hover,
+  .featured:focus-visible {
+    border-color: var(--fg);
+    background: var(--raise);
+  }
+  .f-title {
+    font-size: var(--t-2xl);
+    font-weight: 500;
+    line-height: var(--lh-snug);
+  }
+  .f-for {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .f-for strong {
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .f-stats {
+    display: grid;
+    gap: var(--s-3);
+    margin-block: var(--s-2);
+  }
+  .f-stat {
+    display: grid;
+    gap: 2px;
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--muted);
+  }
+  .f-stat b {
+    font-size: var(--t-3xl);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .f-stat small {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .f-go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+  .f-go span {
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .featured:hover .f-go span,
+  .featured:focus-visible .f-go span {
+    transform: translateX(4px);
+  }
+
+  /* The projects sit on a shaded band, like the project pages */
+  .band {
+    padding-block: var(--s-7) var(--s-8);
+    background: var(--surface);
   }
 </style>

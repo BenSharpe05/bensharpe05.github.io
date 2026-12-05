@@ -25,7 +25,7 @@ const projects = defineCollection({
      * draft: not shown anywhere.
      */
     status: z.enum(['live', 'coming-soon', 'draft']).default('draft'),
-    /** Optional headline number, e.g. { value: "~10 hrs", label: "saved a week" }. */
+    /** Home page: the headline number shown on the project's row, e.g. { value: "~10 hrs", label: "of admin saved a week" }. */
     stat: z.object({ value: z.string(), label: z.string() }).optional(),
     /**
      * Project page: big headline numbers under the title, e.g.
@@ -34,10 +34,10 @@ const projects = defineCollection({
     stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
     /** Project page: who the work was for, shown above the stats, e.g. a client company. */
     client: z.object({ name: z.string(), about: z.string() }).optional(),
-    /** Project page: heading over the concept picture. Defaults to the outcome line. */
+    /** Project page: heading over the concept picture. Defaults to "How it works". */
     leadTitle: z.string().optional(),
     tags: z.array(z.string()).default([]),
-    /** Project page: a short paragraph under the title setting the scene. */
+    /** Project page: the one line under the title saying what it is. Defaults to the outcome line. */
     intro: z.string().optional(),
     /** Project page: buttons under the "Built for" line, e.g. the source code on GitHub. */
     links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),

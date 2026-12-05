@@ -1,21 +1,16 @@
 ---
 /**
- * The Order-reading AI (Collinson Ceramics) page's demos, in reading order:
- *  1. SystemOverview: the whole system as five steps (email to app);
+ * The Order-reading AI (Collinson Ceramics) page's demos, in reading order
+ * (its overview, SystemOverview, sits on the page's band above them):
  *  2. "See it work" (heading from the page): PoExtract, a whole sample order
  *     extracted field by field;
  *  3. "Try the app": PlannerApp, a copy of the Loading Planner where the
  *     visitor checks the one quantity the AI was unsure of.
  * All data is invented (src/data/collinson/sample.ts).
  */
-import SystemOverview from './SystemOverview.astro';
 import PoExtract from './PoExtract.astro';
 import PlannerApp from './PlannerApp.astro';
 ---
-
-<slot name="lead" />
-
-<SystemOverview />
 
 <slot name="head" />
 
@@ -29,17 +24,15 @@ import PlannerApp from './PlannerApp.astro';
 <PlannerApp />
 
 <style>
-  /* Same as the page's "See it work" heading: a rule, then the heading and one line */
+  /* Same as the page's "See it work" heading: a big gap, then the heading and one line */
   .part {
     display: grid;
     gap: var(--s-2);
-    margin-top: var(--s-6);
-    padding-top: var(--s-6);
-    border-top: 1px solid var(--line);
+    margin-top: var(--s-8);
     scroll-margin-top: var(--s-6);
   }
   h2 {
-    font-size: var(--t-2xl);
+    font-size: var(--t-3xl);
   }
   p {
     color: var(--muted);

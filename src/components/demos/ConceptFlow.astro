@@ -140,6 +140,15 @@ const { label, input, hub, output } = Astro.props;
     font-size: var(--t-xs);
     color: var(--muted);
   }
+  /* Under a card, the words line up with the card's left edge, like the rest of the site */
+  .email .label,
+  .plan .label {
+    justify-self: stretch;
+    width: 100%;
+    max-width: 240px;
+    margin-inline: auto;
+    text-align: left;
+  }
   .label strong {
     font-size: var(--t-sm);
     font-weight: 500;
@@ -154,7 +163,7 @@ const { label, input, hub, output } = Astro.props;
     height: 150px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--bg); /* darker than the shaded band it sits on */
   }
   /* The email, written out: ordinary words in grey, the facts the agent needs in white */
   .mail {
@@ -164,7 +173,7 @@ const { label, input, hub, output } = Astro.props;
     gap: 3px;
     padding: var(--s-3) var(--s-4);
     overflow: hidden;
-    font-size: 0.72rem;
+    font-size: var(--t-xs);
     line-height: 1.35;
     color: var(--muted);
     text-align: left;
@@ -199,7 +208,7 @@ const { label, input, hub, output } = Astro.props;
     position: absolute;
     top: 6px;
     right: 8px;
-    font-size: 0.6rem;
+    font-size: var(--t-xs);
     color: var(--muted);
   }
   .tidy {
@@ -260,7 +269,7 @@ const { label, input, hub, output } = Astro.props;
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
     background: var(--bg);
-    font-size: 0.66rem;
+    font-size: var(--t-xs);
     color: var(--muted);
   }
   .tool:nth-of-type(2) {
