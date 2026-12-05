@@ -32,7 +32,7 @@ role:
   skills: [Requirements gathering, Client communication, Solution design, Learning on the job]
 build:
   items:
-    - { label: "Reading", text: "A custom Azure Document Intelligence model, which I trained on the layouts of the business's own supplier orders, reads each PDF. It's on its fifth version." }
+    - { label: "Reading", text: "A custom Azure Document Intelligence model, which I trained on the layouts of the business's own supplier orders, reads each PDF." }
     - { label: "Safety check", text: "Every field comes back with a confidence score. Anything under 90% isn't trusted: the row is flagged in the app for a person to check against the PDF." }
     - { label: "The pipeline", text: "A Power Automate flow runs when an order email is forwarded: it sends the PDF to the model, skips any PO number already in the database, writes one row per tile line to Dataverse, attaches the PDF and files the email." }
     - { label: "Dates and emails", text: "Further flows work out arrival dates from each haulier's lead time (counting working days only) and email the customer when their order is confirmed or arrives." }
