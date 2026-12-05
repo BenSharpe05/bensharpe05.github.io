@@ -27,7 +27,7 @@ showing.
 | `npm run check:privacy` | Fail on secrets, phone numbers, private files, forbidden names |
 | `npm run check:links` | Fail on broken internal links (run after build) |
 | `npm run verify` | All of the above, in CI order |
-| `node scripts/social-cards.mjs` | Remake the link-preview pictures in `public/social/` (run after changing a project's title or outcome, or adding a project) |
+| `node scripts/social-cards.mjs` | Remake the link-preview pictures in `public/social/` (name, outcome line and the three `stats`). Run after changing a project's title, outcome or stats, or adding a project, then bump `SOCIAL_VERSION` in `BaseLayout.astro` so apps drop their cached copy |
 
 CI (`.github/workflows/ci.yml`) runs all of these plus Lighthouse (`lighthouserc.json`:
 performance ≥ 90, accessibility ≥ 95, best practices ≥ 95). Don't merge on red.

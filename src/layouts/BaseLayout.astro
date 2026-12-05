@@ -24,7 +24,10 @@ const DEFAULT_DESCRIPTION =
   'Ben Sharpe, AI Engineer in Edinburgh. Built an AI system that saves a tile business 10 hours of admin a week.';
 
 const { title, description = DEFAULT_DESCRIPTION, noindex = false, image = '/social/home.png' } = Astro.props;
-const imageUrl = new URL(image, Astro.site);
+// Bump SOCIAL_VERSION after remaking the pictures (scripts/social-cards.mjs), so apps that
+// cached the old picture (WhatsApp, LinkedIn, Teams) fetch the new one.
+const SOCIAL_VERSION = '2';
+const imageUrl = new URL(`${image}?v=${SOCIAL_VERSION}`, Astro.site);
 const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · AI Engineer`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
