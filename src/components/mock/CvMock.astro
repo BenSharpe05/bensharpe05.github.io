@@ -5,6 +5,7 @@
  *  a: timeline (dates in a left column, sections stacked)
  *  b: sidebar (contact, skills and interests stick on the left; experience on the right)
  *  c: highlights + cards (big numbers band, each entry a card on a shaded band)
+ *  d: mix of b and c (Ben): stats band, short sticky sidebar (jump links + skills), entries as cards
  */
 import { existsSync } from 'node:fs';
 import EmailLink from '@components/EmailLink.astro';
@@ -13,7 +14,7 @@ import CvEntry from './CvEntry.astro';
 import { person, summary, education, experience, projects, skills, interests, type Entry } from '@data/profile';
 
 interface Props {
-  variant: 'a' | 'b' | 'c';
+  variant: 'a' | 'b' | 'c' | 'd';
 }
 const { variant } = Astro.props;
 const PDF = 'Ben-Sharpe-CV.pdf';
@@ -32,7 +33,14 @@ const main: { id: string; title: string; entries: Entry[] }[] = [
   { id: 'cv-proj', title: 'Projects', entries: projects },
 ];
 // a and c keep the PDF's order (education first); b leads with experience in the main column
-const ordered = variant === 'b' ? main : [main[1]!, main[0]!, main[2]!];
+const side = variant === 'b' || variant === 'd';
+const ordered = side ? main : [main[1]!, main[0]!, main[2]!];
+const band = variant === 'c' || variant === 'd';
+const jump = [
+  { href: '#cv-summary', label: 'Summary' },
+  ...main.map((s) => ({ href: `#${s.id}`, label: s.title })),
+  { href: '#cv-int', label: 'Clubs and interests' },
+];
 ---
 
 <article class:list={['cv', `cv-${variant}`]}>
@@ -54,7 +62,7 @@ const ordered = variant === 'b' ? main : [main[1]!, main[0]!, main[2]!];
       )
     }
     {
-      variant !== 'c' && (
+      !band && (
         <dl class="glance">
           {glance.map((g) => (
             <div>
@@ -68,7 +76,7 @@ const ordered = variant === 'b' ? main : [main[1]!, main[0]!, main[2]!];
   </header>
 
   {
-    variant === 'c' && (
+    band && (
       <section class="band highlights" aria-label="At a glance">
         <div class="container">
           <dl class="big">
@@ -85,6 +93,31 @@ const ordered = variant === 'b' ? main : [main[1]!, main[0]!, main[2]!];
   }
 
   <div class="container body">
+    {
+      variant === 'd' && (
+        <aside class="aside">
+          <nav aria-label="Sections of the CV">
+            <h2 class="eyebrow">On this page</h2>
+            <ul class="jump">
+              {jump.map((j) => (
+                <li>
+                  <a href={j.href}>{j.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <section aria-labelledby="cv-skills-d">
+            <h2 id="cv-skills-d" class="eyebrow">Skills</h2>
+            {skills.map((g) => (
+              <div class="group">
+                <h3>{g.label}</h3>
+                <p>{g.items.join(', ')}.</p>
+              </div>
+            ))}
+          </section>
+        </aside>
+      )
+    }
     {
       variant === 'b' && (
         <aside class="aside">
@@ -123,7 +156,7 @@ const ordered = variant === 'b' ? main : [main[1]!, main[0]!, main[2]!];
             <h2 id={s.id}>{s.title}</h2>
             <div class="entries">
               {s.entries.map((e) => (
-                <CvEntry e={e} layout={variant} />
+                <CvEntry e={e} layout={variant === 'd' ? 'c' : variant} />
               ))}
             </div>
           </section>
@@ -131,7 +164,20 @@ const ordered = variant === 'b' ? main : [main[1]!, main[0]!, main[2]!];
       }
 
       {
-        variant !== 'b' && (
+        variant === 'd' && (
+          <section class="sec" aria-labelledby="cv-int">
+            <h2 id="cv-int">Clubs and interests</h2>
+            <div class="entries trio">
+              {interests.map((e) => (
+                <CvEntry e={e} layout="c" />
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        (variant === 'a' || variant === 'c') && (
           <div class="pair">
             <section class="sec" aria-labelledby="cv-skills">
               <h2 id="cv-skills">Skills</h2>
@@ -296,8 +342,20 @@ const ordered = variant === 'b' ? main : [main[1]!, main[0]!, main[2]!];
   .cv-b .entries {
     gap: var(--s-6);
   }
-  .cv-c .entries {
+  .cv-c .entries,
+  .cv-d .entries {
     gap: var(--s-4);
+  }
+  .cv-d .body {
+    margin-top: var(--s-7);
+  }
+  .cv-d .main {
+    gap: var(--s-7);
+  }
+  @media (min-width: 1100px) {
+    .trio {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   @media (min-width: 900px) {
     .cv-c .sec:has(.entry-c + .entry-c) .entries {
@@ -348,7 +406,8 @@ const ordered = variant === 'b' ? main : [main[1]!, main[0]!, main[2]!];
 
   /* b: sidebar on the left, sticks while the main column scrolls */
   @media (min-width: 960px) {
-    .cv-b .body {
+    .cv-b .body,
+    .cv-d .body {
       grid-template-columns: 260px minmax(0, 1fr);
       gap: var(--s-8);
       align-items: start;
@@ -382,6 +441,39 @@ const ordered = variant === 'b' ? main : [main[1]!, main[0]!, main[2]!];
     .cv-b .aside {
       order: 2;
     }
+    /* d on phones: jump links aren't needed, skills move below the CV */
+    .cv-d .aside {
+      order: 2;
+    }
+    .cv-d .aside nav {
+      display: none;
+    }
+  }
+  .jump {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .jump a {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: var(--t-sm);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .jump a:hover,
+  .jump a:focus-visible {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+  .aside nav {
+    display: grid;
+    gap: var(--s-2);
+  }
+  html:has(.cv-d) {
+    scroll-padding-top: var(--s-5);
   }
 
   /* Next: the same card as on the About page */
