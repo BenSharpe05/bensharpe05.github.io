@@ -31,7 +31,7 @@ Top to bottom (template: `src/pages/work/[slug].astro`):
 | 3 | **Demo**: "See it work" (the biggest section heading: it's the main event), its one-line instruction, then the demo. A project may add more demo parts here (e.g. "Try the app", "What the score missed") with the same heading style | Full content width | Page | Frame yes, demo unique |
 | 4 | **Reading column**: optional write-up, then "How it's built" (closed panel for engineers) | Reading width | Page | Yes |
 | 5 | **Behind band**: "Behind the project" (role, labelled first-person passages, Skills and Tech chips), then the small note | Reading width | Shaded | Yes |
-| 6 | **Next project**: one quiet row | Full content width | Page | Yes |
+| 6 | **Next project**: the same card as a project on the home page (edge, headline number, "Open →") | Full content width | Page | Yes |
 
 **A project with no demo worth building** skips parts 2 and 3 and still looks complete. If it
 has one strong picture or result, it can go in the overview band instead of a demo.

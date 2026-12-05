@@ -166,7 +166,15 @@ const parts = data.demo ? DEMOS[data.demo.kind] : undefined;
                 <span class="next-title">{next.data.title}</span>
                 <span class="next-outcome">{next.data.outcome}</span>
               </span>
-              <span class="next-go" aria-hidden="true">→</span>
+              {next.data.stat && (
+                <span class="next-stat">
+                  <b>{next.data.stat.value}</b>
+                  <small>{next.data.stat.label}</small>
+                </span>
+              )}
+              <span class="next-go">
+                Open <span aria-hidden="true">→</span>
+              </span>
             </a>
           ) : (
             <Button href="/#projects" variant="ghost">
@@ -363,21 +371,29 @@ const parts = data.demo ? DEMOS[data.demo.kind] : undefined;
     font-size: var(--t-sm);
     color: var(--muted);
   }
-  /* "Next project": a quiet, optional link to keep looking, not a section of its own.
-     One slim row: small label, the title and outcome, an arrow that slides on hover. */
+  /* "Next project": the same card as a project on the home page (visible edge, its
+     headline number, "Open →"), so the site has one way of showing a project link */
   .next {
-    margin-top: var(--s-7);
+    margin-top: var(--s-8);
   }
   .next-link {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: var(--s-1) var(--s-4);
-    padding: var(--s-4) 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    gap: var(--s-3) var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
     color: var(--muted);
     text-decoration: none;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .next-link:hover,
+  .next-link:focus-visible {
+    border-color: var(--fg);
+    background: var(--raise);
   }
   .next-label {
     grid-column: 1 / -1;
@@ -390,30 +406,61 @@ const parts = data.demo ? DEMOS[data.demo.kind] : undefined;
     gap: 2px;
   }
   .next-title {
-    font-size: var(--t-lg);
+    font-size: var(--t-xl);
     font-weight: 500;
     color: var(--fg);
   }
   .next-outcome {
     font-size: var(--t-sm);
   }
-  .next-go {
+  .next-stat {
     display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    font-size: var(--t-lg);
+    justify-items: end;
+    max-width: 11rem;
+    text-align: right;
+  }
+  .next-stat b {
+    font-size: var(--t-xl);
+    font-weight: 500;
     color: var(--fg);
+    white-space: nowrap;
+  }
+  .next-stat small {
+    font-size: var(--t-xs);
+  }
+  .next-go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .next-go span {
     transition: transform var(--dur) var(--ease-out);
   }
   .next-link:hover .next-title,
   .next-link:focus-visible .next-title {
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
   }
-  .next-link:hover .next-go,
-  .next-link:focus-visible .next-go {
-    transform: translateX(6px);
+  .next-link:hover .next-go span,
+  .next-link:focus-visible .next-go span {
+    transform: translateX(4px);
+  }
+  @media (max-width: 700px) {
+    .next-link {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .next-text {
+      grid-column: 1 / -1;
+    }
+    .next-stat {
+      justify-items: start;
+      text-align: left;
+    }
   }
 </style>
 
