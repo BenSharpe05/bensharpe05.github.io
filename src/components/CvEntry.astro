@@ -1,0 +1,85 @@
+---
+/**
+ * One CV entry (job, school, project or club) as a card: name with the dates on the
+ * right, then role/detail and place, then the bullets. Words come from src/data/profile.ts.
+ */
+import type { Entry } from '@data/profile';
+interface Props {
+  e: Entry;
+}
+const { e } = Astro.props;
+---
+
+<div class="entry">
+  <h3>
+    {e.name}
+    {e.when && <span class="when mono">{e.when}</span>}
+  </h3>
+  <p class="meta">
+    <span class="detail">{e.detail}</span>
+    {e.place && <span>· {e.place}</span>}
+  </p>
+  <ul>
+    {e.points.map((pt) => <li>{pt}</li>)}
+  </ul>
+  {
+    e.project && (
+      <a class="proj" href={e.project.href}>
+        {e.project.label}&nbsp;<span aria-hidden="true">→</span>
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .entry {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+  h3 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-4);
+    font-size: var(--t-xl);
+    font-weight: 500;
+  }
+  .when {
+    font-size: var(--t-sm);
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-2);
+    color: var(--muted);
+  }
+  .detail {
+    color: var(--fg);
+  }
+  ul {
+    display: grid;
+    gap: var(--s-1);
+    margin: var(--s-1) 0 0;
+    padding-left: 1.2em;
+    color: var(--muted);
+  }
+  li::marker {
+    color: var(--dim);
+  }
+  .proj {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--fg);
+  }
+</style>

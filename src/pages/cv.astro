@@ -1,262 +1,361 @@
 ---
 /**
- * Web CV: Ben's CV shown as one compact dark sheet, laid out like his PDF CV
- * and worded the same (no phone number). The text lives in src/data/profile.ts.
- * "Download PDF" serves Ben's own PDF (public/Ben-Sharpe-CV.pdf, phone number
- * removed); the button only appears once that file exists.
+ * Web CV (design agreed with Ben, 2026-12-05: mockup "D", a mix of a sidebar and cards).
+ * Opening (name + Download PDF), a shaded band of three figures from the CV, then a short
+ * sticky sidebar (jump links + skills, short enough to fit on screen) beside the CV entries
+ * as cards. Wording is Ben's PDF CV word for word (src/data/profile.ts); only the
+ * presentation is the site's. "Download PDF" serves public/Ben-Sharpe-CV.pdf (phone removed).
  */
 import { existsSync } from 'node:fs';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import EmailLink from '@components/EmailLink.astro';
 import Button from '@components/Button.astro';
-import {
-  person,
-  summary,
-  education,
-  experience,
-  projects,
-  skills,
-  interests,
-  type Entry,
-} from '@data/profile';
+import CvEntry from '@components/CvEntry.astro';
+import { person, summary, education, experience, projects, skills, interests, type Entry } from '@data/profile';
 
 const PDF = 'Ben-Sharpe-CV.pdf';
 const hasPdf = existsSync(`public/${PDF}`);
 
+/** At a glance: figures taken from the CV's own words. */
+const glance = [
+  { value: '~10 hours', label: 'freed up per week at Collinson Ceramics' },
+  { value: '15+', label: 'daily users of the system' },
+  { value: 'Expected First', label: 'BSc Computer Science (AI), 2027' },
+];
+
+/** Work experience leads (Ben's strongest proof); the rest follows the PDF's order. */
 const sections: { id: string; title: string; entries: Entry[] }[] = [
-  { id: 'cv-edu', title: 'Education', entries: education },
   { id: 'cv-exp', title: 'Work experience', entries: experience },
+  { id: 'cv-edu', title: 'Education', entries: education },
   { id: 'cv-proj', title: 'Projects', entries: projects },
+];
+const jump = [
+  { href: '#cv-summary', label: 'Summary' },
+  ...sections.map((s) => ({ href: `#${s.id}`, label: s.title })),
+  { href: '#cv-int', label: 'Clubs and interests' },
 ];
 ---
 
 <BaseLayout title="CV" description="CV of Ben Sharpe, AI Engineer in Edinburgh.">
-  <div class="container wrap">
-    <div class="toolbar no-print">
-      <p class="eyebrow">Curriculum vitae</p>
-      {hasPdf && <Button href={`/${PDF}`} download>Download PDF</Button>}
-    </div>
-
-    <article class="sheet" aria-label="CV">
-      <header class="top">
+  <article class="cv">
+    <header class="container head">
+      <p class="eyebrow">CV</p>
+      <div class="title-row">
         <h1>{person.name}</h1>
-        <p class="contact">
-          <span>{person.location}</span>
-          <span class="sep" aria-hidden="true">|</span>
-          <EmailLink show="address">Email</EmailLink>
-          <span class="sep" aria-hidden="true">|</span>
-          <a href={person.linkedin}>linkedin.com/in/bensharpe05</a>
-        </p>
-      </header>
+        {
+          hasPdf && (
+            <Button href={`/${PDF}`} download>
+              Download PDF
+            </Button>
+          )
+        }
+      </div>
+    </header>
 
-      <section aria-labelledby="cv-summary">
-        <h2 id="cv-summary">Summary</h2>
-        <p>{summary}</p>
-      </section>
-
-      {
-        sections.map((s) => (
-          <>
-            <section aria-labelledby={s.id}>
-              <h2 id={s.id}>{s.title}</h2>
-              {s.entries.map((e) => (
-                <div class="entry">
-                  <div class="line">
-                    <p class="what">
-                      <strong>{e.name}</strong> <span class="sep">|</span> <em>{e.detail}</em>
-                    </p>
-                    {e.when && (
-                      <p class="where">
-                        <em>{e.place}</em> <span class="sep">|</span> <strong>{e.when}</strong>
-                      </p>
-                    )}
-                  </div>
-                  <ul>
-                    {e.points.map((pt) => (
-                      <li>{pt}</li>
-                    ))}
-                  </ul>
-                  {e.project && (
-                    <a class="proj" href={e.project.href}>
-                      {e.project.label} <span aria-hidden="true">→</span>
-                    </a>
-                  )}
-                </div>
-              ))}
-            </section>
-          </>
-        ))
-      }
-
-      <section aria-labelledby="cv-skills">
-        <h2 id="cv-skills">Skills</h2>
-        <ul class="skills">
+    <section class="band" aria-label="At a glance">
+      <div class="container">
+        <dl class="glance">
           {
-            skills.map((g) => (
-              <li>
-                <strong>{g.label}</strong> <span class="sep">|</span> {g.items.join(', ')}.
-              </li>
+            glance.map((g) => (
+              <div>
+                <dt>{g.label}</dt>
+                <dd>{g.value}</dd>
+              </div>
             ))
           }
-        </ul>
-      </section>
+        </dl>
+      </div>
+    </section>
 
-      <section aria-labelledby="cv-int">
-        <h2 id="cv-int">Clubs and interests</h2>
+    <div class="container body">
+      <aside class="aside">
+        <nav class="jump-nav" aria-label="Sections of the CV">
+          <h2 class="eyebrow">On this page</h2>
+          <ul class="jump">
+            {
+              jump.map((j) => (
+                <li>
+                  <a href={j.href}>{j.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <section aria-labelledby="cv-skills">
+          <h2 id="cv-skills" class="eyebrow">Skills</h2>
+          {
+            skills.map((g) => (
+              <div class="group">
+                <h3>{g.label}</h3>
+                <p>{g.items.join(', ')}.</p>
+              </div>
+            ))
+          }
+        </section>
+      </aside>
+
+      <div class="main">
+        <section class="sec" aria-labelledby="cv-summary">
+          <h2 id="cv-summary">Summary</h2>
+          <p class="summary">{summary}</p>
+        </section>
+
         {
-          interests.map((e) => (
-            <div class="entry">
-              <p class="what">
-                <strong>{e.name}</strong> <span class="sep">|</span> <em>{e.detail}</em>
-              </p>
-              <ul>
-                {e.points.map((pt) => (
-                  <li>{pt}</li>
+          sections.map((s) => (
+            <section class="sec" aria-labelledby={s.id}>
+              <h2 id={s.id}>{s.title}</h2>
+              <div class="entries">
+                {s.entries.map((e) => (
+                  <CvEntry e={e} />
                 ))}
-              </ul>
-            </div>
+              </div>
+            </section>
           ))
         }
-      </section>
-    </article>
-  </div>
+
+        <section class="sec" aria-labelledby="cv-int">
+          <h2 id="cv-int">Clubs and interests</h2>
+          <div class="entries trio">
+            {interests.map((e) => <CvEntry e={e} />)}
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="container">
+      <nav class="next" aria-label="Next">
+        <a class="next-link" href="/#projects">
+          <span class="next-label mono">Next</span>
+          <span class="next-text">
+            <span class="next-title">See my projects</span>
+            <span class="next-outcome">Each one has a demo you can try.</span>
+          </span>
+          <span class="next-go">Open <span aria-hidden="true">→</span></span>
+        </a>
+      </nav>
+    </div>
+  </article>
 </BaseLayout>
 
-
 <style>
-  /* Same width as every other page, so the sheet's edges line up with the logo and footer */
-  .wrap {
+  /* Opening: same spacing as a project page; name left, Download PDF right */
+  .head {
     display: grid;
-    gap: var(--s-5);
-    padding-top: var(--s-7);
+    gap: var(--s-3);
+    padding-top: var(--s-6);
+    padding-bottom: var(--s-6);
   }
-  .toolbar {
+  .title-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: var(--s-3);
-  }
-
-  /* The sheet: one dark page, laid out like the PDF CV */
-  .sheet {
-    display: grid;
-    gap: 14px;
-    /* Wide side margins keep the text column the same as the PDF (about 860px) */
-    padding: clamp(20px, 6vw, 56px) clamp(18px, 8vw, 110px);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--fg);
-    font-size: 0.875rem;
-    line-height: 1.4;
-  }
-  .top {
-    display: grid;
-    gap: 2px;
-    text-align: center;
+    gap: var(--s-4) var(--s-5);
   }
   h1 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    margin-left: var(--display-inset);
+    font-size: var(--t-display);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
   }
-  .contact {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0 var(--s-2);
+
+  /* Shaded band: three figures from the CV, marked like a project page's big stats */
+  .band {
+    padding-block: var(--s-7);
+    background: var(--surface);
   }
-  .contact a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--fg);
-    overflow-wrap: anywhere;
-  }
-  section {
+  .glance {
     display: grid;
-    gap: 4px;
+    gap: var(--s-5);
+    margin: 0;
   }
-  h2 {
-    padding-block: 3px;
-    border-block: 1px solid var(--line);
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+  @media (min-width: 760px) {
+    .glance {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
-  .entry {
-    display: grid;
-    gap: 2px;
-  }
-  .line {
+  .glance div {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 var(--s-4);
+    flex-direction: column-reverse; /* number first on screen, label read after it */
+    gap: var(--s-1);
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--muted);
   }
-  strong {
-    font-weight: 600;
+  .glance dd {
+    margin: 0;
+    font-size: var(--t-3xl);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
   }
-  .sep {
+  .glance dt {
     color: var(--muted);
   }
-  ul {
-    margin: 0;
-    padding-left: 2.6em;
+
+  /* Sidebar + CV. The sidebar is kept short so all of it fits on screen while it sticks. */
+  .body {
+    display: grid;
+    gap: var(--s-8);
+    margin-top: var(--s-7);
   }
-  /* Link from a CV entry to the project page that shows it */
-  .proj {
-    justify-self: start;
-    display: inline-flex;
+  @media (min-width: 960px) {
+    .body {
+      grid-template-columns: 260px minmax(0, 1fr);
+      align-items: start;
+    }
+    .aside {
+      position: sticky;
+      top: var(--s-5);
+    }
+  }
+  .aside {
+    display: grid;
+    gap: var(--s-6);
+    padding: var(--s-5);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .aside section,
+  .jump-nav {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .aside h2 {
+    color: var(--muted);
+  }
+  .jump {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .jump a {
+    display: flex;
     align-items: center;
-    gap: 0.4em;
-    min-height: 44px;
-    margin-left: 2.6em;
+    min-height: 36px;
+    font-size: var(--t-sm);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .jump a:hover,
+  .jump a:focus-visible {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+  .group {
+    display: grid;
+    gap: 2px;
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+  .group h3 {
+    font-size: var(--t-base);
     font-weight: 500;
     color: var(--fg);
   }
-  .skills {
-    padding-left: 0;
-    list-style: none;
-  }
-
-  /* Phones: contact details stack, bullets indent less */
-  @media (max-width: 560px) {
-    .contact {
-      flex-direction: column;
+  /* Phones: no jump links (the page is one column anyway); skills go below the CV */
+  @media (max-width: 959px) {
+    .aside {
+      order: 2;
     }
-    .contact .sep {
+    .jump-nav {
       display: none;
     }
-    ul {
-      padding-left: 1.3em;
+  }
+  :global(html:has(.cv)) {
+    scroll-padding-top: var(--s-5);
+  }
+
+  .main {
+    display: grid;
+    gap: var(--s-7);
+    min-width: 0;
+  }
+  .sec {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+  .sec h2 {
+    font-size: var(--t-2xl);
+  }
+  .summary {
+    max-width: 760px;
+    font-size: var(--t-lg);
+    color: var(--muted);
+  }
+  .entries {
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+  }
+  @media (min-width: 1100px) {
+    .trio {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
+
+  /* Next: the same card as on the About page */
+  .next {
+    margin-top: var(--s-8);
+  }
+  .next-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3) var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    color: var(--muted);
+    text-decoration: none;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .next-link:hover,
+  .next-link:focus-visible {
+    border-color: var(--fg);
+    background: var(--raise);
+  }
+  .next-label {
+    grid-column: 1 / -1;
+    font-size: var(--t-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .next-text {
+    display: grid;
+    gap: 2px;
+  }
+  .next-title {
+    font-size: var(--t-xl);
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .next-outcome {
+    font-size: var(--t-sm);
+  }
+  .next-go {
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .next-link:hover .next-title,
+  .next-link:focus-visible .next-title {
+    text-decoration: underline;
   }
 
   @media print {
-    .wrap {
-      max-width: none;
-      padding: 0;
+    .band {
+      padding-block: var(--s-4);
     }
-    .sheet {
-      gap: 8px;
-      padding: 0;
-      box-shadow: none;
-      font-size: 9.5pt;
-      line-height: 1.3;
+    .aside {
+      position: static;
     }
-    .contact a {
-      min-height: 0;
-    }
-    section {
-      gap: 2px;
-    }
-    .entry {
-      break-inside: avoid;
+    .jump-nav,
+    .next {
+      display: none;
     }
   }
 </style>

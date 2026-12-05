@@ -7,7 +7,7 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Button from '@components/Button.astro';
 import Chip from '@components/Chip.astro';
-import Timeline from '@components/Timeline.astro';
+import CvEntry from '@components/CvEntry.astro';
 import PoPreview from '@components/previews/PoPreview.astro';
 import AgentLogPreview from '@components/previews/AgentLogPreview.astro';
 import AttentionPreview from '@components/previews/AttentionPreview.astro';
@@ -159,16 +159,14 @@ const spaces = ['--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7', '
         <div class="panel" aria-hidden="true"><AgentLogPreview /></div>
         <div class="panel" aria-hidden="true"><AttentionPreview /></div>
       </div>
-      <Timeline
-        entries={[
-          {
-            name: 'Example Ltd',
-            detail: 'Timeline entry',
-            place: 'Edinburgh',
-            when: '2025–2026',
-            points: ['Used for every section of the CV page.'],
-          },
-        ]}
+      <CvEntry
+        e={{
+          name: 'Example Ltd',
+          detail: 'CV entry card',
+          place: 'Edinburgh',
+          when: '2025 – 2026',
+          points: ['Used for every entry on the CV page.'],
+        }}
       />
     </section>
 
