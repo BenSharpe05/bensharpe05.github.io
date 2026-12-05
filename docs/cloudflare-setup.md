@@ -55,7 +55,8 @@ Click **Deploy**.
 1. Open your new **bensharpe** Worker, then **Settings → Build**.
 2. Make sure preview builds are still enabled (this setting may be labelled **Enable preview
    builds** or **Builds for non-production branches**).
-3. Under **Domains & Routes**, make sure the **workers.dev** address is enabled.
+3. Under **Domains & Routes**, the **workers.dev** address is turned off on purpose since launch
+   (the site lives at bensharpe.dev). Preview links still work without it.
 
 ## 5. Tell Claude the address
 
